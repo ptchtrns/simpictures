@@ -16,13 +16,11 @@ export type AddonListFilters = {
 const ListAddons = ({
   q,
   filters = {},
-  limit,
 }: {
   q: string;
   filters?: AddonListFilters;
-  limit?: number;
 }) => {
-  const params = new URLSearchParams({ q, limit: String(limit || 100) });
+  const params = new URLSearchParams({ q, limit: '100' });
   const { flightsimId, type, pricing, developerId } = filters;
   if (flightsimId) params.set('flightsim_id', flightsimId);
   if (type) params.set('type', type);
@@ -58,7 +56,7 @@ const ListAddons = ({
       {addons &&
         addons.map((addon) => <AddonCard key={addon.id} addon={addon} />)}
       {!addons &&
-        Array.from({ length: limit || 20 }).map((_, index) => (
+        Array.from({ length: 20 }).map((_, index) => (
           <SkeletonElement key={`addon-skeleton-${index}`} className="h-32" />
         ))}
     </div>

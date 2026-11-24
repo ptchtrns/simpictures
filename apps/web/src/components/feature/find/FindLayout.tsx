@@ -14,6 +14,18 @@ import {
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 
+// Database managers only for now
+const databaseTabs = [
+  { path: 'addons', label: 'Addons' },
+  { path: 'airlines', label: 'Airlines' },
+  { path: 'developers', label: 'Developers' },
+  { path: 'airports', label: 'Airports' },
+  { path: 'aircraft-types', label: 'Aircraft types' },
+  { path: 'airframes', label: 'Airframes' },
+  { path: 'flightsims', label: 'Flight simulators' },
+  { path: 'countries', label: 'Countries' },
+];
+
 const FindLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -40,7 +52,7 @@ const FindLayout = ({ children }: { children: ReactNode }) => {
 
   return (
     <>
-      <div className="md:hidden flex flex-col gap-4">
+      <div className="md:hidden mb-4">
         <Suspense>
           <SearchBar
             onTop={false}
@@ -50,6 +62,7 @@ const FindLayout = ({ children }: { children: ReactNode }) => {
           />
         </Suspense>
       </div>
+      <h1 className="sr-only">Find</h1>
       <div className="flex flex-col gap-4">
         <Tabs className="h-8.5">
           <Tab
@@ -58,28 +71,16 @@ const FindLayout = ({ children }: { children: ReactNode }) => {
           >
             Members
           </Tab>
-          {sessionUserIsDatabaseManager(user) && (
-            <>
+          {sessionUserIsDatabaseManager(user) &&
+            databaseTabs.map(({ path, label }) => (
               <Tab
-                href={`/find/airlines?${searchParams.toString()}`}
-                active={pathname.startsWith('/find/airlines')}
+                key={path}
+                href={`/find/${path}?${searchParams.toString()}`}
+                active={pathname.startsWith(`/find/${path}`)}
               >
-                Airlines
+                {label}
               </Tab>
-              <Tab
-                href={`/find/addons?${searchParams.toString()}`}
-                active={pathname.startsWith('/find/addons')}
-              >
-                Addons
-              </Tab>
-              <Tab
-                href={`/find/developers?${searchParams.toString()}`}
-                active={pathname.startsWith('/find/developers')}
-              >
-                Developers
-              </Tab>
-            </>
-          )}
+            ))}
         </Tabs>
         {children}
       </div>

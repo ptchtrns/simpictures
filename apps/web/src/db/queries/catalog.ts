@@ -146,18 +146,24 @@ export async function addonGroupExists(id: number) {
   return !!row;
 }
 
-// Aircraft types for the addon form, by designator first, then model name.
+// Aircraft types for the find page and addon form, by designator first, then
+// manufacturer and model name.
 // For picture filters only types of aircraft on published pictures, so a
 // suggestion never leads to an empty list.
 export async function searchAircraftTypes(
   q: string,
-  { onPublishedPictures = false }: { onPublishedPictures?: boolean } = {},
+  {
+    onPublishedPictures = false,
+    limit = 15,
+  }: { onPublishedPictures?: boolean; limit?: number } = {},
 ) {
   const designator = q.trim().toUpperCase();
   return await db
     .select({
       id: aircraftTypes.id,
       designator: aircraftTypes.designator,
+      class: aircraftTypes.class,
+      withdrawnAt: aircraftTypes.withdrawnAt,
       models: sql<string[]>`COALESCE((
         SELECT JSONB_AGG(${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}
           ORDER BY ${aircraftTypeModels.id})
@@ -193,10 +199,20 @@ export async function searchAircraftTypes(
             db
               .select({ id: aircraftTypeModels.id })
               .from(aircraftTypeModels)
+              .innerJoin(
+                aircraftManufacturers,
+                eq(
+                  aircraftManufacturers.id,
+                  aircraftTypeModels.aircraftManufacturerId,
+                ),
+              )
               .where(
                 and(
                   eq(aircraftTypeModels.aircraftTypeId, aircraftTypes.id),
-                  ilike(aircraftTypeModels.model, `%${q}%`),
+                  ilike(
+                    sql`${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}`,
+                    `%${q}%`,
+                  ),
                 ),
               ),
           ),
@@ -205,11 +221,16 @@ export async function searchAircraftTypes(
     )
     .orderBy(
       sql`${aircraftTypes.designator} = ${designator} DESC`,
+      sql`STARTS_WITH(${aircraftTypes.designator}, ${designator}) DESC`,
       sql`${aircraftTypes.withdrawnAt} IS NOT NULL`,
       asc(aircraftTypes.designator),
     )
-    .limit(15);
+    .limit(limit);
 }
+
+export type FoundAircraftType = Awaited<
+  ReturnType<typeof searchAircraftTypes>
+>[number];
 
 export async function searchAddonGroups(q: string) {
   return await db

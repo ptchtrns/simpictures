@@ -72,7 +72,7 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
 
 export async function searchAircraftTypes(
   q: string,
-  options?: { onPublishedPictures?: boolean },
+  options?: { onPublishedPictures?: boolean; limit?: number },
 ) {
   const aircraftTypes = await querySearchAircraftTypes(q, options);
   return ok(aircraftTypes);

@@ -33,6 +33,21 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: '/find',
+        destination: '/find/members',
+        permanent: false,
+      },
+      {
+        source: '/database/addons/:tab(types|flightsims)',
+        destination: '/data/addons',
+        permanent: false,
+      },
+      {
+        source: '/database/:path*',
+        destination: '/data/:path*',
+        permanent: false,
+      },
+      {
         source: '/:path*',
         has: [
           {

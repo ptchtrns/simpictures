@@ -53,11 +53,13 @@ export const FeaturedPicture = ({
   </div>
 );
 
-const pictureTotals = (summary: PictureSummary) =>
+// The simulators are left out when the entry is one.
+const pictureTotals = (summary: PictureSummary, filter: PicturesFilter) =>
   [
     formatCount(summary.pictureCount, 'picture'),
     `by ${formatCount(summary.contributorCount, 'contributor')}`,
     summary.flightsimCount > 0 &&
+      !filter.flightsimIds &&
       `in ${formatCount(summary.flightsimCount, 'simulator')}`,
   ]
     .filter(Boolean)
@@ -80,10 +82,14 @@ export const EntryPictures = ({
   <section className="flex flex-col gap-4">
     {summary.pictureCount > 0 ? (
       <Suspense
-        fallback={<CatalogPicturesSkeleton summary={pictureTotals(summary)} />}
+        fallback={
+          <CatalogPicturesSkeleton
+            summary={pictureTotals(summary, baseFilter)}
+          />
+        }
       >
         <CatalogPictures
-          summary={pictureTotals(summary)}
+          summary={pictureTotals(summary, baseFilter)}
           baseFilter={baseFilter}
           impliedFilters={impliedFilters}
           flightsims={flightsims}
