@@ -3,36 +3,33 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import BlockElement from '@/components/common/BlockElement';
 import {
-  AddonLinkRow,
-  EntryLink,
   EntryMoreMenu,
   Fact,
-  GrayLabel,
-  Row,
-  Section,
+  addonLinkList,
   formatDay,
+  formatNumber,
   labelOf,
-  mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
+import AddonsSection from '@/components/feature/catalog/AddonsSection';
+import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonGroupForm from '@/components/feature/moderation/database/AddonGroupForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import {
-  ADDON_GROUP_KINDS,
-  ADDON_LINK_KINDS,
-  ADDON_PRICING,
-  ADDON_TYPES,
-} from '@/schemas/catalog.schema';
-import type { AddonGroupDetails } from '@/db/queries/data';
+import { ADDON_GROUP_KINDS, ADDON_PRICING } from '@/schemas/catalog.schema';
+import type { AddonGroupDetails, PictureSummary } from '@/db/queries/data';
 
-/* Addon group page with its addons, and links for bundles. */
+/*
+ * Addon group page: header with the most liked picture and links, then its
+ * addons.
+ */
 const AddonGroup = ({
   group,
+  summary,
   flightsims,
 }: {
   group: AddonGroupDetails;
+  summary: PictureSummary;
   flightsims: FlightsimOption[];
 }) => {
   const router = useRouter();
@@ -40,68 +37,35 @@ const AddonGroup = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <BlockElement className="p-6">
-        <div className="flex items-start gap-4">
-          <div className="grow min-w-0">
-            <h1 className="text-3xl font-bold break-words">{group.name}</h1>
-            <div className="flex flex-wrap gap-1 mt-2">
-              <GrayLabel text={labelOf(ADDON_GROUP_KINDS, group.kind)} />
-              {group.pricing && (
-                <GrayLabel text={labelOf(ADDON_PRICING, group.pricing)} />
-              )}
-            </div>
-            {group.description && (
-              <p className={`mt-3 whitespace-pre-line ${mutedText}`}>
-                {group.description}
-              </p>
-            )}
-          </div>
+      <EntryHeader
+        title={group.name}
+        subtitle={
+          group.description && (
+            <p className="whitespace-pre-line">{group.description}</p>
+          )
+        }
+        featured={summary.featured}
+        menu={
           <EntryMoreMenu
             entryLabel="group"
             entryId={group.id}
             onEdit={() => setEditing(true)}
           />
-        </div>
-
-        <div className="mt-6">
-          <Fact label="Addons">{group.addons.length}</Fact>
-          {group.releaseDate && (
-            <Fact label="Release date">{formatDay(group.releaseDate)}</Fact>
-          )}
-        </div>
-      </BlockElement>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <Section title="Addons">
-          {group.addons.length === 0 && (
-            <li className={`list-none py-3 ${mutedText}`}>No addons yet.</li>
-          )}
-          {group.addons.map((addon) => (
-            <Row
-              key={addon.id}
-              title={
-                <EntryLink href={`/addon/${addon.id}`}>{addon.name}</EntryLink>
-              }
-              labels={addon.types.map((type) => (
-                <GrayLabel key={type} text={labelOf(ADDON_TYPES, type)} />
-              ))}
-              details={[]}
-            />
-          ))}
-        </Section>
-
-        {group.links.length > 0 && (
-          <Section title="Links">
-            {group.links.map((link, index) => (
-              <AddonLinkRow
-                key={index}
-                link={link}
-                kindLabel={labelOf(ADDON_LINK_KINDS, link.kind)}
-              />
-            ))}
-          </Section>
+        }
+        lists={[addonLinkList(group.links)]}
+      >
+        <Fact label="Kind">{labelOf(ADDON_GROUP_KINDS, group.kind)}</Fact>
+        {group.pricing && (
+          <Fact label="Pricing">{labelOf(ADDON_PRICING, group.pricing)}</Fact>
         )}
-      </div>
+        {group.releaseDate && (
+          <Fact label="Released">{formatDay(group.releaseDate)}</Fact>
+        )}
+        <Fact label="Addons">{formatNumber(group.addons.length)}</Fact>
+        <Fact label="Pictures">{formatNumber(summary.pictureCount)}</Fact>
+      </EntryHeader>
+
+      <AddonsSection addons={group.addons} />
 
       <DatabaseFormModal<AddonGroupDetails>
         isOpen={editing}
