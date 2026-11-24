@@ -36,7 +36,7 @@ import {
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from './Logo';
 import BlockElement from '@/components/common/BlockElement';
-import { databaseMenuLinks } from './databaseMenuLinks';
+import { dataMenuLinks } from './dataMenuLinks';
 
 /*
 This component contains bottom navigation menu displayed on mobile
@@ -49,9 +49,9 @@ const MobileNavigation = () => {
   const [mobileTab, setMobileTab] = useState<
     'home' | 'find' | 'upload' | 'menu' | null
   >(null);
-  // Level of the open menu, More holds Theme and Database
+  // Level of the open menu, More holds Theme and Data
   const [menuLevel, setMenuLevel] = useState<
-    'main' | 'more' | 'theme' | 'database'
+    'main' | 'more' | 'theme' | 'data'
   >('main');
   const { notificationCount, notificationLabel } =
     useContext(NotificationContext);
@@ -226,7 +226,7 @@ const MobileNavigation = () => {
               )}
               {sessionUserIsDatabaseManager(user) && (
                 <button
-                  onClick={() => setMenuLevel('database')}
+                  onClick={() => setMenuLevel('data')}
                   className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
                 >
                   <FontAwesomeIcon
@@ -234,7 +234,7 @@ const MobileNavigation = () => {
                     icon={faDatabase}
                     className="mx-3 w-6"
                   />
-                  <span>Database</span>
+                  <span>Data</span>
                 </button>
               )}
               <Link
@@ -288,7 +288,7 @@ const MobileNavigation = () => {
               )}
             </>
           )}
-          {menuLevel === 'database' && (
+          {menuLevel === 'data' && (
             <>
               <button
                 onClick={() => setMenuLevel('more')}
@@ -301,7 +301,7 @@ const MobileNavigation = () => {
                 />
                 <span>Back</span>
               </button>
-              {databaseMenuLinks.map(({ href, icon, text }) => (
+              {dataMenuLinks.map(({ href, icon, text }) => (
                 <Link
                   key={href}
                   href={href}
@@ -418,7 +418,7 @@ const MobileNavigation = () => {
           </div>
         </Link>
         <Link
-          href="/find"
+          href="/find/members"
           aria-label="Find"
           aria-current={mobileTab === 'find' ? 'page' : undefined}
           onClick={() => {

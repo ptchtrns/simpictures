@@ -10,6 +10,16 @@ import {
   selectAirlineDetails,
   selectAirlinePictureSummary,
   selectAddonPictureSummary,
+  selectAircraftTypeDetails,
+  selectAircraftTypePictureSummary,
+  selectAirframeDetails,
+  selectAirframePictureSummary,
+  selectAirportDetails,
+  selectAirportPictureSummary,
+  selectCountryDetails,
+  selectCountryPictureSummary,
+  selectFlightsimDetails,
+  selectFlightsimPictureSummary,
   searchAircraft as querySearchAircraft,
   searchAddons as querySearchAddons,
   searchFlightsims as querySearchFlightsims,
@@ -19,15 +29,27 @@ import {
   selectDeveloperDetails,
   selectAirlineIndex,
   selectAddonIndex,
-  selectAddonIndexByGroup,
-  selectAddonIndexByFlightsim,
-  selectAddonIndexByDeveloper,
-  selectAddonIndexByAircraftType,
-  selectAddonIndexByAirport,
-  type AddonIndexRow,
+  selectAddonAircraftTypeLinks,
+  selectAddonAirportLinks,
+  selectAddonDeveloperLinks,
+  selectAddonFlightsimLinks,
+  selectAddonGroupLinks,
+  selectCountryAirlineCounts,
+  selectCountryIndex,
+  selectFlightsimIndex,
+  findAirframes as queryFindAirframes,
+  findAirports as queryFindAirports,
+  findFlightsims as queryFindFlightsims,
+  type AirlineIndexRow,
 } from '@/db/queries/data';
-import getCountryName from '@/lib/utils/getCountryName';
-import { ADDON_TYPES, type AddonType } from '@/schemas/catalog.schema';
+import getCountryName, { findCountries } from '@/lib/utils/getCountryName';
+import {
+  ADDON_GROUP_KINDS,
+  ADDON_TYPES,
+  DEVELOPER_TYPES,
+  type AddonType,
+} from '@/schemas/catalog.schema';
+import { MAX_REGISTRATION_LENGTH } from '@/schemas/pictureList.schema';
 
 type SearchOptions = { onPublishedPictures?: boolean };
 
@@ -107,101 +129,383 @@ export async function getAddonIdByLegacyAircraftId(aircraftId: number) {
   return ok(addonId);
 }
 
+// Airport and type codes are stored in upper case.
+export const getAirportDetails = cache(async (code: string) => {
+  const airport = /^[A-Z0-9-]+$/i.test(code)
+    ? await selectAirportDetails(code.toUpperCase())
+    : null;
+  if (!airport) return err({ reason: 'AirportNotFound' as const });
+  return ok(airport);
+});
+
+export async function getAirportPictureSummary(id: number) {
+  return await selectAirportPictureSummary(id);
+}
+
+export const getAircraftTypeDetails = cache(async (designator: string) => {
+  const type = /^[A-Z0-9]+$/i.test(designator)
+    ? await selectAircraftTypeDetails(designator.toUpperCase())
+    : null;
+  if (!type) return err({ reason: 'AircraftTypeNotFound' as const });
+  return ok(type);
+});
+
+export async function getAircraftTypePictureSummary(designator: string) {
+  return await selectAircraftTypePictureSummary(designator);
+}
+
+// Short names are stored in lower case.
+export const getFlightsimDetails = cache(async (shortName: string) => {
+  const flightsim = /^[a-z0-9-]+$/i.test(shortName)
+    ? await selectFlightsimDetails(shortName.toLowerCase())
+    : null;
+  if (!flightsim) return err({ reason: 'FlightsimNotFound' as const });
+  return ok(flightsim);
+});
+
+export async function getFlightsimPictureSummary(id: number) {
+  return await selectFlightsimPictureSummary(id);
+}
+
+// Registrations are typed by uploaders, so a single picture is not enough to
+// tell an airframe from a typo.
+const MIN_AIRFRAME_PICTURES = 2;
+
+const normalizeRegistration = (registration: string) =>
+  registration.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+export const getAirframeDetails = cache(async (registration: string) => {
+  // Route params may arrive percent-encoded, e.g. a space as %20
+  const key = normalizeRegistration(registration.replace(/%[0-9a-f]{2}/gi, ''));
+  // Longer ones don't fit the picture filter
+  const airframe =
+    key && key.length <= MAX_REGISTRATION_LENGTH
+      ? await selectAirframeDetails(key)
+      : null;
+  if (!airframe || airframe.pictureCount < MIN_AIRFRAME_PICTURES)
+    return err({ reason: 'AirframeNotFound' as const });
+  return ok({ ...airframe, key });
+});
+
+export async function getAirframePictureSummary(registration: string) {
+  return await selectAirframePictureSummary(registration);
+}
+
+export const getCountryDetails = cache(async (code: string) => {
+  const country = code.toUpperCase();
+  // Other code formats have names too, only alpha-2 codes are stored
+  const name = getCountryName(country);
+  if (!/^[A-Z]{2}$/.test(country) || name === country)
+    return err({ reason: 'CountryNotFound' as const });
+  return ok({ code: country, name, ...(await selectCountryDetails(country)) });
+});
+
+export async function getCountryPictureSummary(code: string) {
+  return await selectCountryPictureSummary(code);
+}
+
+// Search results of the find page.
+export async function findAirports(q: string, limit: number) {
+  return ok(await queryFindAirports(q, limit));
+}
+
+export async function findFlightsims(q: string, limit: number) {
+  return ok(await queryFindFlightsims(q, limit));
+}
+
+export async function findAirframes(q: string, limit: number) {
+  const key = normalizeRegistration(q);
+  if (!key) return ok([]);
+  return ok(await queryFindAirframes(key, MIN_AIRFRAME_PICTURES, limit));
+}
+
+export async function findCountriesWithAirlines(q: string, limit: number) {
+  const found = findCountries(q).slice(0, limit);
+  const counts = new Map(
+    (await selectCountryAirlineCounts(found.map(({ code }) => code))).map(
+      ({ code, airlineCount }) => [code, airlineCount],
+    ),
+  );
+  return ok(
+    found.map((country) => ({
+      ...country,
+      airlineCount: counts.get(country.code) ?? 0,
+    })),
+  );
+}
+
+export type FoundCountry = {
+  code: string;
+  name: string;
+  airlineCount: number;
+};
+
 export async function searchFlightsims(q: string) {
   const flightsims = await querySearchFlightsims(q);
   return ok(flightsims);
 }
 
-// Titled lists of entry names for the database pages.
-export type IndexItem = { id: number; name: string };
-export type IndexGroup = {
-  key: string;
+// Rows of the data pages under the entries they are grouped by.
+export type DataGroup<T> = {
+  key: string | number;
   title: string;
-  items: IndexItem[];
+  // Muted after the title
+  note?: string;
   // Entry page of the grouping entry, if it has one
   href?: string;
+  rows: T[];
+  groups?: DataGroup<T>[];
 };
 
-export async function getAirlineIndex() {
-  return await selectAirlineIndex();
-}
+const byName = (a: { name: string }, b: { name: string }) =>
+  a.name.localeCompare(b.name, 'en', { numeric: true });
 
-// Countries by name, airlines without one last.
-export async function getAirlineIndexByCountry() {
-  const groups = new Map<string, IndexGroup>();
-  for (const { id, name, country } of await selectAirlineIndex()) {
-    const key = country ?? '';
-    let group = groups.get(key);
-    if (!group) {
-      group = {
-        key,
-        title: country ? getCountryName(country) : 'Unknown country',
-        items: [],
-      };
-      groups.set(key, group);
-    }
-    group.items.push({ id, name });
-  }
-  return [...groups.values()].sort(
-    (a, b) => Number(!a.key) - Number(!b.key) || a.title.localeCompare(b.title),
+// Groups by title, the one for entries without a grouping entry last.
+const byTitle = <T>(a: DataGroup<T>, b: DataGroup<T>) =>
+  Number(!a.key) - Number(!b.key) ||
+  a.title.localeCompare(b.title, 'en', { numeric: true });
+
+const countryTitle = (code: string | null) =>
+  code ? getCountryName(code) : 'Unknown country';
+
+// Letter an entry is listed under, without its accent. Digits share one.
+const initialOf = (name: string) => {
+  const initial = name.normalize('NFD').charAt(0).toUpperCase();
+  return /[0-9]/.test(initial) ? '0 to 9' : initial;
+};
+
+export async function getAirlineIndex(): Promise<DataGroup<AirlineIndexRow>[]> {
+  const airlines = (await selectAirlineIndex()).sort(byName);
+  return [...Map.groupBy(airlines, ({ name }) => initialOf(name))].map(
+    ([initial, rows]) => ({ key: initial, title: initial, rows }),
   );
 }
 
-export async function getAddonIndex() {
-  return await selectAddonIndex();
+export async function getAirlineIndexByCountry(): Promise<
+  DataGroup<AirlineIndexRow>[]
+> {
+  const airlines = (await selectAirlineIndex()).sort(byName);
+  return [...Map.groupBy(airlines, ({ country }) => country)]
+    .map(([country, rows]) => ({
+      key: country ?? '',
+      title: countryTitle(country),
+      rows,
+    }))
+    .sort(byTitle);
 }
 
-// An addon is listed under each of its types, in ADDON_TYPES order.
-export async function getAddonIndexByType() {
-  const addons = await selectAddonIndex();
-  return ADDON_TYPES.map(({ value, label }) => ({
-    key: value,
-    title: label,
-    items: addons
-      .filter(({ types }) => (types as AddonType[]).includes(value))
-      .map(({ id, name }) => ({ id, name })),
-  })).filter((group) => group.items.length > 0);
-}
+// Addons with the developers and simulators of each, and their links to those.
+const loadAddons = async () => {
+  const [addonRows, flightsimLinks, developerLinks] = await Promise.all([
+    selectAddonIndex(),
+    selectAddonFlightsimLinks(),
+    selectAddonDeveloperLinks(),
+  ]);
+  const flightsimsOf = Map.groupBy(flightsimLinks, ({ addonId }) => addonId);
+  const developersOf = Map.groupBy(developerLinks, ({ addonId }) => addonId);
+  const addons = addonRows.map((addon) => ({
+    ...addon,
+    flightsims: (flightsimsOf.get(addon.id) ?? []).map(({ shortName }) =>
+      shortName.toUpperCase(),
+    ),
+    developers: (developersOf.get(addon.id) ?? [])
+      .filter(({ role }) => role === 'main')
+      .map(({ developerId, name }) => ({ id: developerId, name })),
+  }));
+  const addonsById = new Map(addons.map((addon) => [addon.id, addon]));
 
-// Rows arrive ordered by group, so groups keep the query order.
-const groupAddonRows = (rows: AddonIndexRow[], hrefBase?: string) => {
-  const groups = new Map<number, IndexGroup>();
-  // Airport links aren't unique, an addon may repeat within its group
-  const seen = new Set<string>();
-  for (const { groupId, groupName, id, name } of rows) {
-    let group = groups.get(groupId);
-    if (!group) {
-      group = {
-        key: String(groupId),
-        title: groupName,
-        items: [],
-        href: hrefBase && `${hrefBase}/${groupId}`,
-      };
-      groups.set(groupId, group);
-    }
-    if (id === null || name === null || seen.has(`${groupId}:${id}`)) continue;
-    seen.add(`${groupId}:${id}`);
-    group.items.push({ id, name });
-  }
-  return [...groups.values()];
+  // Addons of the links by name, with the fields taken from each link
+  const addonsOf = <L extends { addonId: number | null }, F extends object>(
+    links: L[],
+    fieldsOf: (link: L) => F,
+  ) =>
+    links
+      .flatMap((link) => {
+        const addon = link.addonId !== null && addonsById.get(link.addonId);
+        return addon ? [{ ...addon, ...fieldsOf(link) }] : [];
+      })
+      .sort(byName);
+
+  return { addons, addonsOf, flightsimLinks, developerLinks };
 };
 
-export async function getAddonIndexByGroup() {
-  return groupAddonRows(await selectAddonIndexByGroup(), '/addon-group');
+export type AddonIndexRow = Awaited<
+  ReturnType<typeof loadAddons>
+>['addons'][number];
+
+export type FlightsimAddonRow = AddonIndexRow & {
+  compatibility: string | null;
+  includedWithSim: boolean;
+};
+
+export type DeveloperAddonRow = AddonIndexRow & {
+  role: 'main' | 'secondary' | 'publisher' | null;
+};
+
+// By the first of each addon's types, in ADDON_TYPES order.
+const groupByType = <T extends AddonIndexRow>(rows: T[]): DataGroup<T>[] => {
+  const byType = Map.groupBy(
+    rows,
+    ({ types }) =>
+      ADDON_TYPES.find(({ value }) => (types as AddonType[]).includes(value))
+        ?.value,
+  );
+  return ADDON_TYPES.flatMap(({ value, label }) => {
+    const typeRows = byType.get(value);
+    return typeRows ? [{ key: value, title: label, rows: typeRows }] : [];
+  });
+};
+
+export async function getAddonIndexByFlightsim(): Promise<
+  DataGroup<FlightsimAddonRow>[]
+> {
+  const { addons, addonsOf, flightsimLinks } = await loadAddons();
+  const unlinked = addons
+    .filter(({ flightsims }) => flightsims.length === 0)
+    .map((addon) => ({
+      ...addon,
+      compatibility: null,
+      includedWithSim: false,
+    }))
+    .sort(byName);
+  const groups: DataGroup<FlightsimAddonRow>[] = [
+    ...Map.groupBy(flightsimLinks, ({ flightsimId }) => flightsimId),
+  ].map(([id, links]) => ({
+    key: id,
+    title: links[0].name,
+    rows: [],
+    groups: groupByType(
+      addonsOf(links, ({ compatibility, includedWithSim }) => ({
+        compatibility,
+        includedWithSim,
+      })),
+    ),
+  }));
+  if (unlinked.length > 0)
+    groups.push({
+      key: '',
+      title: 'No flight simulator',
+      rows: [],
+      groups: groupByType(unlinked),
+    });
+  return groups;
 }
 
-export async function getAddonIndexByFlightsim() {
-  return groupAddonRows(await selectAddonIndexByFlightsim());
+export async function getAddonIndexByAircraftType(): Promise<
+  DataGroup<AddonIndexRow>[]
+> {
+  const [{ addonsOf }, links] = await Promise.all([
+    loadAddons(),
+    selectAddonAircraftTypeLinks(),
+  ]);
+  return [...Map.groupBy(links, ({ manufacturer }) => manufacturer)]
+    .map(([manufacturer, ofManufacturer]) => ({
+      key: manufacturer ?? '',
+      title: manufacturer ?? 'Other aircraft',
+      rows: [],
+      groups: [
+        ...Map.groupBy(ofManufacturer, ({ designator }) => designator),
+      ].map(([designator, ofType]) => ({
+        key: designator,
+        title: designator,
+        note: ofType[0].models?.slice(0, 3).join(', '),
+        rows: addonsOf(ofType, () => ({})),
+      })),
+    }))
+    .sort(byTitle);
 }
 
-export async function getAddonIndexByDeveloper() {
-  return groupAddonRows(await selectAddonIndexByDeveloper(), '/developer');
+export async function getAddonIndexByAirport(): Promise<
+  DataGroup<AddonIndexRow>[]
+> {
+  const [{ addonsOf }, links] = await Promise.all([
+    loadAddons(),
+    selectAddonAirportLinks(),
+  ]);
+  return [...Map.groupBy(links, ({ country }) => country)]
+    .map(([country, inCountry]) => ({
+      key: country ?? '',
+      title: countryTitle(country),
+      rows: [],
+      groups: [...Map.groupBy(inCountry, ({ airportId }) => airportId)].map(
+        ([id, atAirport]) => ({
+          key: id,
+          title: atAirport[0].code,
+          note: atAirport[0].name,
+          rows: addonsOf(atAirport, () => ({})),
+        }),
+      ),
+    }))
+    .sort(byTitle);
 }
 
-export async function getAddonIndexByAircraftType() {
-  return groupAddonRows(await selectAddonIndexByAircraftType());
+// Every developer role counts.
+export async function getAddonIndexByDeveloper(): Promise<
+  DataGroup<DeveloperAddonRow>[]
+> {
+  const { addonsOf, developerLinks } = await loadAddons();
+  return [...Map.groupBy(developerLinks, ({ developerId }) => developerId)]
+    .map(([id, links]) => ({
+      key: id,
+      title: links[0].name,
+      note: DEVELOPER_TYPES.find(({ value }) => value === links[0].type)?.label,
+      href: `/developer/${id}`,
+      rows: addonsOf(links, ({ role }) => ({ role })),
+    }))
+    .sort(byTitle);
 }
 
-export async function getAddonIndexByAirport() {
-  return groupAddonRows(await selectAddonIndexByAirport());
+export async function getAddonIndexByGroup(): Promise<
+  DataGroup<AddonIndexRow>[]
+> {
+  const [{ addonsOf }, groupLinks] = await Promise.all([
+    loadAddons(),
+    selectAddonGroupLinks(),
+  ]);
+  return [...Map.groupBy(groupLinks, ({ groupId }) => groupId)]
+    .map(([id, links]) => ({
+      key: id,
+      title: links[0].name,
+      note: ADDON_GROUP_KINDS.find(({ value }) => value === links[0].kind)
+        ?.label,
+      href: `/addon-group/${id}`,
+      rows: addonsOf(links, () => ({})),
+    }))
+    .sort(byTitle);
 }
+
+export async function getFlightsimIndex() {
+  return await selectFlightsimIndex();
+}
+
+export async function getCountryIndex() {
+  const { airlineRows, addonRows, pictureRows } = await selectCountryIndex();
+  const countries = new Map<string, CountryIndexRow>();
+  const add = (
+    rows: { code: string | null; count: number }[],
+    field: 'airlineCount' | 'addonCount' | 'pictureCount',
+  ) =>
+    rows.forEach(({ code, count }) => {
+      if (!code) return;
+      const country = countries.get(code) ?? {
+        code,
+        name: getCountryName(code),
+        airlineCount: 0,
+        addonCount: 0,
+        pictureCount: 0,
+      };
+      countries.set(code, { ...country, [field]: count });
+    });
+  add(airlineRows, 'airlineCount');
+  add(addonRows, 'addonCount');
+  add(pictureRows, 'pictureCount');
+  return [...countries.values()].sort(byName);
+}
+
+export type CountryIndexRow = {
+  code: string;
+  name: string;
+  airlineCount: number;
+  addonCount: number;
+  pictureCount: number;
+};

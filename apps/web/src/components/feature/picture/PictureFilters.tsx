@@ -19,6 +19,7 @@ import { PopoverTitle } from '@/components/common/Popover';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import {
+  MAX_REGISTRATION_LENGTH,
   pictureLicenseFilters,
   pictureRatios,
   type PicturesFilter,
@@ -85,7 +86,7 @@ const RegistrationFilter = ({
       type="text"
       placeholder="OH-LZG"
       id="picture-filter-registration"
-      maxLength={20}
+      maxLength={MAX_REGISTRATION_LENGTH}
       autoComplete="off"
       value={draft}
       onChange={(e) => setDraft(e.target.value)}

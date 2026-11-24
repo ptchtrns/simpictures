@@ -12,12 +12,11 @@ import {
   labelOf,
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
+import CountryName from '@/components/feature/catalog/CountryName';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
 import AirlineFormModal from '@/components/feature/moderation/database/AirlineFormModal';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import getCountryName from '@/lib/utils/getCountryName';
-import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import { AIRLINE_TYPES } from '@/schemas/catalog.schema';
 import type { AirlineDetails, PictureSummary } from '@/db/queries/data';
 import AirlineHistory from './AirlineHistory';
@@ -88,8 +87,7 @@ const AirlineFacts = ({ airline }: { airline: AirlineDetails }) => {
       )}
       {airline.country && (
         <Fact label="Country">
-          <span aria-hidden="true">{countryCodeToEmoji(airline.country)}</span>{' '}
-          {getCountryName(airline.country)}
+          <CountryName code={airline.country} />
         </Fact>
       )}
       {airline.foundedYear && (

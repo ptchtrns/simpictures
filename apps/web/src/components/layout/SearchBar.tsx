@@ -36,7 +36,7 @@ const SearchBar = forwardRef(
       setInputValue(newValue);
 
       if (!pathname.startsWith('/find') && newValue !== '') {
-        router.push(`/find?q=${newValue}`);
+        router.push(`/find/members?${new URLSearchParams({ q: newValue })}`);
       } else if (newValue !== '') {
         // Handle case where there are other parameters in the URL
         router.push(pathname + createQueryString('q', newValue));
