@@ -9,7 +9,6 @@ import {
   EntryMoreMenu,
   Fact,
   GrayLabel,
-  formatDay,
   labelOf,
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
@@ -24,7 +23,6 @@ import type { AirlineDetails, PictureSummary } from '@/db/queries/data';
 import AirlineHistory from './AirlineHistory';
 import AirlineLink from './AirlineLink';
 import { airlineCodes, type AirlineCode } from './airlineCodes';
-import { currentOperators } from './airlineEvents';
 
 const codeKey = (code: AirlineCode) => `${code.kind}-${code.code}`;
 
@@ -78,36 +76,6 @@ const OtherCodes = ({ codes }: { codes: AirlineCode[] }) => (
   </p>
 );
 
-/* Airlines flying for this one, or flown for by it, today. */
-const OperatorsFact = ({
-  label,
-  relations,
-}: {
-  label: string;
-  relations: AirlineDetails['relations'];
-}) => {
-  const operators = currentOperators(relations);
-  if (operators.length === 0) return null;
-
-  return (
-    <Fact label={label}>
-      <CommaList
-        items={operators}
-        itemKey={({ airlineId, validFrom }) => `${airlineId}-${validFrom}`}
-      >
-        {({ airlineId, airlineName, validFrom }) => (
-          <>
-            <AirlineLink id={airlineId} name={airlineName} />
-            {validFrom && (
-              <span className={mutedText}> (since {formatDay(validFrom)})</span>
-            )}
-          </>
-        )}
-      </CommaList>
-    </Fact>
-  );
-};
-
 /* Codes, type, country, years and related airlines under the name. */
 const AirlineFacts = ({ airline }: { airline: AirlineDetails }) => {
   const codes = currentCodes(airline);
@@ -153,8 +121,6 @@ const AirlineFacts = ({ airline }: { airline: AirlineDetails }) => {
           </CommaList>
         </Fact>
       )}
-      <OperatorsFact label="Operates for" relations={airline.relations} />
-      <OperatorsFact label="Flown by" relations={airline.incomingRelations} />
       {codes.other.length > 0 && <OtherCodes codes={codes.other} />}
     </>
   );

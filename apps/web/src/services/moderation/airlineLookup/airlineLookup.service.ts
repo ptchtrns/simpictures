@@ -295,10 +295,7 @@ async function toFormValues(
             kind: relation.kind,
             airline,
             validFrom: isoDate(relation.validFrom),
-            validTo:
-              relation.kind === 'operates_for'
-                ? isoDate(relation.validTo)
-                : null,
+            validTo: null,
           },
         ];
       }),
