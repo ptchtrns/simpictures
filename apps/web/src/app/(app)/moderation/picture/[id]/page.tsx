@@ -16,8 +16,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   if (!sessionUserIsAdmin(user)) redirect('/auth/');
   if (!Number.isSafeInteger(id) || id <= 0) notFound();
 
-  const data = (await fetchPictures({ ids: [id], user, allScreenings: true }))
-    .rows[0];
+  const data = (await fetchPictures({ ids: [id], user })).rows[0];
   if (
     !data ||
     (data.status !== 'queued' &&

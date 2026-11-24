@@ -3,8 +3,6 @@ import 'server-only';
 import { cache } from 'react';
 import {
   sessionUserCanScreen,
-  sessionUserIsAdmin,
-  sessionUserIsSeniorScreener,
   sessionUserIsStaff,
 } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -24,16 +22,10 @@ type FetchPicturesParams = {
   inverted?: boolean;
   limit?: number;
   user?: SessionUserRow | null;
-  /**
-   * Every screening for an admin, for the admin edit page where decisions
-   * are forced. Elsewhere an admin who screens screens blind like the rest.
-   */
-  allScreenings?: boolean;
 };
 
 export async function fetchPictures({
   user = null,
-  allScreenings = false,
   ...params
 }: FetchPicturesParams) {
   return selectPictures({
@@ -41,9 +33,6 @@ export async function fetchPictures({
     userId: user?.id ?? null,
     // Screening any queue means seeing queued submissions and their history.
     isModerator: sessionUserIsStaff(user) || sessionUserCanScreen(user),
-    seesAllScreenings:
-      sessionUserIsSeniorScreener(user) ||
-      (allScreenings && sessionUserIsAdmin(user)),
   });
 }
 

@@ -94,8 +94,6 @@ export type SelectPicturesParams = {
   limit?: number;
   userId?: number | null;
   isModerator?: boolean;
-  /** Sees every screening on undecided pictures, for escalations. */
-  seesAllScreenings?: boolean;
 };
 
 export const PICTURE_PAGE_SIZE = 18;
@@ -323,7 +321,6 @@ function selectPictureRows({
   limit = PICTURE_PAGE_SIZE,
   userId = null,
   isModerator = false,
-  seesAllScreenings = false,
 }: SelectPicturesParams) {
   const usr = alias(users, 'usr');
   const locationAirport = alias(airports, 'location');
@@ -363,21 +360,14 @@ function selectPictureRows({
     .as('addons_sq');
 
   /*
-   * A second opinion is only worth something if it is formed blind, so a
-   * screener never receives another screener's row while the picture is still
-   * undecided — not even hidden behind a UI condition, because the row would
-   * still sit in the payload. Own rows are always visible, everyone else's open
-   * up once the picture has a final decision, and senior screeners see all of
-   * them because they adjudicate escalations.
+   * Staff see every screening, but other screeners stay anonymous until the
+   * picture is decided. Enforced here rather than in the UI, so the names never
+   * reach the payload.
    */
   const screeningPicture = alias(pictures, 'screening_picture');
   const ownScreening =
     userId != null ? eq(pictureScreenings.screenerId, userId) : sql`FALSE`;
-  const ownOrDecided = sql`(${ownScreening} OR ${inArray(screeningPicture.status, ['accepted', 'rejected'])})`;
-  const screeningVisible = seesAllScreenings ? sql`TRUE` : ownOrDecided;
-  // Other screeners stay anonymous until the picture is decided, also to those
-  // who see every screening.
-  const screenerUsername = sql`CASE WHEN ${ownOrDecided} THEN ${screenerUser.username} END`;
+  const screenerUsername = sql`CASE WHEN ${ownScreening} OR ${inArray(screeningPicture.status, ['accepted', 'rejected'])} THEN ${screenerUser.username} END`;
 
   const screeningsSq = db
     .select({
@@ -394,7 +384,7 @@ function selectPictureRows({
             'screenerUsername', ${screenerUsername},
             'reasons', to_jsonb(${pictureScreenings.reasons})
           ) ORDER BY ${pictureScreenings.createdAt} DESC
-        ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL AND ${screeningVisible}),
+        ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL),
         '[]'::jsonb
       )`.as('screenings'),
     })
@@ -639,9 +629,6 @@ function selectPictureRows({
               ScreeningRow[]
             >`COALESCE(${screeningsSq.screenings}, '[]'::jsonb)`
           : sql<ScreeningRow[]>`'[]'::jsonb`,
-        // Escalation used to be derived from `screenings`, which a plain
-        // screener no longer receives in full — so it is answered here instead
-        // of on the client.
         isEscalated: isModerator
           ? sql<boolean>`${escalatedCondition()}`
           : sql<boolean>`FALSE`,
