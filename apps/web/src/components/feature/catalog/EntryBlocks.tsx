@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type ComponentProps,
   Fragment,
   type Key,
   type ReactNode,
@@ -115,13 +116,14 @@ export const LineItem = ({
 export const LineSection = ({
   title,
   action,
+  className,
   children,
-}: {
+  ...rest
+}: Omit<ComponentProps<typeof BlockElement>, 'title'> & {
   title: string;
   action?: ReactNode;
-  children: ReactNode;
 }) => (
-  <BlockElement className="p-6">
+  <BlockElement className={cn('p-6', className)} {...rest}>
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
       <h2 className="text-lg font-bold">{title}</h2>
       {action}
