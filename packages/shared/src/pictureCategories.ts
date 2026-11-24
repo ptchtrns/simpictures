@@ -235,7 +235,7 @@ export const pictureCategories = [
   },
   {
     value: 'environment_scenery_atmosphere' as const,
-    label: 'Environment, Scenery & Atmosphere',
+    label: 'Environment',
     description:
       'Landscapes, terrain, cities, scenery add-ons, or atmospheric and mood-driven conditions where the environment is a significant part of the composition. Aircraft may be present but is not required to be the primary subject. Dramatic or unconventional lighting, including backlit conditions, is acceptable and often intentional here.',
     aircraftRequired: false,
@@ -273,9 +273,9 @@ export const pictureCategories = [
       },
       {
         value: 'other_environment' as const,
-        label: 'Other/General Environment',
+        label: 'Other Scenery',
         locationPreposition: { airport: 'at', custom: 'over' },
-        titleTemplate: 'Scenery/environment {preposition} {location}',
+        titleTemplate: 'Scenery {preposition} {location}',
       },
     ] satisfies PictureSubcategoryDefinition[],
   },

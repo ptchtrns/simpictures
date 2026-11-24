@@ -373,9 +373,11 @@ function selectPictureRows({
   const screeningPicture = alias(pictures, 'screening_picture');
   const ownScreening =
     userId != null ? eq(pictureScreenings.screenerId, userId) : sql`FALSE`;
-  const screeningVisible = seesAllScreenings
-    ? sql`TRUE`
-    : sql`(${ownScreening} OR ${inArray(screeningPicture.status, ['accepted', 'rejected'])})`;
+  const ownOrDecided = sql`(${ownScreening} OR ${inArray(screeningPicture.status, ['accepted', 'rejected'])})`;
+  const screeningVisible = seesAllScreenings ? sql`TRUE` : ownOrDecided;
+  // Other screeners stay anonymous until the picture is decided, also to those
+  // who see every screening.
+  const screenerUsername = sql`CASE WHEN ${ownOrDecided} THEN ${screenerUser.username} END`;
 
   const screeningsSq = db
     .select({
@@ -389,7 +391,7 @@ function selectPictureRows({
             'note', ${pictureScreenings.note},
             'customReason', ${pictureScreenings.customReason},
             'final', ${pictureScreenings.final},
-            'screenerUsername', ${screenerUser.username},
+            'screenerUsername', ${screenerUsername},
             'reasons', to_jsonb(${pictureScreenings.reasons})
           ) ORDER BY ${pictureScreenings.createdAt} DESC
         ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL AND ${screeningVisible}),

@@ -10,15 +10,18 @@ services:
   workspace:
     # Debian, glibc prebuilds of canvas and sharp work as on the host
     image: mcr.microsoft.com/devcontainers/typescript-node:26
-    command: sleep infinity
+    # Docker Desktop mounts the host ssh-agent socket as root-only, a socket
+    # owned by a host user is left alone
+    command: sh -c '[ -S "$$SSH_AUTH_SOCK" ] && [ -O "$$SSH_AUTH_SOCK" ] && chown node:node "$$SSH_AUTH_SOCK"; exec sleep infinity'
     # Reaps orphaned processes, otherwise Next.js workers stay as zombies and
     # turbo dev hangs on "1 task shutting down..." after Ctrl+C
     init: true
     # Relative to the first Compose file, ../docker-compose.yml
     volumes:
       - .:/workspaces/simpictures:cached
-      # Host ssh-agent, Docker Desktop exposes it at this path
-      - /run/host-services/ssh-auth.sock:/run/host-services/ssh-auth.sock
+      # Host ssh-agent, Docker Desktop exposes it at the default path. With
+      # native Docker on Linux set HOST_SSH_AUTH_SOCK to the host's SSH_AUTH_SOCK
+      - ${HOST_SSH_AUTH_SOCK:-/run/host-services/ssh-auth.sock}:/run/host-services/ssh-auth.sock
     environment:
       SSH_AUTH_SOCK: /run/host-services/ssh-auth.sock
     ports:

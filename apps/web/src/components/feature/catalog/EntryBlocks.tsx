@@ -1,14 +1,18 @@
 'use client';
 
 import {
+  type ComponentProps,
   Fragment,
   type Key,
   type ReactNode,
   useContext,
+  useId,
   useState,
 } from 'react';
 import Link from 'next/link';
 import {
+  faChevronDown,
+  faChevronUp,
   faCopy,
   faEllipsis,
   faFlag,
@@ -111,21 +115,17 @@ export const LineItem = ({
   </li>
 );
 
-/* Section of line rows, with an optional control next to its title. */
+/* Section of line rows. */
 export const LineSection = ({
   title,
-  action,
+  className,
   children,
-}: {
+  ...rest
+}: Omit<ComponentProps<typeof BlockElement>, 'title'> & {
   title: string;
-  action?: ReactNode;
-  children: ReactNode;
 }) => (
-  <BlockElement className="p-6">
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
-      <h2 className="text-lg font-bold">{title}</h2>
-      {action}
-    </div>
+  <BlockElement className={cn('p-6', className)} {...rest}>
+    <h2 className="text-lg font-bold mb-4">{title}</h2>
     <ul>{children}</ul>
   </BlockElement>
 );
@@ -156,6 +156,94 @@ export const FactLists = ({ lists }: { lists: FactListData[] }) => {
         </div>
       ))}
     </div>
+  );
+};
+
+/*
+ * Expand button at the bottom of an entry header, opens the sections above it.
+ */
+export const ExpandableSections = ({
+  label,
+  children,
+}: {
+  // Lowercase name of the content, for screen readers
+  label: string;
+  children: ReactNode;
+}) => {
+  const contentId = useId();
+  const [open, setOpen] = useState(false);
+  const action = open ? 'Collapse' : 'Expand';
+
+  return (
+    <div className="mt-4 flex flex-col items-center gap-4">
+      {open && (
+        <div
+          id={contentId}
+          className="w-full grid grid-cols-[repeat(auto-fit,minmax(min(100%,28rem),1fr))] gap-4"
+        >
+          {children}
+        </div>
+      )}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? contentId : undefined}
+        aria-label={`${action} ${label}`}
+        onClick={() => setOpen(!open)}
+        className="group flex items-center gap-2 cursor-pointer"
+      >
+        <RoundedButtonDiv icon={open ? faChevronUp : faChevronDown} size="sm" />
+        <span className={cn('select-none', mutedText)}>{action}</span>
+      </button>
+    </div>
+  );
+};
+
+/* Line section inside an entry header. */
+export const InnerLineSection = (
+  props: Omit<ComponentProps<typeof LineSection>, 'bgVariant' | 'className'>,
+) => (
+  <LineSection
+    bgVariant="alternative"
+    className="min-w-0 p-4 sm:p-6"
+    {...props}
+  />
+);
+
+// Items of a list by label, in the order the labels first appear.
+const groupByLabel = (items: FactListData['items']) => {
+  const groups = new Map<string, ReactNode[]>();
+  items.forEach(({ label, content }) =>
+    groups.set(label, [...(groups.get(label) ?? []), content]),
+  );
+  return [...groups];
+};
+
+/* Lists as expandable line sections, one row per label, empty ones left out. */
+export const ExpandableFactLists = ({
+  label,
+  lists,
+}: {
+  label: string;
+  lists: FactListData[];
+}) => {
+  const shown = lists.filter(({ items }) => items.length > 0);
+  if (shown.length === 0) return null;
+
+  return (
+    <ExpandableSections label={label}>
+      {shown.map(({ title, items }) => (
+        <InnerLineSection key={title} title={title}>
+          {groupByLabel(items).map(([caption, contents]) => (
+            <LineRow key={caption} caption={caption}>
+              {contents.map((content, index) => (
+                <LineItem key={index}>{content}</LineItem>
+              ))}
+            </LineRow>
+          ))}
+        </InnerLineSection>
+      ))}
+    </ExpandableSections>
   );
 };
 

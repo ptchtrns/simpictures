@@ -6,8 +6,8 @@ import { FactLists, mutedText, type FactListData } from './EntryBlocks';
 import { FeaturedPicture } from './EntryPictures';
 
 /*
- * Header of an entry page: featured picture, name, More menu, facts
- * and lists.
+ * Header of an entry page: featured picture, name, More menu, facts,
+ * lists and a footer.
  */
 const EntryHeader = ({
   title,
@@ -16,6 +16,7 @@ const EntryHeader = ({
   featured,
   menu,
   lists,
+  footer,
   children,
 }: {
   title: string;
@@ -25,6 +26,8 @@ const EntryHeader = ({
   menu: ReactNode;
   // Shown below the facts
   lists?: FactListData[];
+  // Shown at the bottom
+  footer?: ReactNode;
   // Facts
   children: ReactNode;
 }) => (
@@ -45,6 +48,7 @@ const EntryHeader = ({
         {menu}
       </div>
       {lists && <FactLists lists={lists} />}
+      {footer}
     </div>
   </BlockElement>
 );

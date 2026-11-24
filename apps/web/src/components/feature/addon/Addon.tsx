@@ -8,6 +8,7 @@ import {
   CommaList,
   EntryLink,
   EntryMoreMenu,
+  ExpandableFactLists,
   Fact,
   addonLinkList,
   formatDay,
@@ -183,8 +184,8 @@ const relatedList = (addon: AddonDetails): FactListData => {
 };
 
 /*
- * Addon page: header with its most liked picture, facts, sims, links and
- * related addons, then its pictures.
+ * Addon page: header with its most liked picture, facts, related addons, sims
+ * and links, then its pictures.
  */
 const Addon = ({
   addon,
@@ -219,11 +220,13 @@ const Addon = ({
             onEdit={() => setEditing(true)}
           />
         }
-        lists={[
-          flightsimList(addon),
-          addonLinkList(addon.links),
-          relatedList(addon),
-        ]}
+        lists={[relatedList(addon)]}
+        footer={
+          <ExpandableFactLists
+            label="flight simulators and links"
+            lists={[flightsimList(addon), addonLinkList(addon.links)]}
+          />
+        }
       >
         <AddonFacts addon={addon} />
       </EntryHeader>

@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
+  ExpandableSections,
   GrayLabel,
+  InnerLineSection,
   LineItem,
   LineRow,
-  LineSection,
   formatDay,
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
@@ -14,10 +13,6 @@ import { cn } from '@/lib/utils/cn';
 import type { AirlineDetails } from '@/db/queries/data';
 import AirlineLink from './AirlineLink';
 import { airlineEvents, type AirlineEvent } from './airlineEvents';
-
-// A longer history starts with only its latest events shown.
-const MAX_EVENTS = 6;
-const LATEST_EVENTS = 5;
 
 const EventRow = ({ event }: { event: AirlineEvent }) => (
   <LineRow caption={event.date ? formatDay(event.date) : 'No date'}>
@@ -41,35 +36,22 @@ const EventRow = ({ event }: { event: AirlineEvent }) => (
   </LineRow>
 );
 
-/* History of the airline as a list of changes, oldest first. */
+/*
+ * History of the airline as a list of changes, oldest first. Collapsed until
+ * opened.
+ */
 const AirlineHistory = ({ airline }: { airline: AirlineDetails }) => {
-  const [expanded, setExpanded] = useState(false);
   const events = airlineEvents(airline);
   if (events.length === 0) return null;
 
-  const hiddenCount =
-    !expanded && events.length > MAX_EVENTS ? events.length - LATEST_EVENTS : 0;
-
   return (
-    <LineSection
-      title="History"
-      action={
-        events.length > MAX_EVENTS && (
-          <button
-            type="button"
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-            className={`cursor-pointer underline-offset-2 hover:underline ${mutedText}`}
-          >
-            {expanded ? 'Show latest only' : `Show all ${events.length} events`}
-          </button>
-        )
-      }
-    >
-      {events.slice(hiddenCount).map((event, index) => (
-        <EventRow key={hiddenCount + index} event={event} />
-      ))}
-    </LineSection>
+    <ExpandableSections label="history">
+      <InnerLineSection title="History">
+        {events.map((event, index) => (
+          <EventRow key={index} event={event} />
+        ))}
+      </InnerLineSection>
+    </ExpandableSections>
   );
 };
 
