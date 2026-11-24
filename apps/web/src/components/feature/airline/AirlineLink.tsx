@@ -1,13 +1,7 @@
-import Link from 'next/link';
-
-// Links of the airline page underline on hover only, as most of them are
-// titles that already stand out.
-export const airlinePageLink = 'underline-offset-2 hover:underline';
+import { EntryLink } from '@/components/feature/catalog/EntryBlocks';
 
 const AirlineLink = ({ id, name }: { id: number; name: string }) => (
-  <Link href={`/airline/${id}`} className={airlinePageLink}>
-    {name}
-  </Link>
+  <EntryLink href={`/airline/${id}`}>{name}</EntryLink>
 );
 
 export default AirlineLink;

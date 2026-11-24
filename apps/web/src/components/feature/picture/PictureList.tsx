@@ -9,6 +9,7 @@ import {
 } from './pictureQueries';
 import type { ListStyle } from '@/lib/utils/listStyle';
 
+import AnonymousPictureIcon from './AnonymousPictureIcon';
 import PictureIcon from './PictureIcon';
 import { useInfiniteScroll } from '@/lib/hooks/useInfiniteScroll';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
@@ -29,6 +30,7 @@ const PictureList = ({
   initialData,
   emptyMessage,
   keepPreviousWhileLoading = false,
+  anonymous = false,
 }: {
   filter: PicturesFilter;
   overrideListStyle?: ListStyle;
@@ -42,6 +44,8 @@ const PictureList = ({
    * arrives. Off where the old pictures could be mistaken for the new ones.
    */
   keepPreviousWhileLoading?: boolean;
+  /** Hides the authors in the row style, pictures open in fullscreen. */
+  anonymous?: boolean;
 }) => {
   const [preferredListStyle] = useListStyle();
   const initialPage = initialData ? use(initialData) : undefined;
@@ -127,7 +131,11 @@ const PictureList = ({
               key={pictureKey(picture)}
               className="list-none shrink-0 w-[calc((100%-0.375rem)/2)] sm:w-[calc((100%-0.75rem)/3)]"
             >
-              <PictureIcon data={picture} />
+              {anonymous ? (
+                <AnonymousPictureIcon data={picture} />
+              ) : (
+                <PictureIcon data={picture} />
+              )}
             </li>
           ))}
           {canFetchMore && (

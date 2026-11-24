@@ -1,225 +1,241 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import BlockElement from '@/components/common/BlockElement';
 import {
-  AddonLinkRow,
+  CodeValue,
   CommaList,
   EntryLink,
   EntryMoreMenu,
   Fact,
-  GrayLabel,
-  Row,
-  Section,
+  addonLinkList,
   formatDay,
   labelOf,
+  mutedText,
+  type FactListData,
 } from '@/components/feature/catalog/EntryBlocks';
+import EntryHeader from '@/components/feature/catalog/EntryHeader';
+import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonForm from '@/components/feature/moderation/database/AddonForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import CatalogPictures, {
-  CatalogPicturesSkeleton,
-} from '@/components/feature/picture/CatalogPictures';
 import {
   ADDON_COMPATIBILITY,
   ADDON_DEVELOPER_ROLES,
   ADDON_GROUP_KINDS,
-  ADDON_LINK_KINDS,
   ADDON_PRICING,
   ADDON_RELATION_KINDS,
   ADDON_TYPES,
 } from '@/schemas/catalog.schema';
-import type { AddonDetails } from '@/db/queries/data';
+import type { AddonDetails, PictureSummary } from '@/db/queries/data';
 
 type RelationKind = (typeof ADDON_RELATION_KINDS)[number]['value'];
 
 // Relations pointing to this addon, read from its side.
 const INCOMING_RELATION_LABELS: Record<RelationKind, string> = {
-  modifies: 'Mod',
+  modifies: 'Modified by',
   requires: 'Required by',
-  version_of: 'Other version',
+  version_of: 'Other versions',
 };
 
-const roles = ADDON_DEVELOPER_ROLES.map(({ value }) => value);
+// Airport names are left out of longer lists.
+const MAX_NAMED_AIRPORTS = 2;
 
-/* Addon page with its sims, links, related addons and pictures. */
+const DeveloperLinks = ({
+  developers,
+}: {
+  developers: AddonDetails['developers'];
+}) => (
+  <CommaList
+    items={developers}
+    itemKey={({ developerId, role }) => `${role}-${developerId}`}
+  >
+    {({ developerId, name }) => (
+      <EntryLink href={`/developer/${developerId}`}>{name}</EntryLink>
+    )}
+  </CommaList>
+);
+
+/* Aircraft types, airports, type, pricing and other developers. */
+const AddonFacts = ({ addon }: { addon: AddonDetails }) => {
+  return (
+    <>
+      {addon.aircraftTypes.length > 0 && (
+        <Fact
+          label={
+            addon.aircraftTypes.length === 1
+              ? 'Aircraft type'
+              : 'Aircraft types'
+          }
+        >
+          <CommaList items={addon.aircraftTypes} itemKey={(type) => type.id}>
+            {(type) => (
+              <>
+                <CodeValue>{type.designator}</CodeValue>
+                {type.models[0] && (
+                  <span className={mutedText}> ({type.models[0]})</span>
+                )}
+              </>
+            )}
+          </CommaList>
+        </Fact>
+      )}
+      {addon.airports.length > 0 && (
+        <Fact label={addon.airports.length === 1 ? 'Airport' : 'Airports'}>
+          <CommaList items={addon.airports} itemKey={(airport) => airport.id}>
+            {(airport) => (
+              <>
+                <CodeValue>{airport.gpsCode ?? airport.name}</CodeValue>
+                {addon.airports.length <= MAX_NAMED_AIRPORTS &&
+                  airport.gpsCode &&
+                  airport.name && (
+                    <span className={mutedText}> ({airport.name})</span>
+                  )}
+              </>
+            )}
+          </CommaList>
+        </Fact>
+      )}
+      {addon.types.length > 0 && (
+        <Fact label="Type">
+          {addon.types.map((type) => labelOf(ADDON_TYPES, type)).join(', ')}
+        </Fact>
+      )}
+      {addon.pricing && (
+        <Fact label="Pricing">{labelOf(ADDON_PRICING, addon.pricing)}</Fact>
+      )}
+      {addon.releaseDate && (
+        <Fact label="Released">{formatDay(addon.releaseDate)}</Fact>
+      )}
+      {ADDON_DEVELOPER_ROLES.map(({ value, label }) => {
+        // The main developers are under the name
+        const developers = addon.developers.filter(
+          ({ role }) => role === value,
+        );
+        if (value === 'main' || developers.length === 0) return null;
+        return (
+          <Fact key={value} label={label}>
+            <DeveloperLinks developers={developers} />
+          </Fact>
+        );
+      })}
+    </>
+  );
+};
+
+/* How well the addon works in each simulator. */
+const flightsimList = (addon: AddonDetails): FactListData => ({
+  title: 'Flight simulators',
+  items: addon.flightsims.map((flightsim) => {
+    const extra = [
+      flightsim.includedWithSim && 'included with the sim',
+      flightsim.note,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    return {
+      label: flightsim.name,
+      content: (
+        <>
+          {labelOf(ADDON_COMPATIBILITY, flightsim.compatibility)}
+          {extra && <span className={mutedText}> ({extra})</span>}
+        </>
+      ),
+    };
+  }),
+});
+
+type RelatedEntry = { href: string; name: string };
+
+/* Related addons and groups by kind of relation. */
+const relatedList = (addon: AddonDetails): FactListData => {
+  const rows = new Map<string, RelatedEntry[]>();
+  const add = (label: string, entry: RelatedEntry) =>
+    rows.set(label, [...(rows.get(label) ?? []), entry]);
+
+  addon.groups.forEach(({ id, name, kind }) =>
+    add(labelOf(ADDON_GROUP_KINDS, kind), { href: `/addon-group/${id}`, name }),
+  );
+  addon.relations.forEach(({ kind, addonId, addonName }) =>
+    add(labelOf(ADDON_RELATION_KINDS, kind), {
+      href: `/addon/${addonId}`,
+      name: addonName,
+    }),
+  );
+  addon.incomingRelations.forEach(({ kind, addonId, addonName }) =>
+    add(INCOMING_RELATION_LABELS[kind], {
+      href: `/addon/${addonId}`,
+      name: addonName,
+    }),
+  );
+  return {
+    title: 'Related addons',
+    items: [...rows].map(([label, entries]) => ({
+      label,
+      content: (
+        <CommaList items={entries} itemKey={({ href }) => href}>
+          {({ href, name }) => <EntryLink href={href}>{name}</EntryLink>}
+        </CommaList>
+      ),
+    })),
+  };
+};
+
+/*
+ * Addon page: header with its most liked picture, facts, sims, links and
+ * related addons, then its pictures.
+ */
 const Addon = ({
   addon,
+  summary,
   flightsims,
 }: {
   addon: AddonDetails;
+  summary: PictureSummary;
   flightsims: FlightsimOption[];
 }) => {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
-  const hasRelations =
-    addon.relations.length > 0 || addon.incomingRelations.length > 0;
+  const mainDevelopers = addon.developers.filter(({ role }) => role === 'main');
 
   return (
     <div className="flex flex-col gap-4">
-      <BlockElement className="p-6">
-        <div className="flex items-start gap-4">
-          <div className="grow min-w-0">
-            <h1 className="text-3xl font-bold break-words">
-              {addon.displayName}
-            </h1>
-            <div className="flex flex-wrap gap-1 mt-2">
-              {addon.types.map((type) => (
-                <GrayLabel key={type} text={labelOf(ADDON_TYPES, type)} />
-              ))}
-              {addon.pricing && (
-                <GrayLabel text={labelOf(ADDON_PRICING, addon.pricing)} />
-              )}
-            </div>
-          </div>
+      <EntryHeader
+        title={addon.displayName}
+        subtitle={
+          mainDevelopers.length > 0 && (
+            <>
+              By <DeveloperLinks developers={mainDevelopers} />
+            </>
+          )
+        }
+        featured={summary.featured}
+        menu={
           <EntryMoreMenu
             entryLabel="addon"
             reportTarget="addon"
             entryId={addon.id}
             onEdit={() => setEditing(true)}
           />
-        </div>
+        }
+        lists={[
+          flightsimList(addon),
+          addonLinkList(addon.links),
+          relatedList(addon),
+        ]}
+      >
+        <AddonFacts addon={addon} />
+      </EntryHeader>
 
-        <div className="mt-6">
-          {roles.map((role) => {
-            const developers = addon.developers.filter(
-              (developer) => developer.role === role,
-            );
-            if (developers.length === 0) return null;
-            return (
-              <Fact key={role} label={labelOf(ADDON_DEVELOPER_ROLES, role)}>
-                <CommaList
-                  items={developers}
-                  itemKey={(developer) => developer.developerId}
-                >
-                  {(developer) => (
-                    <EntryLink href={`/developer/${developer.developerId}`}>
-                      {developer.name}
-                    </EntryLink>
-                  )}
-                </CommaList>
-              </Fact>
-            );
-          })}
-          {addon.releaseDate && (
-            <Fact label="Release date">{formatDay(addon.releaseDate)}</Fact>
-          )}
-          {addon.aircraftTypes.length > 0 && (
-            <Fact label="Aircraft types">
-              {addon.aircraftTypes
-                .map((type) =>
-                  type.models[0]
-                    ? `${type.designator} (${type.models[0]})`
-                    : type.designator,
-                )
-                .join(', ')}
-            </Fact>
-          )}
-          {addon.airports.length > 0 && (
-            <Fact label="Airports">
-              {addon.airports.map((airport) => airport.gpsCode).join(', ')}
-            </Fact>
-          )}
-          {addon.groups.length > 0 && (
-            <Fact label="Groups">
-              <CommaList items={addon.groups} itemKey={(group) => group.id}>
-                {(group) => (
-                  <>
-                    <EntryLink href={`/addon-group/${group.id}`}>
-                      {group.name}
-                    </EntryLink>{' '}
-                    ({labelOf(ADDON_GROUP_KINDS, group.kind).toLowerCase()})
-                  </>
-                )}
-              </CommaList>
-            </Fact>
-          )}
-          <Fact label="Pictures">{addon.pictureCount}</Fact>
-        </div>
-      </BlockElement>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <Section title="Flight simulators">
-          {addon.flightsims.map((flightsim) => (
-            <Row
-              key={flightsim.flightsimId}
-              title={flightsim.name}
-              labels={
-                <>
-                  <GrayLabel
-                    text={labelOf(ADDON_COMPATIBILITY, flightsim.compatibility)}
-                  />
-                  {flightsim.includedWithSim && (
-                    <GrayLabel text="Included with the sim" />
-                  )}
-                </>
-              }
-              details={[flightsim.note]}
-            />
-          ))}
-        </Section>
-
-        {addon.links.length > 0 && (
-          <Section title="Links">
-            {addon.links.map((link, index) => (
-              <AddonLinkRow
-                key={index}
-                link={link}
-                kindLabel={labelOf(ADDON_LINK_KINDS, link.kind)}
-              />
-            ))}
-          </Section>
-        )}
-
-        {hasRelations && (
-          <Section title="Related addons">
-            {addon.relations.map((relation) => (
-              <Row
-                key={`out-${relation.kind}-${relation.addonId}`}
-                caption={labelOf(ADDON_RELATION_KINDS, relation.kind)}
-                title={
-                  <EntryLink href={`/addon/${relation.addonId}`}>
-                    {relation.addonName}
-                  </EntryLink>
-                }
-                details={[]}
-              />
-            ))}
-            {addon.incomingRelations.map((relation) => (
-              <Row
-                key={`in-${relation.kind}-${relation.addonId}`}
-                caption={INCOMING_RELATION_LABELS[relation.kind]}
-                title={
-                  <EntryLink href={`/addon/${relation.addonId}`}>
-                    {relation.addonName}
-                  </EntryLink>
-                }
-                details={[]}
-              />
-            ))}
-          </Section>
-        )}
-      </div>
-
-      {addon.pictureCount > 0 ? (
-        <Suspense fallback={<CatalogPicturesSkeleton />}>
-          <CatalogPictures
-            baseFilter={{ addonId: addon.id }}
-            // The addon fixes its aircraft types.
-            impliedFilters={['aircraftTypeDesignators']}
-            flightsims={flightsims}
-          />
-        </Suspense>
-      ) : (
-        <>
-          <h2 className="text-lg font-bold mt-2">Pictures</h2>
-          <p className="text-sp-gray-500 dark:text-sp-gray-400">
-            No pictures with this addon yet.
-          </p>
-        </>
-      )}
+      <EntryPictures
+        summary={summary}
+        baseFilter={{ addonId: addon.id }}
+        // The addon fixes its aircraft types.
+        impliedFilters={['aircraftTypeDesignators']}
+        flightsims={flightsims}
+        emptyText="No pictures with this addon yet."
+      />
 
       <DatabaseFormModal<AddonDetails>
         isOpen={editing}

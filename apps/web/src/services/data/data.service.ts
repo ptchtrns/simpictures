@@ -9,6 +9,7 @@ import {
   selectPublishedAirlineNames,
   selectAirlineDetails,
   selectAirlinePictureSummary,
+  selectAddonPictureSummary,
   searchAircraft as querySearchAircraft,
   searchAddons as querySearchAddons,
   searchFlightsims as querySearchFlightsims,
@@ -65,6 +66,10 @@ export const getAirlineDetails = cache(async (id: number) => {
 
 export async function getAirlinePictureSummary(id: number) {
   return await selectAirlinePictureSummary(id);
+}
+
+export async function getAddonPictureSummary(addonIds: number[]) {
+  return await selectAddonPictureSummary(addonIds);
 }
 
 export async function searchAircraft(q: string, flightsimId: number) {

@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
-import { getDeveloperDetails } from '@/services/data/data.service';
+import {
+  getAddonPictureSummary,
+  getDeveloperDetails,
+} from '@/services/data/data.service';
 import Developer from '@/components/feature/developer/Developer';
 
 export async function generateMetadata({
@@ -30,7 +33,11 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const [error, developer] = await getDeveloperDetails(id);
   if (error) notFound();
 
-  return <Developer developer={developer} />;
+  const summary = await getAddonPictureSummary(
+    developer.addons.map((addon) => addon.id),
+  );
+
+  return <Developer developer={developer} summary={summary} />;
 };
 
 export default Page;

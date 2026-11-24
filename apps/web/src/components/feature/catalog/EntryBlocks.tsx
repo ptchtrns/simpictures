@@ -26,7 +26,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/common/Dropdown';
 import { AuthContext } from '@/components/layout/AuthWrapper';
+import { cn } from '@/lib/utils/cn';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { ADDON_LINK_KINDS } from '@/schemas/catalog.schema';
+import type { AddonDetails } from '@/db/queries/data';
 import ReportModal from '@/components/feature/report/ReportModal';
 
 /*
@@ -68,46 +71,101 @@ export const Fact = ({
   </div>
 );
 
-export const Section = ({
+/* Row along a vertical line: caption on the left, list of items on the right. */
+export const LineRow = ({
+  caption,
+  columns,
+  children,
+}: {
+  caption: ReactNode;
+  // Lays out the items in columns where there is room
+  columns?: boolean;
+  children: ReactNode;
+}) => (
+  <li className="list-none group/line flex flex-col sm:flex-row sm:gap-5">
+    <span
+      className={`${mutedText} sm:w-44 sm:pb-4 group-last/line:pb-0 shrink-0 break-words tabular-nums`}
+    >
+      {caption}
+    </span>
+    <ul
+      className={cn(
+        'grow min-w-0 pb-4 group-last/line:pb-0 sm:pl-5 sm:border-l border-sp-gray-200 dark:border-sp-gray-600',
+        columns && 'md:columns-2 xl:columns-3 gap-x-6',
+      )}
+    >
+      {children}
+    </ul>
+  </li>
+);
+
+export const LineItem = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) => (
+  <li className={cn('list-none break-words break-inside-avoid', className)}>
+    {children}
+  </li>
+);
+
+/* Section of line rows, with an optional control next to its title. */
+export const LineSection = ({
   title,
+  action,
   children,
 }: {
   title: string;
+  action?: ReactNode;
   children: ReactNode;
 }) => (
   <BlockElement className="p-6">
-    <h2 className="text-lg font-bold mb-2">{title}</h2>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
+      <h2 className="text-lg font-bold">{title}</h2>
+      {action}
+    </div>
     <ul>{children}</ul>
   </BlockElement>
 );
 
-export const Row = ({
-  caption,
-  title,
-  labels,
-  details,
-}: {
-  caption?: string;
-  title: ReactNode;
-  labels?: ReactNode;
-  details: (string | null | undefined)[];
-}) => (
-  <li className="list-none border-b border-sp-gray-200 dark:border-sp-gray-600 last:border-b-0 py-3 flex flex-col gap-0.5">
-    {caption && <span className={mutedText}>{caption}</span>}
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="font-bold break-words">{title}</span>
-      {labels}
-    </div>
-    {details
-      .filter((detail) => detail)
-      .map((detail) => (
-        <span key={detail} className={mutedText}>
-          {detail}
-        </span>
+export type FactListData = {
+  title: string;
+  items: { label: string; content: ReactNode }[];
+};
+
+/* Titled lists of labelled values side by side, empty ones left out. */
+export const FactLists = ({ lists }: { lists: FactListData[] }) => {
+  const shown = lists.filter(({ items }) => items.length > 0);
+  if (shown.length === 0) return null;
+
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-x-8 gap-y-4 mt-2 pt-4 border-t border-sp-gray-200 dark:border-sp-gray-600">
+      {shown.map(({ title, items }) => (
+        <div key={title} className="min-w-0">
+          <h2 className="text-base font-bold mb-1">{title}</h2>
+          <ul>
+            {items.map(({ label, content }, index) => (
+              <li key={index} className="list-none break-words">
+                <span className={mutedText}>{label}: </span>
+                {content}
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-  </li>
+    </div>
+  );
+};
+
+/* Code shown as a fact, e.g. an ICAO code. */
+export const CodeValue = ({ children }: { children: ReactNode }) => (
+  <span className="text-lg leading-6 font-bold break-words">{children}</span>
 );
 
+// Links between entry pages underline on hover only, as most of them are
+// titles that already stand out.
 export const EntryLink = ({
   href,
   children,
@@ -115,7 +173,7 @@ export const EntryLink = ({
   href: string;
   children: ReactNode;
 }) => (
-  <Link href={href} className="underline underline-offset-2">
+  <Link href={href} className="underline-offset-2 hover:underline">
     {children}
   </Link>
 );
@@ -141,8 +199,10 @@ export const GrayLabel = ({ text }: { text: string }) => (
   <LabelDiv text={text} className={`${grayLabel} mb-0`} />
 );
 
+type AddonLinkData = AddonDetails['links'][number];
+
 // Store name shown for a link, its host without www.
-export const linkHost = (url: string) => {
+const linkHost = (url: string) => {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
   } catch {
@@ -150,33 +210,37 @@ export const linkHost = (url: string) => {
   }
 };
 
-/* Store, download or official link of an addon or bundle. */
-export const AddonLinkRow = ({
-  link,
-  kindLabel,
-}: {
-  link: { url: string | null; flightsimName: string | null };
-  kindLabel: string;
-}) => (
-  <Row
-    caption={[kindLabel, link.flightsimName].filter(Boolean).join(', ')}
-    title={
-      link.url ? (
-        <a
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="underline underline-offset-2"
-        >
-          {linkHost(link.url)}
-        </a>
-      ) : (
-        'In-sim marketplace'
-      )
-    }
-    details={[]}
-  />
+/* Link to another site, shown by its host. */
+export const ExternalLink = ({ url }: { url: string }) => (
+  <a
+    href={url}
+    target="_blank"
+    rel="noopener noreferrer nofollow"
+    className="underline underline-offset-2"
+  >
+    {linkHost(url)}
+  </a>
 );
+
+/* Links of an addon or group by kind, with the simulator they are for. */
+export const addonLinkList = (links: AddonLinkData[]): FactListData => ({
+  title: 'Links',
+  items: ADDON_LINK_KINDS.flatMap(({ value, label }) =>
+    links
+      .filter(({ kind }) => kind === value)
+      .map(({ url, flightsimName }) => ({
+        label,
+        content: (
+          <>
+            {url ? <ExternalLink url={url} /> : 'In-sim marketplace'}
+            {flightsimName && (
+              <span className={mutedText}> ({flightsimName})</span>
+            )}
+          </>
+        ),
+      })),
+  ),
+});
 
 /* More menu of an entry page header, with Edit and Copy ID. */
 export const EntryMoreMenu = ({
