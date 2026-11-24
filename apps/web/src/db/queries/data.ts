@@ -471,13 +471,10 @@ export type AirlineDetails = NonNullable<
   Awaited<ReturnType<typeof selectAirlineDetails>>
 >;
 
-// What the airline page shows of its published pictures: the most liked one,
-// how many there are and how many members and simulators they come from.
-export async function selectAirlinePictureSummary(airlineId: number) {
-  const published = and(
-    eq(pictures.airlineId, airlineId),
-    eq(pictures.status, 'accepted'),
-  );
+// What an entry page shows of its published pictures: the most liked one, how
+// many there are and how many members and simulators they come from.
+async function selectPictureSummary(ofEntry: SQL | undefined) {
+  const published = and(ofEntry, eq(pictures.status, 'accepted'));
 
   const [[featured], [totals]] = await Promise.all([
     db
@@ -512,9 +509,30 @@ export async function selectAirlinePictureSummary(airlineId: number) {
   };
 }
 
-export type AirlinePictureSummary = Awaited<
-  ReturnType<typeof selectAirlinePictureSummary>
->;
+export type PictureSummary = Awaited<ReturnType<typeof selectPictureSummary>>;
+
+export const selectAirlinePictureSummary = (airlineId: number) =>
+  selectPictureSummary(eq(pictures.airlineId, airlineId));
+
+// Whether a picture shows any of the addons, as its aircraft or as an addon.
+const showsAddon = (addonIds: number[]) =>
+  or(
+    inArray(pictures.aircraftAddonId, addonIds),
+    exists(
+      db
+        .select({ id: addonsPicturesRelations.id })
+        .from(addonsPicturesRelations)
+        .where(
+          and(
+            eq(addonsPicturesRelations.pictureId, pictures.id),
+            inArray(addonsPicturesRelations.addonId, addonIds),
+          ),
+        ),
+    ),
+  );
+
+export const selectAddonPictureSummary = (addonIds: number[]) =>
+  selectPictureSummary(showsAddon(addonIds));
 
 const isAircraftAddon = sql<boolean>`'aircraft' = ANY(${addons.types})`;
 
@@ -833,7 +851,6 @@ export async function selectAddonDetails(id: number) {
       types: addons.types,
       pricing: addons.pricing,
       releaseDate: addons.releaseDate,
-      pictureCount: addonPictureCount(addons.id),
     })
     .from(addons)
     .where(eq(addons.id, id))
@@ -980,65 +997,34 @@ export async function selectDeveloperDetails(id: number) {
     .limit(1);
   if (!developer) return null;
 
-  const developerAddonIds = db
-    .select({ id: addonDevelopers.addonId })
-    .from(addonDevelopers)
-    .where(eq(addonDevelopers.developerId, id));
-
-  const [names, links, addonRows, flightsimRows, [pictureRow]] =
-    await Promise.all([
-      db
-        .select({ kind: developerNames.kind, name: developerNames.name })
-        .from(developerNames)
-        .where(eq(developerNames.developerId, id))
-        .orderBy(asc(developerNames.id)),
-      db
-        .select({ kind: developerLinks.kind, url: developerLinks.url })
-        .from(developerLinks)
-        .where(eq(developerLinks.developerId, id))
-        .orderBy(asc(developerLinks.id)),
-      db
-        .select({
-          id: addons.id,
-          name: displayName,
-          types: addons.types,
-          role: addonDevelopers.role,
-        })
-        .from(addonDevelopers)
-        .innerJoin(addons, eq(addons.id, addonDevelopers.addonId))
-        .where(eq(addonDevelopers.developerId, id))
-        .orderBy(asc(displayName), asc(addons.id)),
-      db
-        .select({ id: flightsims.id, name: flightsims.name })
-        .from(flightsims)
-        .where(eq(flightsims.developerId, id))
-        .orderBy(asc(flightsims.id)),
-      db
-        .select({ count: count() })
-        .from(pictures)
-        .where(
-          and(
-            eq(pictures.status, 'accepted'),
-            or(
-              inArray(pictures.aircraftAddonId, developerAddonIds),
-              exists(
-                db
-                  .select({ id: addonsPicturesRelations.id })
-                  .from(addonsPicturesRelations)
-                  .where(
-                    and(
-                      eq(addonsPicturesRelations.pictureId, pictures.id),
-                      inArray(
-                        addonsPicturesRelations.addonId,
-                        developerAddonIds,
-                      ),
-                    ),
-                  ),
-              ),
-            ),
-          ),
-        ),
-    ]);
+  const [names, links, addonRows, flightsimRows] = await Promise.all([
+    db
+      .select({ kind: developerNames.kind, name: developerNames.name })
+      .from(developerNames)
+      .where(eq(developerNames.developerId, id))
+      .orderBy(asc(developerNames.id)),
+    db
+      .select({ kind: developerLinks.kind, url: developerLinks.url })
+      .from(developerLinks)
+      .where(eq(developerLinks.developerId, id))
+      .orderBy(asc(developerLinks.id)),
+    db
+      .select({
+        id: addons.id,
+        name: displayName,
+        types: addons.types,
+        role: addonDevelopers.role,
+      })
+      .from(addonDevelopers)
+      .innerJoin(addons, eq(addons.id, addonDevelopers.addonId))
+      .where(eq(addonDevelopers.developerId, id))
+      .orderBy(asc(displayName), asc(addons.id)),
+    db
+      .select({ id: flightsims.id, name: flightsims.name })
+      .from(flightsims)
+      .where(eq(flightsims.developerId, id))
+      .orderBy(asc(flightsims.id)),
+  ]);
 
   return {
     ...developer,
@@ -1046,7 +1032,6 @@ export async function selectDeveloperDetails(id: number) {
     links,
     addons: addonRows,
     flightsims: flightsimRows,
-    pictureCount: pictureRow?.count ?? 0,
   };
 }
 

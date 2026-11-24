@@ -14,12 +14,21 @@ import {
 } from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
 
-const heading = <h2 className="text-lg font-bold flex-1">Pictures</h2>;
+const Heading = ({ summary }: { summary?: string }) => (
+  <div className="flex-1 min-w-0">
+    <h2 className="text-lg font-bold">Pictures</h2>
+    {summary && (
+      <p className="text-sp-gray-500 dark:text-sp-gray-400">{summary}</p>
+    )}
+  </div>
+);
 
 /** Placeholder while the list reads its filter from the URL. */
-export const CatalogPicturesSkeleton = () => (
+export const CatalogPicturesSkeleton = ({ summary }: { summary?: string }) => (
   <>
-    <div className="flex items-center mt-2 min-h-12">{heading}</div>
+    <div className="flex items-center mt-2 min-h-12">
+      <Heading summary={summary} />
+    </div>
     <PictureListSkeleton />
   </>
 );
@@ -29,10 +38,13 @@ export const CatalogPicturesSkeleton = () => (
  * URL. Reads the URL, so it renders inside a Suspense boundary.
  */
 const CatalogPictures = ({
+  summary,
   baseFilter,
   impliedFilters,
   flightsims,
 }: {
+  /** Totals shown under the heading, regardless of the filters. */
+  summary?: string;
   /** The entry the pictures belong to, e.g. the airline. */
   baseFilter: PicturesFilter;
   /** Filters the entry fixes without one in `baseFilter`, not offered. */
@@ -52,7 +64,7 @@ const CatalogPictures = ({
   return (
     <>
       <div ref={rowRef} className="flex items-center mt-2">
-        {heading}
+        <Heading summary={summary} />
         <PictureListControls
           panelAnchor={rowRef}
           filter={filter}

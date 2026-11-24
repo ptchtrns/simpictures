@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
-import { getAddonDetails } from '@/services/data/data.service';
+import {
+  getAddonDetails,
+  getAddonPictureSummary,
+} from '@/services/data/data.service';
 import { getFlightsimOptions } from '@/services/moderation/catalog.service';
 import Addon from '@/components/feature/addon/Addon';
 
@@ -28,13 +31,16 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   if (!sessionUserIsDatabaseManager(user) || !Number.isSafeInteger(id))
     notFound();
 
-  const [[error, addon], [, flightsims]] = await Promise.all([
+  const [[error, addon], summary, [, flightsims]] = await Promise.all([
     getAddonDetails(id),
+    getAddonPictureSummary([id]),
     getFlightsimOptions(),
   ]);
   if (error) notFound();
 
-  return <Addon addon={addon} flightsims={flightsims ?? []} />;
+  return (
+    <Addon addon={addon} summary={summary} flightsims={flightsims ?? []} />
+  );
 };
 
 export default Page;
