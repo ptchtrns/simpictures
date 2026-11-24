@@ -74,8 +74,10 @@ inside the container. To start over, stop it and remove the
 `simpictures-devcontainer_*` volumes on the host.
 
 The host ssh-agent is forwarded into the container on Docker Desktop and
-OrbStack, so `git` over SSH uses your host keys. Other runtimes do not expose
-it at `/run/host-services/ssh-auth.sock`, there the container has no agent.
+OrbStack, so `git` over SSH uses your host keys. With native Docker on Linux,
+set `HOST_SSH_AUTH_SOCK` to your `SSH_AUTH_SOCK` before opening the editor, your
+user ID must match the container's `node` user (1000). Otherwise the container
+has no agent.
 
 ### Without the dev container
 
