@@ -16,7 +16,6 @@ import {
   faGlobe,
   faLink,
   faNoteSticky,
-  faPlane,
   faPlus,
   faScaleBalanced,
   faSignature,
@@ -465,7 +464,6 @@ const AirlineForm = ({
   const relations = useFieldArray({ control, name: 'relations' });
   const primaryDesignator = useWatch({ control, name: 'primaryDesignator' });
   const primaryIataCode = useWatch({ control, name: 'primaryIataCode' });
-  const relationRows = useWatch({ control, name: 'relations' });
   const nameValue = useWatch({ control, name: 'name' });
 
   // Validates the AI answer once its rows have rendered and registered
@@ -529,10 +527,7 @@ const AirlineForm = ({
           relatedAirlineId: toOptionId(relation.relatedAirline),
           validFrom: dateInputToIso(relation.validFrom),
           // Successions take effect on a single day
-          validTo:
-            relation.kind === 'operates_for'
-              ? dateInputToIso(relation.validTo)
-              : null,
+          validTo: null,
         })),
       },
       setError,
@@ -869,7 +864,7 @@ const AirlineForm = ({
 
       <FormGroup
         title="Related airlines"
-        hint="Owner, successors and the brands this airline flies for"
+        hint="Owner and successors"
         className="flex flex-col gap-4 p-4"
       >
         <Controller
@@ -891,80 +886,59 @@ const AirlineForm = ({
             />
           )}
         />
-        {relations.fields.map((field, index) => {
-          const operatesFor = relationRows[index]?.kind === 'operates_for';
-          return (
-            <Fragment key={field.id}>
-              <Separator />
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="sm:w-48">
-                  <Select
-                    label="Relation"
-                    id={`airlineRelationKind${index}`}
-                    {...register(`relations.${index}.kind`)}
-                  >
-                    {AIRLINE_RELATION_KINDS.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <Controller
-                    name={`relations.${index}.relatedAirline`}
-                    control={control}
-                    rules={{ required: 'Airline is required' }}
-                    render={({ field: selectField }) => (
-                      <SearchableSelect
-                        label="Airline"
-                        required
-                        id={`airlineRelationAirline${index}`}
-                        loadOptions={loadAirlineOptions}
-                        icon={operatesFor ? faPlane : faLink}
-                        name={`relations.${index}.relatedAirline`}
-                        value={selectField.value}
-                        onChange={(option) => selectField.onChange(option)}
-                        placeholder={
-                          operatesFor ? 'United Express' : 'Brussels Airlines'
-                        }
-                        message={
-                          errors.relations?.[index]?.relatedAirline?.message
-                        }
-                        isClearable
-                      />
-                    )}
-                  />
-                </div>
+        {relations.fields.map((field, index) => (
+          <Fragment key={field.id}>
+            <Separator />
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="sm:w-48">
+                <Select
+                  label="Relation"
+                  id={`airlineRelationKind${index}`}
+                  {...register(`relations.${index}.kind`)}
+                >
+                  {AIRLINE_RELATION_KINDS.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
               </div>
-              <DateRangeFields
-                id={`airlineRelation${index}`}
-                fromLabel={operatesFor ? 'From' : 'Effective on'}
-                from={register(`relations.${index}.validFrom`, {
-                  validate: validDateInput,
-                  deps: [`relations.${index}.validTo`],
-                })}
-                to={
-                  operatesFor
-                    ? register(`relations.${index}.validTo`, {
-                        validate: {
-                          format: validDateInput,
-                          range: (value) =>
-                            endAfterStart(
-                              value,
-                              getValues(`relations.${index}.validFrom`),
-                            ),
-                        },
-                      })
-                    : undefined
-                }
-                fromMessage={errors.relations?.[index]?.validFrom?.message}
-                toMessage={errors.relations?.[index]?.validTo?.message}
-              />
-              <RowFooter onRemove={() => relations.remove(index)} />
-            </Fragment>
-          );
-        })}
+              <div className="flex-1 min-w-0">
+                <Controller
+                  name={`relations.${index}.relatedAirline`}
+                  control={control}
+                  rules={{ required: 'Airline is required' }}
+                  render={({ field: selectField }) => (
+                    <SearchableSelect
+                      label="Airline"
+                      required
+                      id={`airlineRelationAirline${index}`}
+                      loadOptions={loadAirlineOptions}
+                      icon={faLink}
+                      name={`relations.${index}.relatedAirline`}
+                      value={selectField.value}
+                      onChange={(option) => selectField.onChange(option)}
+                      placeholder="Brussels Airlines"
+                      message={
+                        errors.relations?.[index]?.relatedAirline?.message
+                      }
+                      isClearable
+                    />
+                  )}
+                />
+              </div>
+            </div>
+            <DateRangeFields
+              id={`airlineRelation${index}`}
+              fromLabel="Effective on"
+              from={register(`relations.${index}.validFrom`, {
+                validate: validDateInput,
+              })}
+              fromMessage={errors.relations?.[index]?.validFrom?.message}
+            />
+            <RowFooter onRemove={() => relations.remove(index)} />
+          </Fragment>
+        ))}
         {arrayError(errors.relations) && (
           <FormMessage>{arrayError(errors.relations)}</FormMessage>
         )}

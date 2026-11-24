@@ -243,7 +243,6 @@ export const airlineRelationKindEnum = pgEnum('airline_relation_kind', [
   'renamed_to',
   'brand_to',
   'assets_to',
-  'operates_for',
 ]);
 
 // Airlines, operators and brands shown on pictures. Codes live in
@@ -401,9 +400,8 @@ export const airlineNames = pgTable.withRLS(
   ],
 );
 
-// Dated links between airlines: successions (Varig: brand_to VRG, renamed_to
-// Nordeste) and operators flying for brands (SkyWest operates_for United
-// Express). Ownership stays in airlines.parent_id.
+// Dated successions between airlines (Varig: brand_to VRG, renamed_to
+// Nordeste). Ownership stays in airlines.parent_id.
 export const airlineRelations = pgTable.withRLS(
   'airline_relations',
   {

@@ -1,0 +1,43 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1569bd15-73ad-41ad-8276-134091da64b1",
+  "prevIds": ["52f8672e-ece2-4f02-91b1-6b5da997fa09"],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": ["enum", "public", "airline_relation_kind"],
+      "writes": [
+        "s|enum|public.airline_relation_kind",
+        "n|enum|public.airline_relation_kind",
+        "e|enum|public.airline_relation_kind",
+        "n|type|public.airline_relation_kind",
+        "s|colprop|public.airline_relations.kind.type",
+        "s|colprop|public.airline_relations.kind.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.airline_relations",
+        "n|sch|public",
+        "n|col|public.airline_relations.kind"
+      ],
+      "sqlHash": "99e438af243a660d"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"airline_relation_kind\"]",
+      "set": {
+        "values": [
+          "succeeded_by",
+          "merged_into",
+          "renamed_to",
+          "brand_to",
+          "assets_to"
+        ]
+      }
+    }
+  ]
+}

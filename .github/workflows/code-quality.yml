@@ -11,6 +11,8 @@ on:
 
 jobs:
   code-quality:
+    # Commits on dev are already checked by the push trigger
+    if: github.event_name == 'push' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
 
     steps:
@@ -37,6 +39,7 @@ jobs:
         run: pnpm --filter web lint
 
   terraform:
+    if: github.event_name == 'push' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
 
     steps:

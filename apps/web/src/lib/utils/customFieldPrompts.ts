@@ -56,7 +56,6 @@ Parent airline (owner airline flying under its own brand, not a holding group su
 ICAO designators (one per line as "ICAO code, CALLSIGN, use, dates used", mark the primary one, include former ones):
 IATA codes (one per line as "code, dates used", mark the primary one, include former ones):
 Successors (one per line as "airline, how: merged into, renamed to, brand moved to or assets moved to, date"):
-Operates for (brands it flies for under contract, one per line as "brand, dates"):
 Other names (one per line as "brand or legal, name, dates used", former brand and legal names only):
 
 A subsidiary with its own ICAO code, such as BA CityFlyer (CFE) of British Airways, is a separate airline, so don't list its code as a designator of the parent. If "${name}" is such a subsidiary, give the owner as its parent airline.`;

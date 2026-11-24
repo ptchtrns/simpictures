@@ -49,7 +49,6 @@ export const airlineLookupInstructions = `You research airlines for the SimPictu
 - names: former brand names and earlier legal names, not the current ones.
 - relations, from this airline to another one:
   - succeeded_by, merged_into, renamed_to, brand_to (brand moved to), assets_to (assets moved to): point from the predecessor to the successor and take effect on validFrom, validTo is always null.
-  - operates_for: brands it flies for under contract with validFrom and validTo, e.g. SkyWest operates for United Express.
   - airlineName is the related airline's brand name, airlineIcao its ICAO code or null.
   Allowed kinds: ${values(AIRLINE_RELATION_KINDS).join(', ')}. Allowed name kinds: ${values(AIRLINE_NAME_KINDS).join(', ')}.
 - A subsidiary with its own ICAO code, such as BA CityFlyer (CFE) of British Airways, is a separate airline. Don't list its code as a designator of the parent, and if the airline looked up is such a subsidiary, give the owner as its parent.
