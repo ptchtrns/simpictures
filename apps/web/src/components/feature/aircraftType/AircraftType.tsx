@@ -1,19 +1,16 @@
 'use client';
 
-import { InnerAddonsSection } from '@/components/feature/catalog/AddonsSection';
 import {
   EntryMoreMenu,
-  ExpandableSections,
   Fact,
   GrayLabel,
-  InnerLineSection,
-  LineItem,
-  LineRow,
   formatNumber,
   labelOf,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
+import { EntryAddonTable } from '@/components/feature/data/AddonTables';
+import { DataTable } from '@/components/feature/data/DataTable';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import {
   AIRCRAFT_CLASSES,
@@ -23,6 +20,7 @@ import {
   WAKE_TURBULENCE_CATEGORIES,
 } from '@/schemas/catalog.schema';
 import type { AircraftTypeDetails, PictureSummary } from '@/db/queries/data';
+import type { AddonIndexRow } from '@/services/data/data.service';
 
 // Model names by manufacturer.
 const modelsByManufacturer = (type: AircraftTypeDetails) => {
@@ -33,27 +31,17 @@ const modelsByManufacturer = (type: AircraftTypeDetails) => {
   return [...models];
 };
 
-/* Models and addons, collapsed until opened. */
-const AircraftTypeSections = ({ type }: { type: AircraftTypeDetails }) => {
-  if (type.models.length === 0 && type.addons.length === 0) return null;
-
-  return (
-    <ExpandableSections label="models and addons">
-      {type.models.length > 0 && (
-        <InnerLineSection title="Models">
-          {modelsByManufacturer(type).map(([manufacturer, models]) => (
-            <LineRow key={manufacturer} caption={manufacturer} columns>
-              {models.map((model) => (
-                <LineItem key={model}>{model}</LineItem>
-              ))}
-            </LineRow>
-          ))}
-        </InnerLineSection>
-      )}
-      <InnerAddonsSection addons={type.addons} />
-    </ExpandableSections>
-  );
-};
+const ModelTable = ({ type }: { type: AircraftTypeDetails }) => (
+  <DataTable
+    title="Models"
+    rows={modelsByManufacturer(type)}
+    rowKey={([manufacturer]) => manufacturer}
+    columns={[
+      { label: 'Manufacturer', cell: ([manufacturer]) => manufacturer },
+      { label: 'Models', cell: ([, models]) => models.join(', ') },
+    ]}
+  />
+);
 
 const AircraftTypeFacts = ({ type }: { type: AircraftTypeDetails }) => {
   const engines = [
@@ -93,15 +81,17 @@ const AircraftTypeFacts = ({ type }: { type: AircraftTypeDetails }) => {
 };
 
 /*
- * Aircraft type page: header with its most liked picture, facts, models
- * and addons, then its pictures.
+ * Aircraft type page: header with its most liked picture and facts, tables of
+ * its models and addons, then its pictures.
  */
 const AircraftType = ({
   type,
+  addons,
   summary,
   flightsims,
 }: {
   type: AircraftTypeDetails;
+  addons: AddonIndexRow[];
   summary: PictureSummary;
   flightsims: FlightsimOption[];
 }) => (
@@ -111,12 +101,14 @@ const AircraftType = ({
       labels={type.withdrawnAt && <GrayLabel text="Withdrawn" />}
       featured={summary.featured}
       menu={<EntryMoreMenu entryLabel="aircraft type" entryId={type.id} />}
-      footer={<AircraftTypeSections type={type} />}
     >
       <AircraftTypeFacts type={type} />
-      <Fact label="Addons">{formatNumber(type.addons.length)}</Fact>
+      <Fact label="Addons">{formatNumber(addons.length)}</Fact>
       <Fact label="Pictures">{formatNumber(summary.pictureCount)}</Fact>
     </EntryHeader>
+
+    <ModelTable type={type} />
+    <EntryAddonTable addons={addons} />
 
     <EntryPictures
       summary={summary}

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import {
+  getAddonRows,
   getAircraftTypeDetails,
   getAircraftTypePictureSummary,
 } from '@/services/data/data.service';
@@ -37,13 +38,19 @@ const Page = async ({
   const [error, type] = await getAircraftTypeDetails(designator);
   if (error) notFound();
 
-  const [summary, [, flightsims]] = await Promise.all([
+  const [summary, addons, [, flightsims]] = await Promise.all([
     getAircraftTypePictureSummary(type.designator),
+    getAddonRows(type.addonIds),
     getFlightsimOptions(),
   ]);
 
   return (
-    <AircraftType type={type} summary={summary} flightsims={flightsims ?? []} />
+    <AircraftType
+      type={type}
+      addons={addons}
+      summary={summary}
+      flightsims={flightsims ?? []}
+    />
   );
 };
 

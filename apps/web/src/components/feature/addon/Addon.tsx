@@ -8,16 +8,15 @@ import {
   CommaList,
   EntryLink,
   EntryMoreMenu,
-  ExpandableFactLists,
   Fact,
-  addonLinkList,
   formatDay,
   labelOf,
   mutedText,
-  type FactListData,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
+import { AddonLinkTable } from '@/components/feature/data/AddonLinkTable';
+import { DataTable } from '@/components/feature/data/DataTable';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonForm from '@/components/feature/moderation/database/AddonForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
@@ -126,66 +125,72 @@ const AddonFacts = ({ addon }: { addon: AddonDetails }) => {
 };
 
 /* How well the addon works in each simulator. */
-const flightsimList = (addon: AddonDetails): FactListData => ({
-  title: 'Flight simulators',
-  items: addon.flightsims.map((flightsim) => {
-    const extra = [
-      flightsim.includedWithSim && 'included with the sim',
-      flightsim.note,
-    ]
-      .filter(Boolean)
-      .join(', ');
-    return {
-      label: flightsim.name,
-      content: (
-        <>
-          {labelOf(ADDON_COMPATIBILITY, flightsim.compatibility)}
-          {extra && <span className={mutedText}> ({extra})</span>}
-        </>
-      ),
-    };
-  }),
-});
+const FlightsimTable = ({
+  flightsims,
+}: {
+  flightsims: AddonDetails['flightsims'];
+}) => (
+  <DataTable
+    title="Flight simulators"
+    rows={flightsims}
+    rowKey={({ flightsimId }) => flightsimId}
+    columns={[
+      {
+        label: 'Flight simulator',
+        cell: ({ shortName, name }) => (
+          <EntryLink href={`/flightsim/${shortName}`}>{name}</EntryLink>
+        ),
+      },
+      {
+        label: 'Compatibility',
+        cell: ({ compatibility, includedWithSim }) =>
+          [
+            labelOf(ADDON_COMPATIBILITY, compatibility),
+            includedWithSim && 'included with the sim',
+          ]
+            .filter(Boolean)
+            .join(', '),
+      },
+      { label: 'Note', cell: ({ note }) => note },
+    ]}
+  />
+);
 
-type RelatedEntry = { href: string; name: string };
-
-/* Related addons and groups by kind of relation. */
-const relatedList = (addon: AddonDetails): FactListData => {
-  const rows = new Map<string, RelatedEntry[]>();
-  const add = (label: string, entry: RelatedEntry) =>
-    rows.set(label, [...(rows.get(label) ?? []), entry]);
-
-  addon.groups.forEach(({ id, name, kind }) =>
-    add(labelOf(ADDON_GROUP_KINDS, kind), { href: `/addon-group/${id}`, name }),
-  );
-  addon.relations.forEach(({ kind, addonId, addonName }) =>
-    add(labelOf(ADDON_RELATION_KINDS, kind), {
-      href: `/addon/${addonId}`,
-      name: addonName,
-    }),
-  );
-  addon.incomingRelations.forEach(({ kind, addonId, addonName }) =>
-    add(INCOMING_RELATION_LABELS[kind], {
-      href: `/addon/${addonId}`,
-      name: addonName,
-    }),
-  );
-  return {
-    title: 'Related addons',
-    items: [...rows].map(([label, entries]) => ({
-      label,
-      content: (
-        <CommaList items={entries} itemKey={({ href }) => href}>
-          {({ href, name }) => <EntryLink href={href}>{name}</EntryLink>}
-        </CommaList>
-      ),
-    })),
-  };
-};
+/* Related addons and groups with their kind of relation. */
+const RelatedTable = ({ addon }: { addon: AddonDetails }) => (
+  <DataTable
+    title="Related addons"
+    rows={[
+      ...addon.groups.map(({ id, name, kind }) => ({
+        href: `/addon-group/${id}`,
+        name,
+        relation: labelOf(ADDON_GROUP_KINDS, kind),
+      })),
+      ...addon.relations.map(({ kind, addonId, addonName }) => ({
+        href: `/addon/${addonId}`,
+        name: addonName,
+        relation: labelOf(ADDON_RELATION_KINDS, kind),
+      })),
+      ...addon.incomingRelations.map(({ kind, addonId, addonName }) => ({
+        href: `/addon/${addonId}`,
+        name: addonName,
+        relation: INCOMING_RELATION_LABELS[kind],
+      })),
+    ]}
+    rowKey={({ href, relation }) => `${relation}-${href}`}
+    columns={[
+      {
+        label: 'Name',
+        cell: ({ href, name }) => <EntryLink href={href}>{name}</EntryLink>,
+      },
+      { label: 'Relation', cell: ({ relation }) => relation },
+    ]}
+  />
+);
 
 /*
- * Addon page: header with its most liked picture, facts, related addons, sims
- * and links, then its pictures.
+ * Addon page: header with its most liked picture and facts, tables of its sims,
+ * related addons and links, then its pictures.
  */
 const Addon = ({
   addon,
@@ -220,16 +225,13 @@ const Addon = ({
             onEdit={() => setEditing(true)}
           />
         }
-        lists={[relatedList(addon)]}
-        footer={
-          <ExpandableFactLists
-            label="flight simulators and links"
-            lists={[flightsimList(addon), addonLinkList(addon.links)]}
-          />
-        }
       >
         <AddonFacts addon={addon} />
       </EntryHeader>
+
+      <FlightsimTable flightsims={addon.flightsims} />
+      <RelatedTable addon={addon} />
+      <AddonLinkTable links={addon.links} />
 
       <EntryPictures
         summary={summary}

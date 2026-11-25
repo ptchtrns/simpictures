@@ -125,7 +125,7 @@ const AirlineFacts = ({ airline }: { airline: AirlineDetails }) => {
 };
 
 /*
- * Airline page: header with its most liked picture, codes, facts and history,
+ * Airline page: header with its most liked picture, codes and facts, its history,
  * then its pictures.
  */
 const Airline = ({
@@ -155,10 +155,11 @@ const Airline = ({
             onEdit={() => setEditing(true)}
           />
         }
-        footer={<AirlineHistory airline={airline} />}
       >
         <AirlineFacts airline={airline} />
       </EntryHeader>
+
+      <AirlineHistory airline={airline} />
 
       <EntryPictures
         summary={summary}

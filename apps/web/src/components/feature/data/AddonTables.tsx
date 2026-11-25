@@ -18,7 +18,7 @@ import type {
   DeveloperAddonRow,
   FlightsimAddonRow,
 } from '@/services/data/data.service';
-import { type DataColumn, GroupedDataTable } from './DataTable';
+import { type DataColumn, DataTable, GroupedDataTable } from './DataTable';
 
 // Widens the value, as the enum columns arrive as plain strings.
 const label = (
@@ -64,7 +64,16 @@ const developer: DataColumn<AddonIndexRow> = {
 
 const flightsims: DataColumn<AddonIndexRow> = {
   label: 'Simulators',
-  cell: (addon) => addon.flightsims.join(', '),
+  cell: ({ flightsims }) =>
+    flightsims.length > 0 ? (
+      <CommaList items={flightsims} itemKey={(shortName) => shortName}>
+        {(shortName) => (
+          <EntryLink href={`/flightsim/${shortName}`}>
+            {shortName.toUpperCase()}
+          </EntryLink>
+        )}
+      </CommaList>
+    ) : null,
 };
 
 const pricing: DataColumn<AddonIndexRow> = {
@@ -78,7 +87,42 @@ const pictures: DataColumn<AddonIndexRow> = {
   numeric: true,
 };
 
+const role: DataColumn<DeveloperAddonRow> = {
+  label: 'Role',
+  cell: ({ role }) => role && roleLabels[role],
+};
+
 const rowKey = ({ id }: { id: number }) => id;
+
+const addonColumns = [name, type, developer, flightsims, pricing, pictures];
+
+const developerAddonColumns = [name, type, role, flightsims, pricing, pictures];
+
+/* Addons of an entry. */
+export const EntryAddonTable = ({ addons }: { addons: AddonIndexRow[] }) => (
+  <DataTable
+    title="Addons"
+    noun="addon"
+    rows={addons}
+    rowKey={rowKey}
+    columns={addonColumns}
+  />
+);
+
+/* Addons of a developer with the role it has in each. */
+export const EntryDeveloperAddonTable = ({
+  addons,
+}: {
+  addons: DeveloperAddonRow[];
+}) => (
+  <DataTable
+    title="Addons"
+    noun="addon"
+    rows={addons}
+    rowKey={rowKey}
+    columns={developerAddonColumns}
+  />
+);
 
 export const AddonTable = ({
   groups,
@@ -89,7 +133,7 @@ export const AddonTable = ({
     groups={groups}
     noun="addon"
     rowKey={rowKey}
-    columns={[name, type, developer, flightsims, pricing, pictures]}
+    columns={addonColumns}
   />
 );
 
@@ -144,16 +188,6 @@ export const DeveloperAddonTable = ({
     groups={groups}
     noun="addon"
     rowKey={rowKey}
-    columns={[
-      name,
-      type,
-      {
-        label: 'Role',
-        cell: ({ role }) => role && roleLabels[role],
-      },
-      flightsims,
-      pricing,
-      pictures,
-    ]}
+    columns={developerAddonColumns}
   />
 );

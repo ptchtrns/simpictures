@@ -3,51 +3,67 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import AddonsSection from '@/components/feature/catalog/AddonsSection';
 import {
   EntryMoreMenu,
   ExternalLink,
   Fact,
   formatNumber,
   labelOf,
-  type FactListData,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
+import { EntryDeveloperAddonTable } from '@/components/feature/data/AddonTables';
+import { DataTable } from '@/components/feature/data/DataTable';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import DeveloperForm from '@/components/feature/moderation/database/DeveloperForm';
 import {
-  ADDON_DEVELOPER_ROLES,
   DEVELOPER_LINK_KINDS,
   DEVELOPER_NAME_KINDS,
   DEVELOPER_TYPES,
 } from '@/schemas/catalog.schema';
 import type { DeveloperDetails, PictureSummary } from '@/db/queries/data';
+import type { DeveloperAddonRow } from '@/services/data/data.service';
 
-const linkList = (developer: DeveloperDetails): FactListData => ({
-  title: 'Links',
-  items: developer.links.map(({ kind, url }) => ({
-    label: labelOf(DEVELOPER_LINK_KINDS, kind),
-    content: <ExternalLink url={url} />,
-  })),
-});
+const LinkTable = ({ links }: { links: DeveloperDetails['links'] }) => (
+  <DataTable
+    title="Links"
+    rows={links}
+    rowKey={(_, index) => index}
+    columns={[
+      { label: 'Link', cell: ({ url }) => <ExternalLink url={url} /> },
+      {
+        label: 'Type',
+        cell: ({ kind }) => labelOf(DEVELOPER_LINK_KINDS, kind),
+      },
+    ]}
+  />
+);
 
-const nameList = (developer: DeveloperDetails): FactListData => ({
-  title: 'Other names',
-  items: developer.names.map(({ kind, name }) => ({
-    label: labelOf(DEVELOPER_NAME_KINDS, kind),
-    content: name,
-  })),
-});
+const NameTable = ({ names }: { names: DeveloperDetails['names'] }) => (
+  <DataTable
+    title="Other names"
+    rows={names}
+    rowKey={(_, index) => index}
+    columns={[
+      { label: 'Name', cell: ({ name }) => name },
+      {
+        label: 'Type',
+        cell: ({ kind }) => labelOf(DEVELOPER_NAME_KINDS, kind),
+      },
+    ]}
+  />
+);
 
 /*
- * Developer page: header with the most liked picture, facts, links and other
- * names, then the addons by type.
+ * Developer page: header with the most liked picture and facts, then tables of
+ * the addons, links and other names.
  */
 const Developer = ({
   developer,
+  addons,
   summary,
 }: {
   developer: DeveloperDetails;
+  addons: DeveloperAddonRow[];
   summary: PictureSummary;
 }) => {
   const router = useRouter();
@@ -66,7 +82,6 @@ const Developer = ({
             onEdit={() => setEditing(true)}
           />
         }
-        lists={[linkList(developer), nameList(developer)]}
       >
         {developer.type && (
           <Fact label="Type">{labelOf(DEVELOPER_TYPES, developer.type)}</Fact>
@@ -83,13 +98,9 @@ const Developer = ({
         <Fact label="Pictures">{formatNumber(summary.pictureCount)}</Fact>
       </EntryHeader>
 
-      <AddonsSection
-        addons={developer.addons.map(({ role, ...addon }) => ({
-          ...addon,
-          note:
-            role === 'main' ? undefined : labelOf(ADDON_DEVELOPER_ROLES, role),
-        }))}
-      />
+      <EntryDeveloperAddonTable addons={addons} />
+      <LinkTable links={developer.links} />
+      <NameTable names={developer.names} />
 
       <DatabaseFormModal<DeveloperDetails>
         isOpen={editing}

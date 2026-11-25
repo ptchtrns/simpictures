@@ -6,29 +6,32 @@ import { useRouter } from 'next/navigation';
 import {
   EntryMoreMenu,
   Fact,
-  addonLinkList,
   formatDay,
   formatNumber,
   labelOf,
 } from '@/components/feature/catalog/EntryBlocks';
-import AddonsSection from '@/components/feature/catalog/AddonsSection';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
+import { AddonLinkTable } from '@/components/feature/data/AddonLinkTable';
+import { EntryAddonTable } from '@/components/feature/data/AddonTables';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonGroupForm from '@/components/feature/moderation/database/AddonGroupForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import { ADDON_GROUP_KINDS, ADDON_PRICING } from '@/schemas/catalog.schema';
 import type { AddonGroupDetails, PictureSummary } from '@/db/queries/data';
+import type { AddonIndexRow } from '@/services/data/data.service';
 
 /*
- * Addon group page: header with the most liked picture and links, then its
- * addons.
+ * Addon group page: header with the most liked picture, then tables of its
+ * addons and links.
  */
 const AddonGroup = ({
   group,
+  addons,
   summary,
   flightsims,
 }: {
   group: AddonGroupDetails;
+  addons: AddonIndexRow[];
   summary: PictureSummary;
   flightsims: FlightsimOption[];
 }) => {
@@ -52,7 +55,6 @@ const AddonGroup = ({
             onEdit={() => setEditing(true)}
           />
         }
-        lists={[addonLinkList(group.links)]}
       >
         <Fact label="Kind">{labelOf(ADDON_GROUP_KINDS, group.kind)}</Fact>
         {group.pricing && (
@@ -65,7 +67,8 @@ const AddonGroup = ({
         <Fact label="Pictures">{formatNumber(summary.pictureCount)}</Fact>
       </EntryHeader>
 
-      <AddonsSection addons={group.addons} />
+      <EntryAddonTable addons={addons} />
+      <AddonLinkTable links={group.links} />
 
       <DatabaseFormModal<AddonGroupDetails>
         isOpen={editing}
