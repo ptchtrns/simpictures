@@ -1,94 +1,32 @@
 'use client';
 
-import AirlineLink from '@/components/feature/airline/AirlineLink';
-import { InnerAddonsSection } from '@/components/feature/catalog/AddonsSection';
 import {
   CodeValue,
-  ExpandableSections,
   Fact,
-  InnerLineSection,
-  LineItem,
-  LineRow,
   formatNumber,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
-import PicturedSection from '@/components/feature/catalog/PicturedSection';
+import { EntryAddonTable } from '@/components/feature/data/AddonTables';
+import { EntryAirlineTable } from '@/components/feature/data/AirlineTables';
+import { EntryAirportTable } from '@/components/feature/data/AirportTable';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import type { CountryDetails, PictureSummary } from '@/db/queries/data';
-
-const AirlinesSection = ({
-  airlines,
-}: {
-  airlines: CountryDetails['airlines'];
-}) => {
-  const rows = [
-    {
-      caption: 'Active',
-      airlines: airlines.filter(({ ceasedYear }) => !ceasedYear),
-    },
-    {
-      caption: 'Ceased',
-      airlines: airlines.filter(({ ceasedYear }) => ceasedYear),
-    },
-  ].filter((row) => row.airlines.length > 0);
-  if (rows.length === 0) return null;
-
-  return (
-    <InnerLineSection title="Airlines">
-      {rows.map((row) => (
-        <LineRow key={row.caption} caption={row.caption} columns>
-          {row.airlines.map(({ id, name }) => (
-            <LineItem key={id}>
-              <AirlineLink id={id} name={name} />
-            </LineItem>
-          ))}
-        </LineRow>
-      ))}
-    </InnerLineSection>
-  );
-};
-
-/* Airlines, airports and addons, collapsed until opened. */
-const CountrySections = ({ country }: { country: CountryDetails }) => {
-  const { airlines, picturedAirports, addonAirports, addons } = country;
-  if (
-    ![airlines, picturedAirports, addonAirports].some(
-      ({ length }) => length > 0,
-    )
-  )
-    return null;
-  const picturedIds = new Set(picturedAirports.map(({ id }) => id));
-
-  return (
-    <ExpandableSections label="airlines, airports and addons">
-      <AirlinesSection airlines={airlines} />
-      <PicturedSection
-        title="Airports"
-        rows={[
-          { caption: 'With pictures', entries: picturedAirports },
-          {
-            caption: 'With addons',
-            entries: addonAirports.filter(({ id }) => !picturedIds.has(id)),
-          },
-        ]}
-      />
-      <InnerAddonsSection addons={addons} />
-    </ExpandableSections>
-  );
-};
+import type { AddonIndexRow } from '@/services/data/data.service';
 
 /*
- * Country page: header with its most liked picture, its airlines, airports and
- * their addons, then the pictures taken in it.
+ * Country page: header with its most liked picture, tables of its airlines,
+ * airports and their addons, then the pictures taken in it.
  */
 const Country = ({
   country,
+  addons,
   summary,
   flightsims,
 }: {
   country: CountryDetails;
+  addons: AddonIndexRow[];
   summary: PictureSummary;
   flightsims: FlightsimOption[];
 }) => (
@@ -101,15 +39,33 @@ const Country = ({
         </span>
       }
       featured={summary.featured}
-      footer={<CountrySections country={country} />}
     >
       <Fact label="Country code">
         <CodeValue>{country.code}</CodeValue>
       </Fact>
       <Fact label="Airlines">{formatNumber(country.airlines.length)}</Fact>
-      <Fact label="Addons">{formatNumber(country.addons.length)}</Fact>
+      <Fact label="Addons">{formatNumber(addons.length)}</Fact>
       <Fact label="Pictures">{formatNumber(summary.pictureCount)}</Fact>
     </EntryHeader>
+
+    <EntryAirlineTable airlines={country.airlines} />
+    <EntryAirportTable
+      title="Airports"
+      airports={country.airports}
+      columns={[
+        {
+          label: 'Addons',
+          cell: ({ addonCount }) => formatNumber(addonCount),
+          numeric: true,
+        },
+        {
+          label: 'Pictures',
+          cell: ({ pictureCount }) => formatNumber(pictureCount),
+          numeric: true,
+        },
+      ]}
+    />
+    <EntryAddonTable addons={addons} />
 
     <EntryPictures
       summary={summary}

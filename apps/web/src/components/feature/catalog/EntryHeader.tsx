@@ -2,12 +2,11 @@ import type { ReactNode } from 'react';
 
 import BlockElement from '@/components/common/BlockElement';
 import type { PictureSummary } from '@/db/queries/data';
-import { FactLists, mutedText, type FactListData } from './EntryBlocks';
+import { mutedText } from './EntryBlocks';
 import { FeaturedPicture } from './EntryPictures';
 
 /*
- * Header of an entry page: featured picture, name, More menu, facts,
- * lists and a footer.
+ * Header of an entry page: featured picture, name, More menu and facts.
  */
 const EntryHeader = ({
   title,
@@ -15,8 +14,6 @@ const EntryHeader = ({
   subtitle,
   featured,
   menu,
-  lists,
-  footer,
   children,
 }: {
   title: string;
@@ -24,10 +21,6 @@ const EntryHeader = ({
   subtitle?: ReactNode;
   featured: PictureSummary['featured'];
   menu?: ReactNode;
-  // Shown below the facts
-  lists?: FactListData[];
-  // Shown at the bottom
-  footer?: ReactNode;
   // Facts
   children: ReactNode;
 }) => (
@@ -47,8 +40,6 @@ const EntryHeader = ({
         </div>
         {menu}
       </div>
-      {lists && <FactLists lists={lists} />}
-      {footer}
     </div>
   </BlockElement>
 );

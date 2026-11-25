@@ -4,6 +4,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import {
   getAddonPictureSummary,
+  getDeveloperAddonRows,
   getDeveloperDetails,
 } from '@/services/data/data.service';
 import Developer from '@/components/feature/developer/Developer';
@@ -33,11 +34,12 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const [error, developer] = await getDeveloperDetails(id);
   if (error) notFound();
 
-  const summary = await getAddonPictureSummary(
-    developer.addons.map((addon) => addon.id),
-  );
+  const [summary, addons] = await Promise.all([
+    getAddonPictureSummary(developer.addons.map((addon) => addon.id)),
+    getDeveloperAddonRows(developer.addons),
+  ]);
 
-  return <Developer developer={developer} summary={summary} />;
+  return <Developer developer={developer} addons={addons} summary={summary} />;
 };
 
 export default Page;

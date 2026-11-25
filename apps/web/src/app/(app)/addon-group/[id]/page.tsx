@@ -5,6 +5,7 @@ import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import {
   getAddonGroupDetails,
   getAddonPictureSummary,
+  getAddonRows,
 } from '@/services/data/data.service';
 import { getFlightsimOptions } from '@/services/moderation/catalog.service';
 import AddonGroup from '@/components/feature/addonGroup/AddonGroup';
@@ -37,12 +38,19 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   ]);
   if (error) notFound();
 
-  const summary = await getAddonPictureSummary(
-    group.addons.map((addon) => addon.id),
-  );
+  const addonIds = group.addons.map((addon) => addon.id);
+  const [summary, addons] = await Promise.all([
+    getAddonPictureSummary(addonIds),
+    getAddonRows(addonIds),
+  ]);
 
   return (
-    <AddonGroup group={group} summary={summary} flightsims={flightsims ?? []} />
+    <AddonGroup
+      group={group}
+      addons={addons}
+      summary={summary}
+      flightsims={flightsims ?? []}
+    />
   );
 };
 

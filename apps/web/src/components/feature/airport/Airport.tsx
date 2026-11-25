@@ -1,24 +1,22 @@
 'use client';
 
-import { InnerAddonsSection } from '@/components/feature/catalog/AddonsSection';
 import CountryName from '@/components/feature/catalog/CountryName';
 import {
   CodeValue,
   EntryMoreMenu,
-  ExpandableSections,
   Fact,
   GrayLabel,
-  InnerLineSection,
-  LineItem,
-  LineRow,
   formatNumber,
   labelOf,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
+import { EntryAddonTable } from '@/components/feature/data/AddonTables';
+import { EntryAirportTable } from '@/components/feature/data/AirportTable';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import { AIRPORT_TYPES } from '@/schemas/catalog.schema';
 import type { AirportDetails, PictureSummary } from '@/db/queries/data';
+import type { AddonIndexRow } from '@/services/data/data.service';
 
 const AirportFacts = ({ airport }: { airport: AirportDetails }) => {
   const { taken, departures, arrivals } = airport.pictureCounts;
@@ -60,37 +58,18 @@ const AirportFacts = ({ airport }: { airport: AirportDetails }) => {
   );
 };
 
-/* Addons and nearby airports, collapsed until opened. */
-const AirportSections = ({ airport }: { airport: AirportDetails }) => {
-  const { addons, nearbyAirports } = airport;
-  if (addons.length === 0 && nearbyAirports.length === 0) return null;
-
-  return (
-    <ExpandableSections label="addons and nearby airports">
-      <InnerAddonsSection addons={addons} />
-      {nearbyAirports.length > 0 && (
-        <InnerLineSection title="Nearby airports">
-          {nearbyAirports.map(({ id, name, distanceNm }) => (
-            <LineRow key={id} caption={`${Math.round(distanceNm)} nm`}>
-              <LineItem>{name}</LineItem>
-            </LineRow>
-          ))}
-        </InnerLineSection>
-      )}
-    </ExpandableSections>
-  );
-};
-
 /*
- * Airport page: header with its most liked picture, facts, addons and nearby
- * airports, then its pictures.
+ * Airport page: header with its most liked picture and facts, tables of its
+ * addons and nearby airports, then its pictures.
  */
 const Airport = ({
   airport,
+  addons,
   summary,
   flightsims,
 }: {
   airport: AirportDetails;
+  addons: AddonIndexRow[];
   summary: PictureSummary;
   flightsims: FlightsimOption[];
 }) => (
@@ -100,10 +79,22 @@ const Airport = ({
       labels={airport.type === 'closed' && <GrayLabel text="Closed" />}
       featured={summary.featured}
       menu={<EntryMoreMenu entryLabel="airport" entryId={airport.id} />}
-      footer={<AirportSections airport={airport} />}
     >
       <AirportFacts airport={airport} />
     </EntryHeader>
+
+    <EntryAddonTable addons={addons} />
+    <EntryAirportTable
+      title="Nearby airports"
+      airports={airport.nearbyAirports}
+      columns={[
+        {
+          label: 'Distance',
+          cell: ({ distanceNm }) => `${Math.round(distanceNm)} nm`,
+          numeric: true,
+        },
+      ]}
+    />
 
     <EntryPictures
       summary={summary}

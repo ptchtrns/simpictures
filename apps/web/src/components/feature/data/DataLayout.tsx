@@ -21,7 +21,7 @@ export const addonTabs: DataTab[] = [
   { href: '/data/addons/groups', label: 'Groups' },
 ];
 
-type Props = { title: string; tabs?: DataTab[]; children: ReactNode };
+type Props = { title: string; tabs: DataTab[]; children: ReactNode };
 
 /*
  * Hides the section from non-managers. Layouts don't rerun on navigation, so
@@ -34,7 +34,7 @@ const DataShell = async ({ title, tabs, children }: Props) => {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-bold">{title}</h1>
-      {tabs && <DataTabs tabs={tabs} />}
+      <DataTabs tabs={tabs} />
       {children}
     </div>
   );
