@@ -1,18 +1,26 @@
 'use client';
 
-import { Fragment, type Key, type ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import {
+  Fragment,
+  type Key,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 
 import BlockElement from '@/components/common/BlockElement';
-import Pagination from '@/components/common/Pagination';
+import { RoundedButtonDiv } from '@/components/common/RoundedButton';
 import CountryLink from '@/components/feature/catalog/CountryLink';
 import {
   EntryLink,
   formatCount,
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
+import { useHash } from '@/lib/hooks/useHash';
 import { cn } from '@/lib/utils/cn';
-import type { DataPage } from '@/lib/utils/dataPage';
+import type { DataGroup } from '@/services/data/data.service';
 
 export type DataColumn<T> = {
   label: string;
@@ -107,101 +115,153 @@ const Rows = <T,>({
     </tr>
   ));
 
-type Group = DataPage<unknown>['groups'][number];
+type AnyGroup = DataGroup<unknown>;
 
 /* Title of a group, linked to the page of its entry. */
 const GroupTitle = ({
   group: { title, countryCode, href },
 }: {
-  group: Group;
+  group: AnyGroup;
 }) => {
-  if (countryCode) return <CountryLink code={countryCode} />;
-  return href ? <EntryLink href={href}>{title}</EntryLink> : title;
-};
-
-const GroupNote = ({ group: { note, continued } }: { group: Group }) => {
-  const text = [note, continued && 'continued'].filter(Boolean).join(', ');
-  return (
-    text && <span className={cn('ml-3 font-normal', mutedText)}>{text}</span>
+  const link = countryCode ? (
+    <CountryLink code={countryCode} />
+  ) : (
+    href && <EntryLink href={href}>{title}</EntryLink>
   );
+  // Above the toggle that covers the rest of the group's row
+  return link ? <span className="relative z-1">{link}</span> : title;
 };
 
-/* One page of table rows under the titles of their groups and subgroups. */
-export const GroupedDataTable = <T,>({
-  data: { page, pageCount, groups },
-  noun,
-  ...table
-}: TableProps<T> & {
-  data: DataPage<T>;
+const GroupNote = ({ group: { note } }: { group: AnyGroup }) =>
+  note && <span className={cn('ml-3 font-normal', mutedText)}>{note}</span>;
+
+const countRows = <T,>({ rows, groups = [] }: DataGroup<T>): number =>
+  rows.length + groups.reduce((total, group) => total + countRows(group), 0);
+
+/* Whether the page URL points to the anchor, scrolls to the element if so. */
+const useAnchorTarget = (anchor: string | undefined) => {
+  const ref = useRef<HTMLTableSectionElement>(null);
+  const scrolled = useRef(false);
+  const hash = useHash();
+  const targeted = !!anchor && hash === anchor;
+
+  // The router scrolls before the table has loaded and the group is expanded.
+  // Once only, so going back to the page keeps its scroll position.
+  useEffect(() => {
+    if (targeted && !scrolled.current) ref.current?.scrollIntoView();
+    scrolled.current = targeted;
+  }, [targeted]);
+
+  return { ref, targeted };
+};
+
+type GroupProps<T> = TableProps<T> & {
   // Singular name of an entry, e.g. "addon"
   noun: string;
-}) => {
-  const pathname = usePathname();
+};
 
-  if (groups.length === 0) return <p className={mutedText}>Nothing here yet</p>;
+/* Title row of a group, expands the rows and subgroups under it. */
+const CollapsibleGroup = <T,>({
+  group,
+  noun,
+  ...table
+}: GroupProps<T> & { group: DataGroup<T> }) => {
+  const { ref, targeted } = useAnchorTarget(group.anchor);
+  // Null until toggled
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const rowCount = countRows(group);
+  const open = rowCount > 0 && (toggled ?? targeted);
+  const colSpan = table.columns.length;
 
   return (
-    <>
-      <TableShell columns={table.columns}>
-        {groups.map((group) => (
-          <tbody
-            key={group.key}
-            className="group/body block @3xl:table-row-group"
-          >
-            <tr
-              className={cn(
-                'block @3xl:table-row bg-sp-gray-100 dark:bg-sp-gray-800',
-                border,
-              )}
-            >
-              <th
-                scope="rowgroup"
-                colSpan={table.columns.length}
-                className="block @3xl:table-cell px-4 @3xl:px-6 py-3 break-words"
+    <tbody
+      ref={ref}
+      id={group.anchor}
+      className="group/body block @3xl:table-row-group scroll-mt-20"
+    >
+      <tr
+        className={cn(
+          'block @3xl:table-row bg-sp-gray-100 dark:bg-sp-gray-800',
+          border,
+        )}
+      >
+        <th
+          scope="rowgroup"
+          colSpan={colSpan}
+          className="block @3xl:table-cell break-words"
+        >
+          <div className="group relative flex items-center justify-between gap-4 px-4 @3xl:px-6 py-3">
+            <div className="grow min-w-0 flex flex-wrap items-baseline justify-between gap-x-4">
+              <div className="min-w-0">
+                <h2 className="inline text-lg font-bold">
+                  <GroupTitle group={group} />
+                </h2>
+                <GroupNote group={group} />
+              </div>
+              <span className={cn('font-normal', mutedText)}>
+                {rowCount === 0
+                  ? `No ${noun}s yet`
+                  : formatCount(rowCount, noun)}
+              </span>
+            </div>
+            {rowCount > 0 ? (
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-label={`${open ? 'Collapse' : 'Expand'} ${group.title}`}
+                onClick={() => setToggled(!open)}
+                className="shrink-0 cursor-pointer after:absolute after:inset-0"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                  <div>
-                    <h2 className="inline text-lg font-bold">
-                      <GroupTitle group={group} />
-                    </h2>
-                    <GroupNote group={group} />
-                  </div>
-                  <span className={cn('font-normal', mutedText)}>
-                    {group.rowCount === 0
-                      ? `No ${noun}s yet`
-                      : formatCount(group.rowCount, noun)}
-                  </span>
-                </div>
-              </th>
-            </tr>
-            <Rows rows={group.rows} {...table} />
-            {group.groups.map((subgroup) => (
-              <Fragment key={subgroup.key}>
-                <tr className={cn('block @3xl:table-row', border)}>
-                  <th
-                    scope="rowgroup"
-                    colSpan={table.columns.length}
-                    className="block @3xl:table-cell px-4 @3xl:px-6 pt-5 pb-2 break-words"
-                  >
-                    <h3 className="inline text-base font-bold">
-                      <GroupTitle group={subgroup} />
-                    </h3>
-                    <GroupNote group={subgroup} />
-                  </th>
-                </tr>
-                <Rows rows={subgroup.rows} {...table} />
-              </Fragment>
-            ))}
-          </tbody>
-        ))}
-      </TableShell>
-      <Pagination
-        page={page}
-        pageCount={pageCount}
-        hrefOf={(target) =>
-          target === 1 ? pathname : `${pathname}?page=${target}`
-        }
-      />
-    </>
+                <RoundedButtonDiv
+                  icon={open ? faChevronUp : faChevronDown}
+                  size="sm"
+                  contrast
+                />
+              </button>
+            ) : (
+              // Keeps the counts aligned
+              <div className="shrink-0 size-8" />
+            )}
+          </div>
+        </th>
+      </tr>
+      {open && (
+        <>
+          <Rows rows={group.rows} {...table} />
+          {group.groups?.map((subgroup) => (
+            <Fragment key={subgroup.key}>
+              <tr className={cn('block @3xl:table-row', border)}>
+                <th
+                  scope="rowgroup"
+                  colSpan={colSpan}
+                  className="block @3xl:table-cell px-4 @3xl:px-6 pt-5 pb-2 break-words"
+                >
+                  <h3 className="inline text-base font-bold">
+                    <GroupTitle group={subgroup} />
+                  </h3>
+                  <GroupNote group={subgroup} />
+                </th>
+              </tr>
+              <Rows rows={subgroup.rows} {...table} />
+            </Fragment>
+          ))}
+        </>
+      )}
+    </tbody>
   );
 };
+
+/* Table rows under the titles of their groups, collapsed until opened. */
+export const GroupedDataTable = <T,>({
+  groups,
+  ...props
+}: GroupProps<T> & { groups: DataGroup<T>[] }) =>
+  groups.length === 0 ? (
+    <p className={mutedText}>Nothing here yet</p>
+  ) : (
+    <TableShell columns={props.columns}>
+      {groups.map((group) => (
+        <CollapsibleGroup key={group.key} group={group} {...props} />
+      ))}
+    </TableShell>
+  );

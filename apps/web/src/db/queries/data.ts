@@ -1307,46 +1307,25 @@ const selectPicturedAirports = (condition: SQL | undefined) =>
 
 export type PicturedEntry = { id: number; name: string; pictureCount: number };
 
-const MOST_PICTURED_LIMIT = 12;
-
 // Everything the flight simulator page shows.
 export async function selectFlightsimDetails(shortName: string) {
   const [flightsim] = await db
     .select({
       id: flightsims.id,
+      shortName: flightsims.shortName,
       name: flightsims.name,
       developerId: developers.id,
       developerName: developers.name,
+      addonCount: sql<number>`(
+        SELECT COUNT(*)::int FROM ${addonsFlightsimsRelations}
+        WHERE ${addonsFlightsimsRelations.flightsimId} = ${flightsims.id}
+      )`,
     })
     .from(flightsims)
     .innerJoin(developers, eq(developers.id, flightsims.developerId))
     .where(eq(flightsims.shortName, shortName))
     .limit(1);
-  if (!flightsim) return null;
-  const { id } = flightsim;
-
-  const [addonRows, topAirports, topAircraft] = await Promise.all([
-    db
-      .select({
-        id: addons.id,
-        name: displayName,
-        types: addons.types,
-        compatibility: addonsFlightsimsRelations.compatibility,
-        includedWithSim: addonsFlightsimsRelations.includedWithSim,
-      })
-      .from(addonsFlightsimsRelations)
-      .innerJoin(addons, eq(addons.id, addonsFlightsimsRelations.addonId))
-      .where(eq(addonsFlightsimsRelations.flightsimId, id))
-      .orderBy(asc(displayName), asc(addons.id)),
-    selectPicturedAirports(eq(pictures.flightsimId, id)).limit(
-      MOST_PICTURED_LIMIT,
-    ),
-    selectPicturedAircraft(eq(pictures.flightsimId, id)).limit(
-      MOST_PICTURED_LIMIT,
-    ),
-  ]);
-
-  return { ...flightsim, addons: addonRows, topAirports, topAircraft };
+  return flightsim ?? null;
 }
 
 export type FlightsimDetails = NonNullable<

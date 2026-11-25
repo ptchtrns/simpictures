@@ -9,7 +9,7 @@ import {
 } from '@/components/feature/catalog/EntryBlocks';
 import type { AirlineIndexRow } from '@/db/queries/data';
 import { AIRLINE_TYPES } from '@/schemas/catalog.schema';
-import type { DataPage } from '@/lib/utils/dataPage';
+import type { DataGroup } from '@/services/data/data.service';
 import { type DataColumn, GroupedDataTable } from './DataTable';
 
 type Column = DataColumn<AirlineIndexRow>;
@@ -62,34 +62,38 @@ const pictures: Column = {
 };
 
 const AirlineGroups = ({
-  data,
+  groups,
   columns,
 }: {
-  data: DataPage<AirlineIndexRow>;
+  groups: DataGroup<AirlineIndexRow>[];
   columns: Column[];
 }) => (
   <GroupedDataTable
-    data={data}
+    groups={groups}
     noun="airline"
     rowKey={({ id }) => id}
     columns={columns}
   />
 );
 
-export const AirlineTable = ({ data }: { data: DataPage<AirlineIndexRow> }) => (
+export const AirlineTable = ({
+  groups,
+}: {
+  groups: DataGroup<AirlineIndexRow>[];
+}) => (
   <AirlineGroups
-    data={data}
+    groups={groups}
     columns={[name, iata, icao, callsign, type, country, pictures]}
   />
 );
 
 export const CountryAirlineTable = ({
-  data,
+  groups,
 }: {
-  data: DataPage<AirlineIndexRow>;
+  groups: DataGroup<AirlineIndexRow>[];
 }) => (
   <AirlineGroups
-    data={data}
+    groups={groups}
     columns={[name, iata, icao, callsign, type, pictures]}
   />
 );

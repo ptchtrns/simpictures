@@ -41,11 +41,7 @@ import {
   type AirlineIndexRow,
 } from '@/db/queries/data';
 import getCountryName, { findCountries } from '@/lib/utils/getCountryName';
-import {
-  paginateGroups,
-  type DataGroup,
-  type DataPage,
-} from '@/lib/utils/dataPage';
+import { flightsimAnchor } from '@/lib/utils/flightsimAnchor';
 import {
   ADDON_GROUP_KINDS,
   ADDON_TYPES,
@@ -248,6 +244,22 @@ export async function searchFlightsims(q: string) {
   return ok(flightsims);
 }
 
+// Rows of the data pages under the entries they are grouped by.
+export type DataGroup<T> = {
+  key: string | number;
+  title: string;
+  // Country whose flag and page the title shows, the title being its name
+  countryCode?: string;
+  // Muted after the title
+  note?: string;
+  // Entry page of the grouping entry, if it has one
+  href?: string;
+  // Opened and scrolled to when in the page URL
+  anchor?: string;
+  rows: T[];
+  groups?: DataGroup<T>[];
+};
+
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, 'en', { numeric: true });
 
@@ -265,21 +277,18 @@ const initialOf = (name: string) => {
   return /[0-9]/.test(initial) ? '0 to 9' : initial;
 };
 
-export async function getAirlineIndex(
-  page: number,
-): Promise<DataPage<AirlineIndexRow>> {
+export async function getAirlineIndex(): Promise<DataGroup<AirlineIndexRow>[]> {
   const airlines = (await selectAirlineIndex()).sort(byName);
-  const groups = [...Map.groupBy(airlines, ({ name }) => initialOf(name))].map(
+  return [...Map.groupBy(airlines, ({ name }) => initialOf(name))].map(
     ([initial, rows]) => ({ key: initial, title: initial, rows }),
   );
-  return paginateGroups(groups, page);
 }
 
-export async function getAirlineIndexByCountry(
-  page: number,
-): Promise<DataPage<AirlineIndexRow>> {
+export async function getAirlineIndexByCountry(): Promise<
+  DataGroup<AirlineIndexRow>[]
+> {
   const airlines = (await selectAirlineIndex()).sort(byName);
-  const groups = [...Map.groupBy(airlines, ({ country }) => country)]
+  return [...Map.groupBy(airlines, ({ country }) => country)]
     .map(([country, rows]) => ({
       key: country ?? '',
       title: countryTitle(country),
@@ -287,7 +296,6 @@ export async function getAirlineIndexByCountry(
       rows,
     }))
     .sort(byTitle);
-  return paginateGroups(groups, page);
 }
 
 // Addons with the developers and simulators of each, and their links to those.
@@ -353,9 +361,9 @@ const groupByType = <T extends AddonIndexRow>(rows: T[]): DataGroup<T>[] => {
   });
 };
 
-export async function getAddonIndexByFlightsim(
-  page: number,
-): Promise<DataPage<FlightsimAddonRow>> {
+export async function getAddonIndexByFlightsim(): Promise<
+  DataGroup<FlightsimAddonRow>[]
+> {
   const { addons, addonsOf, flightsimLinks } = await loadAddons();
   const unlinked = addons
     .filter(({ flightsims }) => flightsims.length === 0)
@@ -371,6 +379,7 @@ export async function getAddonIndexByFlightsim(
     key: id,
     title: links[0].name,
     href: `/flightsim/${links[0].shortName}`,
+    anchor: flightsimAnchor(links[0].shortName),
     rows: [],
     groups: groupByType(
       addonsOf(links, ({ compatibility, includedWithSim }) => ({
@@ -386,17 +395,17 @@ export async function getAddonIndexByFlightsim(
       rows: [],
       groups: groupByType(unlinked),
     });
-  return paginateGroups(groups, page);
+  return groups;
 }
 
-export async function getAddonIndexByAircraftType(
-  page: number,
-): Promise<DataPage<AddonIndexRow>> {
+export async function getAddonIndexByAircraftType(): Promise<
+  DataGroup<AddonIndexRow>[]
+> {
   const [{ addonsOf }, links] = await Promise.all([
     loadAddons(),
     selectAddonAircraftTypeLinks(),
   ]);
-  const groups = [...Map.groupBy(links, ({ manufacturer }) => manufacturer)]
+  return [...Map.groupBy(links, ({ manufacturer }) => manufacturer)]
     .map(([manufacturer, ofManufacturer]) => ({
       key: manufacturer ?? '',
       title: manufacturer ?? 'Other aircraft',
@@ -411,17 +420,16 @@ export async function getAddonIndexByAircraftType(
       })),
     }))
     .sort(byTitle);
-  return paginateGroups(groups, page);
 }
 
-export async function getAddonIndexByAirport(
-  page: number,
-): Promise<DataPage<AddonIndexRow>> {
+export async function getAddonIndexByAirport(): Promise<
+  DataGroup<AddonIndexRow>[]
+> {
   const [{ addonsOf }, links] = await Promise.all([
     loadAddons(),
     selectAddonAirportLinks(),
   ]);
-  const groups = [...Map.groupBy(links, ({ country }) => country)]
+  return [...Map.groupBy(links, ({ country }) => country)]
     .map(([country, inCountry]) => ({
       key: country ?? '',
       title: countryTitle(country),
@@ -438,17 +446,14 @@ export async function getAddonIndexByAirport(
       ),
     }))
     .sort(byTitle);
-  return paginateGroups(groups, page);
 }
 
 // Every developer role counts.
-export async function getAddonIndexByDeveloper(
-  page: number,
-): Promise<DataPage<DeveloperAddonRow>> {
+export async function getAddonIndexByDeveloper(): Promise<
+  DataGroup<DeveloperAddonRow>[]
+> {
   const { addonsOf, developerLinks } = await loadAddons();
-  const groups = [
-    ...Map.groupBy(developerLinks, ({ developerId }) => developerId),
-  ]
+  return [...Map.groupBy(developerLinks, ({ developerId }) => developerId)]
     .map(([id, links]) => ({
       key: id,
       title: links[0].name,
@@ -457,17 +462,16 @@ export async function getAddonIndexByDeveloper(
       rows: addonsOf(links, ({ role }) => ({ role })),
     }))
     .sort(byTitle);
-  return paginateGroups(groups, page);
 }
 
-export async function getAddonIndexByGroup(
-  page: number,
-): Promise<DataPage<AddonIndexRow>> {
+export async function getAddonIndexByGroup(): Promise<
+  DataGroup<AddonIndexRow>[]
+> {
   const [{ addonsOf }, groupLinks] = await Promise.all([
     loadAddons(),
     selectAddonGroupLinks(),
   ]);
-  const groups = [...Map.groupBy(groupLinks, ({ groupId }) => groupId)]
+  return [...Map.groupBy(groupLinks, ({ groupId }) => groupId)]
     .map(([id, links]) => ({
       key: id,
       title: links[0].name,
@@ -477,5 +481,4 @@ export async function getAddonIndexByGroup(
       rows: addonsOf(links, () => ({})),
     }))
     .sort(byTitle);
-  return paginateGroups(groups, page);
 }
