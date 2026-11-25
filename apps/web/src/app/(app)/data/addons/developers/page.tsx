@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
+import { pageParamSchema } from '@/schemas/dataPage.schema';
 import { getAddonIndexByDeveloper } from '@/services/data/data.service';
 import { DeveloperAddonTable } from '@/components/feature/data/AddonTables';
 
@@ -10,13 +11,18 @@ export const metadata: Metadata = {
 };
 
 // Database managers only for now, others get a 404
-const Page = async () => {
+const Page = async ({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) => {
   const user = await getSessionUser();
   if (!sessionUserIsDatabaseManager(user)) notFound();
 
-  const groups = await getAddonIndexByDeveloper();
+  const { page } = await searchParams;
+  const data = await getAddonIndexByDeveloper(pageParamSchema.parse(page));
 
-  return <DeveloperAddonTable groups={groups} />;
+  return <DeveloperAddonTable data={data} />;
 };
 
 export default Page;

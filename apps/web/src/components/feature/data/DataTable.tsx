@@ -1,15 +1,18 @@
 'use client';
 
 import { Fragment, type Key, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 
 import BlockElement from '@/components/common/BlockElement';
+import Pagination from '@/components/common/Pagination';
+import CountryLink from '@/components/feature/catalog/CountryLink';
 import {
   EntryLink,
   formatCount,
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
 import { cn } from '@/lib/utils/cn';
-import type { DataGroup } from '@/services/data/data.service';
+import type { DataPage } from '@/lib/utils/dataPage';
 
 export type DataColumn<T> = {
   label: string;
@@ -104,51 +107,43 @@ const Rows = <T,>({
     </tr>
   ));
 
-const GroupTitle = ({ title, href }: { title: string; href?: string }) =>
-  href ? <EntryLink href={href}>{title}</EntryLink> : title;
+type Group = DataPage<unknown>['groups'][number];
 
-const Note = ({ children }: { children?: ReactNode }) =>
-  children ? (
-    <span className={cn('ml-3 font-normal', mutedText)}>{children}</span>
-  ) : null;
+/* Title of a group, linked to the page of its entry. */
+const GroupTitle = ({
+  group: { title, countryCode, href },
+}: {
+  group: Group;
+}) => {
+  if (countryCode) return <CountryLink code={countryCode} />;
+  return href ? <EntryLink href={href}>{title}</EntryLink> : title;
+};
 
-const Empty = () => <p className={mutedText}>Nothing here yet</p>;
-
-/* Entries as table rows. */
-export const DataTable = <T,>({
-  rows,
-  ...table
-}: TableProps<T> & { rows: T[] }) =>
-  rows.length === 0 ? (
-    <Empty />
-  ) : (
-    <TableShell columns={table.columns}>
-      <tbody className="group/body block @3xl:table-row-group">
-        <Rows rows={rows} {...table} />
-      </tbody>
-    </TableShell>
+const GroupNote = ({ group: { note, continued } }: { group: Group }) => {
+  const text = [note, continued && 'continued'].filter(Boolean).join(', ');
+  return (
+    text && <span className={cn('ml-3 font-normal', mutedText)}>{text}</span>
   );
+};
 
-const countRows = <T,>({ rows, groups = [] }: DataGroup<T>): number =>
-  rows.length + groups.reduce((total, group) => total + countRows(group), 0);
-
-/* Table rows under the titles of their groups and subgroups. */
+/* One page of table rows under the titles of their groups and subgroups. */
 export const GroupedDataTable = <T,>({
-  groups,
+  data: { page, pageCount, groups },
   noun,
   ...table
 }: TableProps<T> & {
-  groups: DataGroup<T>[];
+  data: DataPage<T>;
   // Singular name of an entry, e.g. "addon"
   noun: string;
-}) =>
-  groups.length === 0 ? (
-    <Empty />
-  ) : (
-    <TableShell columns={table.columns}>
-      {groups.map((group) => {
-        const rowCount = countRows(group);
-        return (
+}) => {
+  const pathname = usePathname();
+
+  if (groups.length === 0) return <p className={mutedText}>Nothing here yet</p>;
+
+  return (
+    <>
+      <TableShell columns={table.columns}>
+        {groups.map((group) => (
           <tbody
             key={group.key}
             className="group/body block @3xl:table-row-group"
@@ -167,20 +162,20 @@ export const GroupedDataTable = <T,>({
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <div>
                     <h2 className="inline text-lg font-bold">
-                      <GroupTitle title={group.title} href={group.href} />
+                      <GroupTitle group={group} />
                     </h2>
-                    <Note>{group.note}</Note>
+                    <GroupNote group={group} />
                   </div>
                   <span className={cn('font-normal', mutedText)}>
-                    {rowCount === 0
+                    {group.rowCount === 0
                       ? `No ${noun}s yet`
-                      : formatCount(rowCount, noun)}
+                      : formatCount(group.rowCount, noun)}
                   </span>
                 </div>
               </th>
             </tr>
             <Rows rows={group.rows} {...table} />
-            {group.groups?.map((subgroup) => (
+            {group.groups.map((subgroup) => (
               <Fragment key={subgroup.key}>
                 <tr className={cn('block @3xl:table-row', border)}>
                   <th
@@ -189,16 +184,24 @@ export const GroupedDataTable = <T,>({
                     className="block @3xl:table-cell px-4 @3xl:px-6 pt-5 pb-2 break-words"
                   >
                     <h3 className="inline text-base font-bold">
-                      <GroupTitle title={subgroup.title} href={subgroup.href} />
+                      <GroupTitle group={subgroup} />
                     </h3>
-                    <Note>{subgroup.note}</Note>
+                    <GroupNote group={subgroup} />
                   </th>
                 </tr>
                 <Rows rows={subgroup.rows} {...table} />
               </Fragment>
             ))}
           </tbody>
-        );
-      })}
-    </TableShell>
+        ))}
+      </TableShell>
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        hrefOf={(target) =>
+          target === 1 ? pathname : `${pathname}?page=${target}`
+        }
+      />
+    </>
   );
+};

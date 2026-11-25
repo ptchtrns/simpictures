@@ -12,9 +12,9 @@ import {
   ADDON_PRICING,
   ADDON_TYPES,
 } from '@/schemas/catalog.schema';
+import type { DataPage } from '@/lib/utils/dataPage';
 import type {
   AddonIndexRow,
-  DataGroup,
   DeveloperAddonRow,
   FlightsimAddonRow,
 } from '@/services/data/data.service';
@@ -64,7 +64,16 @@ const developer: DataColumn<AddonIndexRow> = {
 
 const flightsims: DataColumn<AddonIndexRow> = {
   label: 'Simulators',
-  cell: (addon) => addon.flightsims.join(', '),
+  cell: ({ flightsims }) =>
+    flightsims.length > 0 ? (
+      <CommaList items={flightsims} itemKey={(shortName) => shortName}>
+        {(shortName) => (
+          <EntryLink href={`/flightsim/${shortName}`}>
+            {shortName.toUpperCase()}
+          </EntryLink>
+        )}
+      </CommaList>
+    ) : null,
 };
 
 const pricing: DataColumn<AddonIndexRow> = {
@@ -80,13 +89,9 @@ const pictures: DataColumn<AddonIndexRow> = {
 
 const rowKey = ({ id }: { id: number }) => id;
 
-export const AddonTable = ({
-  groups,
-}: {
-  groups: DataGroup<AddonIndexRow>[];
-}) => (
+export const AddonTable = ({ data }: { data: DataPage<AddonIndexRow> }) => (
   <GroupedDataTable
-    groups={groups}
+    data={data}
     noun="addon"
     rowKey={rowKey}
     columns={[name, type, developer, flightsims, pricing, pictures]}
@@ -95,12 +100,12 @@ export const AddonTable = ({
 
 /* Addons of each simulator, whose subgroups are the types. */
 export const FlightsimAddonTable = ({
-  groups,
+  data,
 }: {
-  groups: DataGroup<FlightsimAddonRow>[];
+  data: DataPage<FlightsimAddonRow>;
 }) => (
   <GroupedDataTable
-    groups={groups}
+    data={data}
     noun="addon"
     rowKey={rowKey}
     columns={[
@@ -136,12 +141,12 @@ export const FlightsimAddonTable = ({
 );
 
 export const DeveloperAddonTable = ({
-  groups,
+  data,
 }: {
-  groups: DataGroup<DeveloperAddonRow>[];
+  data: DataPage<DeveloperAddonRow>;
 }) => (
   <GroupedDataTable
-    groups={groups}
+    data={data}
     noun="addon"
     rowKey={rowKey}
     columns={[

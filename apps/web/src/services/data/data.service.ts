@@ -35,14 +35,17 @@ import {
   selectAddonFlightsimLinks,
   selectAddonGroupLinks,
   selectCountryAirlineCounts,
-  selectCountryIndex,
-  selectFlightsimIndex,
   findAirframes as queryFindAirframes,
   findAirports as queryFindAirports,
   findFlightsims as queryFindFlightsims,
   type AirlineIndexRow,
 } from '@/db/queries/data';
 import getCountryName, { findCountries } from '@/lib/utils/getCountryName';
+import {
+  paginateGroups,
+  type DataGroup,
+  type DataPage,
+} from '@/lib/utils/dataPage';
 import {
   ADDON_GROUP_KINDS,
   ADDON_TYPES,
@@ -245,18 +248,6 @@ export async function searchFlightsims(q: string) {
   return ok(flightsims);
 }
 
-// Rows of the data pages under the entries they are grouped by.
-export type DataGroup<T> = {
-  key: string | number;
-  title: string;
-  // Muted after the title
-  note?: string;
-  // Entry page of the grouping entry, if it has one
-  href?: string;
-  rows: T[];
-  groups?: DataGroup<T>[];
-};
-
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, 'en', { numeric: true });
 
@@ -274,24 +265,29 @@ const initialOf = (name: string) => {
   return /[0-9]/.test(initial) ? '0 to 9' : initial;
 };
 
-export async function getAirlineIndex(): Promise<DataGroup<AirlineIndexRow>[]> {
+export async function getAirlineIndex(
+  page: number,
+): Promise<DataPage<AirlineIndexRow>> {
   const airlines = (await selectAirlineIndex()).sort(byName);
-  return [...Map.groupBy(airlines, ({ name }) => initialOf(name))].map(
+  const groups = [...Map.groupBy(airlines, ({ name }) => initialOf(name))].map(
     ([initial, rows]) => ({ key: initial, title: initial, rows }),
   );
+  return paginateGroups(groups, page);
 }
 
-export async function getAirlineIndexByCountry(): Promise<
-  DataGroup<AirlineIndexRow>[]
-> {
+export async function getAirlineIndexByCountry(
+  page: number,
+): Promise<DataPage<AirlineIndexRow>> {
   const airlines = (await selectAirlineIndex()).sort(byName);
-  return [...Map.groupBy(airlines, ({ country }) => country)]
+  const groups = [...Map.groupBy(airlines, ({ country }) => country)]
     .map(([country, rows]) => ({
       key: country ?? '',
       title: countryTitle(country),
+      countryCode: country ?? undefined,
       rows,
     }))
     .sort(byTitle);
+  return paginateGroups(groups, page);
 }
 
 // Addons with the developers and simulators of each, and their links to those.
@@ -305,8 +301,9 @@ const loadAddons = async () => {
   const developersOf = Map.groupBy(developerLinks, ({ addonId }) => addonId);
   const addons = addonRows.map((addon) => ({
     ...addon,
-    flightsims: (flightsimsOf.get(addon.id) ?? []).map(({ shortName }) =>
-      shortName.toUpperCase(),
+    // Short names
+    flightsims: (flightsimsOf.get(addon.id) ?? []).map(
+      ({ shortName }) => shortName,
     ),
     developers: (developersOf.get(addon.id) ?? [])
       .filter(({ role }) => role === 'main')
@@ -356,9 +353,9 @@ const groupByType = <T extends AddonIndexRow>(rows: T[]): DataGroup<T>[] => {
   });
 };
 
-export async function getAddonIndexByFlightsim(): Promise<
-  DataGroup<FlightsimAddonRow>[]
-> {
+export async function getAddonIndexByFlightsim(
+  page: number,
+): Promise<DataPage<FlightsimAddonRow>> {
   const { addons, addonsOf, flightsimLinks } = await loadAddons();
   const unlinked = addons
     .filter(({ flightsims }) => flightsims.length === 0)
@@ -373,6 +370,7 @@ export async function getAddonIndexByFlightsim(): Promise<
   ].map(([id, links]) => ({
     key: id,
     title: links[0].name,
+    href: `/flightsim/${links[0].shortName}`,
     rows: [],
     groups: groupByType(
       addonsOf(links, ({ compatibility, includedWithSim }) => ({
@@ -388,17 +386,17 @@ export async function getAddonIndexByFlightsim(): Promise<
       rows: [],
       groups: groupByType(unlinked),
     });
-  return groups;
+  return paginateGroups(groups, page);
 }
 
-export async function getAddonIndexByAircraftType(): Promise<
-  DataGroup<AddonIndexRow>[]
-> {
+export async function getAddonIndexByAircraftType(
+  page: number,
+): Promise<DataPage<AddonIndexRow>> {
   const [{ addonsOf }, links] = await Promise.all([
     loadAddons(),
     selectAddonAircraftTypeLinks(),
   ]);
-  return [...Map.groupBy(links, ({ manufacturer }) => manufacturer)]
+  const groups = [...Map.groupBy(links, ({ manufacturer }) => manufacturer)]
     .map(([manufacturer, ofManufacturer]) => ({
       key: manufacturer ?? '',
       title: manufacturer ?? 'Other aircraft',
@@ -413,38 +411,44 @@ export async function getAddonIndexByAircraftType(): Promise<
       })),
     }))
     .sort(byTitle);
+  return paginateGroups(groups, page);
 }
 
-export async function getAddonIndexByAirport(): Promise<
-  DataGroup<AddonIndexRow>[]
-> {
+export async function getAddonIndexByAirport(
+  page: number,
+): Promise<DataPage<AddonIndexRow>> {
   const [{ addonsOf }, links] = await Promise.all([
     loadAddons(),
     selectAddonAirportLinks(),
   ]);
-  return [...Map.groupBy(links, ({ country }) => country)]
+  const groups = [...Map.groupBy(links, ({ country }) => country)]
     .map(([country, inCountry]) => ({
       key: country ?? '',
       title: countryTitle(country),
+      countryCode: country ?? undefined,
       rows: [],
       groups: [...Map.groupBy(inCountry, ({ airportId }) => airportId)].map(
         ([id, atAirport]) => ({
           key: id,
           title: atAirport[0].code,
           note: atAirport[0].name,
+          href: `/airport/${atAirport[0].code}`,
           rows: addonsOf(atAirport, () => ({})),
         }),
       ),
     }))
     .sort(byTitle);
+  return paginateGroups(groups, page);
 }
 
 // Every developer role counts.
-export async function getAddonIndexByDeveloper(): Promise<
-  DataGroup<DeveloperAddonRow>[]
-> {
+export async function getAddonIndexByDeveloper(
+  page: number,
+): Promise<DataPage<DeveloperAddonRow>> {
   const { addonsOf, developerLinks } = await loadAddons();
-  return [...Map.groupBy(developerLinks, ({ developerId }) => developerId)]
+  const groups = [
+    ...Map.groupBy(developerLinks, ({ developerId }) => developerId),
+  ]
     .map(([id, links]) => ({
       key: id,
       title: links[0].name,
@@ -453,16 +457,17 @@ export async function getAddonIndexByDeveloper(): Promise<
       rows: addonsOf(links, ({ role }) => ({ role })),
     }))
     .sort(byTitle);
+  return paginateGroups(groups, page);
 }
 
-export async function getAddonIndexByGroup(): Promise<
-  DataGroup<AddonIndexRow>[]
-> {
+export async function getAddonIndexByGroup(
+  page: number,
+): Promise<DataPage<AddonIndexRow>> {
   const [{ addonsOf }, groupLinks] = await Promise.all([
     loadAddons(),
     selectAddonGroupLinks(),
   ]);
-  return [...Map.groupBy(groupLinks, ({ groupId }) => groupId)]
+  const groups = [...Map.groupBy(groupLinks, ({ groupId }) => groupId)]
     .map(([id, links]) => ({
       key: id,
       title: links[0].name,
@@ -472,40 +477,5 @@ export async function getAddonIndexByGroup(): Promise<
       rows: addonsOf(links, () => ({})),
     }))
     .sort(byTitle);
+  return paginateGroups(groups, page);
 }
-
-export async function getFlightsimIndex() {
-  return await selectFlightsimIndex();
-}
-
-export async function getCountryIndex() {
-  const { airlineRows, addonRows, pictureRows } = await selectCountryIndex();
-  const countries = new Map<string, CountryIndexRow>();
-  const add = (
-    rows: { code: string | null; count: number }[],
-    field: 'airlineCount' | 'addonCount' | 'pictureCount',
-  ) =>
-    rows.forEach(({ code, count }) => {
-      if (!code) return;
-      const country = countries.get(code) ?? {
-        code,
-        name: getCountryName(code),
-        airlineCount: 0,
-        addonCount: 0,
-        pictureCount: 0,
-      };
-      countries.set(code, { ...country, [field]: count });
-    });
-  add(airlineRows, 'airlineCount');
-  add(addonRows, 'addonCount');
-  add(pictureRows, 'pictureCount');
-  return [...countries.values()].sort(byName);
-}
-
-export type CountryIndexRow = {
-  code: string;
-  name: string;
-  airlineCount: number;
-  addonCount: number;
-  pictureCount: number;
-};

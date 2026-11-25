@@ -1,6 +1,6 @@
 'use client';
 
-import CountryName from '@/components/feature/catalog/CountryName';
+import CountryLink from '@/components/feature/catalog/CountryLink';
 import {
   EntryLink,
   formatNumber,
@@ -9,7 +9,7 @@ import {
 } from '@/components/feature/catalog/EntryBlocks';
 import type { AirlineIndexRow } from '@/db/queries/data';
 import { AIRLINE_TYPES } from '@/schemas/catalog.schema';
-import type { DataGroup } from '@/services/data/data.service';
+import type { DataPage } from '@/lib/utils/dataPage';
 import { type DataColumn, GroupedDataTable } from './DataTable';
 
 type Column = DataColumn<AirlineIndexRow>;
@@ -52,7 +52,7 @@ const type: Column = {
 
 const country: Column = {
   label: 'Country',
-  cell: ({ country }) => country && <CountryName code={country} />,
+  cell: ({ country }) => country && <CountryLink code={country} />,
 };
 
 const pictures: Column = {
@@ -62,38 +62,34 @@ const pictures: Column = {
 };
 
 const AirlineGroups = ({
-  groups,
+  data,
   columns,
 }: {
-  groups: DataGroup<AirlineIndexRow>[];
+  data: DataPage<AirlineIndexRow>;
   columns: Column[];
 }) => (
   <GroupedDataTable
-    groups={groups}
+    data={data}
     noun="airline"
     rowKey={({ id }) => id}
     columns={columns}
   />
 );
 
-export const AirlineTable = ({
-  groups,
-}: {
-  groups: DataGroup<AirlineIndexRow>[];
-}) => (
+export const AirlineTable = ({ data }: { data: DataPage<AirlineIndexRow> }) => (
   <AirlineGroups
-    groups={groups}
+    data={data}
     columns={[name, iata, icao, callsign, type, country, pictures]}
   />
 );
 
 export const CountryAirlineTable = ({
-  groups,
+  data,
 }: {
-  groups: DataGroup<AirlineIndexRow>[];
+  data: DataPage<AirlineIndexRow>;
 }) => (
   <AirlineGroups
-    groups={groups}
+    data={data}
     columns={[name, iata, icao, callsign, type, pictures]}
   />
 );

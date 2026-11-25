@@ -4,7 +4,6 @@ import {
   and,
   asc,
   count,
-  countDistinct,
   desc,
   eq,
   exists,
@@ -1480,19 +1479,17 @@ export type CountryDetails = Awaited<
   ReturnType<typeof selectCountryDetails>
 > & { code: string; name: string };
 
-// Accepted pictures per value of a pictures column.
-const pictureCountsBy = (
-  column: typeof pictures.airlineId | typeof pictures.flightsimId,
-) =>
-  db
-    .select({ id: column, pictureCount: sql<number>`COUNT(*)::int`.as('n') })
-    .from(pictures)
-    .where(eq(pictures.status, 'accepted'))
-    .groupBy(column);
-
 // Whole catalog listings of the data pages.
 export async function selectAirlineIndex() {
-  const counts = pictureCountsBy(pictures.airlineId).as('counts');
+  const counts = db
+    .select({
+      id: pictures.airlineId,
+      pictureCount: sql<number>`COUNT(*)::int`.as('picture_count'),
+    })
+    .from(pictures)
+    .where(eq(pictures.status, 'accepted'))
+    .groupBy(pictures.airlineId)
+    .as('counts');
   return await db
     .select({
       id: airlines.id,
@@ -1673,27 +1670,6 @@ export async function selectAddonAirportLinks() {
     .orderBy(asc(sql`code`), asc(airports.id));
 }
 
-export async function selectFlightsimIndex() {
-  const counts = pictureCountsBy(pictures.flightsimId).as('counts');
-  return await db
-    .select({
-      id: flightsims.id,
-      shortName: flightsims.shortName,
-      name: flightsims.name,
-      developerId: developers.id,
-      developerName: developers.name,
-      addonCount: sql<number>`(
-        SELECT COUNT(*)::int FROM ${addonsFlightsimsRelations}
-        WHERE ${addonsFlightsimsRelations.flightsimId} = ${flightsims.id}
-      )`,
-      pictureCount: sql<number>`COALESCE(${counts.pictureCount}, 0)`,
-    })
-    .from(flightsims)
-    .innerJoin(developers, eq(developers.id, flightsims.developerId))
-    .leftJoin(counts, eq(counts.id, flightsims.id))
-    .orderBy(asc(flightsims.name), asc(flightsims.id));
-}
-
 // Registrations on enough published pictures to have a page, by their letters
 // and digits.
 const selectAirframes = (minPictures: number, condition?: SQL) => {
@@ -1712,31 +1688,6 @@ const selectAirframes = (minPictures: number, condition?: SQL) => {
     .groupBy(key)
     .having(sql`COUNT(*) >= ${minPictures}`);
 };
-
-// Counts of the countries with airlines, airport addons or pictures taken there.
-export async function selectCountryIndex() {
-  const [airlineRows, addonRows, pictureRows] = await Promise.all([
-    db
-      .select({ code: airlines.country, count: count() })
-      .from(airlines)
-      .groupBy(airlines.country),
-    db
-      .select({
-        code: airports.isoCountry,
-        count: countDistinct(addonsAirportsRelations.addonId),
-      })
-      .from(addonsAirportsRelations)
-      .innerJoin(airports, eq(airports.id, addonsAirportsRelations.airportId))
-      .groupBy(airports.isoCountry),
-    db
-      .select({ code: airports.isoCountry, count: count() })
-      .from(pictures)
-      .innerJoin(airports, eq(airports.id, pictures.locationAirportId))
-      .where(eq(pictures.status, 'accepted'))
-      .groupBy(airports.isoCountry),
-  ]);
-  return { airlineRows, addonRows, pictureRows };
-}
 
 // Search results of the find page. Airports with the code typed come first,
 // then names and cities starting with it, larger airports first.
