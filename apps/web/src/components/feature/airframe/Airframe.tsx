@@ -3,39 +3,56 @@
 import {
   CodeValue,
   CommaList,
-  ExpandableSections,
+  EntryLink,
   Fact,
   formatNumber,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
-import PicturedSection from '@/components/feature/catalog/PicturedSection';
+import { DataTable } from '@/components/feature/data/DataTable';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import type { AirframeDetails, PictureSummary } from '@/db/queries/data';
+import type {
+  AirframeDetails,
+  PicturedEntry,
+  PictureSummary,
+} from '@/db/queries/data';
 
-/* Airlines and addons it was pictured with, collapsed until opened. */
-const AirframeSections = ({ airframe }: { airframe: AirframeDetails }) => {
-  const { airlines, aircraft, addons } = airframe;
-  if (![airlines, aircraft, addons].some(({ length }) => length > 0))
-    return null;
-
-  return (
-    <ExpandableSections label="airlines and addons">
-      <PicturedSection
-        title="Pictured with"
-        rows={[
-          { caption: 'Airlines', entries: airlines, hrefBase: '/airline' },
-          { caption: 'Aircraft', entries: aircraft, hrefBase: '/addon' },
-          { caption: 'Addons', entries: addons, hrefBase: '/addon' },
-        ]}
-      />
-    </ExpandableSections>
-  );
-};
+/* Entries of a kind the airframe was pictured with. */
+const PicturedTable = ({
+  title,
+  label,
+  entries,
+  hrefBase,
+}: {
+  title: string;
+  // Column title of the entries
+  label: string;
+  entries: PicturedEntry[];
+  hrefBase: string;
+}) => (
+  <DataTable
+    title={title}
+    rows={entries}
+    rowKey={({ id }) => id}
+    columns={[
+      {
+        label,
+        cell: ({ id, name }) => (
+          <EntryLink href={`${hrefBase}/${id}`}>{name}</EntryLink>
+        ),
+      },
+      {
+        label: 'Pictures',
+        cell: ({ pictureCount }) => formatNumber(pictureCount),
+        numeric: true,
+      },
+    ]}
+  />
+);
 
 /*
- * Airframe page: header with its most liked picture, the airlines and addons
- * it was pictured with, then its pictures.
+ * Airframe page: header with its most liked picture, tables of the airlines and
+ * addons it was pictured with, then its pictures.
  */
 const Airframe = ({
   airframe,
@@ -47,11 +64,7 @@ const Airframe = ({
   flightsims: FlightsimOption[];
 }) => (
   <div className="flex flex-col gap-4">
-    <EntryHeader
-      title={airframe.registration}
-      featured={summary.featured}
-      footer={<AirframeSections airframe={airframe} />}
-    >
+    <EntryHeader title={airframe.registration} featured={summary.featured}>
       {airframe.designators.length > 0 && (
         <Fact
           label={
@@ -70,6 +83,25 @@ const Airframe = ({
       )}
       <Fact label="Pictures">{formatNumber(summary.pictureCount)}</Fact>
     </EntryHeader>
+
+    <PicturedTable
+      title="Airlines"
+      label="Airline"
+      entries={airframe.airlines}
+      hrefBase="/airline"
+    />
+    <PicturedTable
+      title="Aircraft"
+      label="Aircraft"
+      entries={airframe.aircraft}
+      hrefBase="/addon"
+    />
+    <PicturedTable
+      title="Addons"
+      label="Addon"
+      entries={airframe.addons}
+      hrefBase="/addon"
+    />
 
     <EntryPictures
       summary={summary}

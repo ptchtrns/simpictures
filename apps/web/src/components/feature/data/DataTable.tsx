@@ -33,8 +33,10 @@ export type DataColumn<T> = {
 type TableProps<T> = {
   // The first one is the entry itself
   columns: DataColumn<T>[];
-  rowKey: (row: T) => Key;
+  rowKey: (row: T, index: number) => Key;
 };
+
+const isBlank = (content: ReactNode) => content === null || content === '';
 
 // Left out under the last row, as the card has its own.
 const border =
@@ -43,13 +45,26 @@ const border =
 /* Card with the column titles. Rows turn into stacked blocks in narrow ones. */
 const TableShell = ({
   columns,
+  caption,
   children,
 }: {
   columns: { label: string; numeric?: boolean }[];
+  // Content of the title row
+  caption?: ReactNode;
   children: ReactNode;
 }) => (
   <BlockElement className="@container overflow-x-auto">
     <table className="block @3xl:table w-full border-collapse text-left">
+      {caption && (
+        <caption
+          className={cn(
+            'block @3xl:table-caption px-4 @3xl:px-6 py-3 text-left break-words bg-sp-gray-100 dark:bg-sp-gray-800',
+            border,
+          )}
+        >
+          {caption}
+        </caption>
+      )}
       <thead className="hidden @3xl:table-header-group">
         <tr className={border}>
           {columns.map(({ label, numeric }) => (
@@ -77,9 +92,9 @@ const Rows = <T,>({
   columns: [title, ...columns],
   rowKey,
 }: TableProps<T> & { rows: T[] }) =>
-  rows.map((row) => (
+  rows.map((row, index) => (
     <tr
-      key={rowKey(row)}
+      key={rowKey(row, index)}
       className={cn(
         'flex flex-wrap gap-x-4 px-4 py-3 @3xl:table-row @3xl:p-0 hover:bg-sp-gray-100 dark:hover:bg-sp-gray-800',
         border,
@@ -93,7 +108,7 @@ const Rows = <T,>({
       </th>
       {columns.map(({ label, cell, numeric }) => {
         const content = cell(row);
-        const blank = content === null || content === '';
+        const blank = isBlank(content);
         return (
           <td
             key={label}
@@ -114,6 +129,47 @@ const Rows = <T,>({
       })}
     </tr>
   ));
+
+/*
+ * Entries as table rows under a title. Left out when there are none, as are
+ * columns that are blank in every row.
+ */
+export const DataTable = <T,>({
+  title,
+  noun,
+  rows,
+  rowKey,
+  columns: [entry, ...columns],
+}: TableProps<T> & {
+  title: string;
+  // Singular name of an entry, e.g. "addon", shows their count
+  noun?: string;
+  rows: T[];
+}) => {
+  if (rows.length === 0) return null;
+  const shown = [
+    entry,
+    ...columns.filter(({ cell }) => rows.some((row) => !isBlank(cell(row)))),
+  ];
+
+  return (
+    <TableShell
+      columns={shown}
+      caption={
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 className="text-lg font-bold">{title}</h2>
+          {noun && (
+            <span className={mutedText}>{formatCount(rows.length, noun)}</span>
+          )}
+        </div>
+      }
+    >
+      <tbody className="group/body block @3xl:table-row-group">
+        <Rows rows={rows} columns={shown} rowKey={rowKey} />
+      </tbody>
+    </TableShell>
+  );
+};
 
 type AnyGroup = DataGroup<unknown>;
 

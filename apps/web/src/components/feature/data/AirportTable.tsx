@@ -1,0 +1,40 @@
+'use client';
+
+import { EntryLink } from '@/components/feature/catalog/EntryBlocks';
+import { type DataColumn, DataTable } from './DataTable';
+
+type AirportRow = {
+  id: number;
+  code: string;
+  name: string;
+  municipality: string | null;
+};
+
+/* Airports of an entry, with the columns that tell about each of them. */
+export const EntryAirportTable = <T extends AirportRow>({
+  title,
+  airports,
+  columns,
+}: {
+  title: string;
+  airports: T[];
+  columns: DataColumn<T>[];
+}) => (
+  <DataTable
+    title={title}
+    noun="airport"
+    rows={airports}
+    rowKey={({ id }) => id}
+    columns={[
+      {
+        label: 'Airport',
+        cell: ({ code, name }) => (
+          <EntryLink href={`/airport/${code}`}>{name}</EntryLink>
+        ),
+      },
+      { label: 'Code', cell: ({ code }) => code },
+      { label: 'City', cell: ({ municipality }) => municipality },
+      ...columns,
+    ]}
+  />
+);

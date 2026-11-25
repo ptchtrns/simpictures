@@ -299,11 +299,11 @@ export async function getAirlineIndexByCountry(): Promise<
 }
 
 // Addons with the developers and simulators of each, and their links to those.
-const loadAddons = async () => {
+const loadAddons = async (ids?: number[]) => {
   const [addonRows, flightsimLinks, developerLinks] = await Promise.all([
-    selectAddonIndex(),
-    selectAddonFlightsimLinks(),
-    selectAddonDeveloperLinks(),
+    selectAddonIndex(ids),
+    selectAddonFlightsimLinks(ids),
+    selectAddonDeveloperLinks(ids),
   ]);
   const flightsimsOf = Map.groupBy(flightsimLinks, ({ addonId }) => addonId);
   const developersOf = Map.groupBy(developerLinks, ({ addonId }) => addonId);
@@ -346,6 +346,24 @@ export type FlightsimAddonRow = AddonIndexRow & {
 export type DeveloperAddonRow = AddonIndexRow & {
   role: 'main' | 'secondary' | 'publisher' | null;
 };
+
+// Addon tables of the entry pages, by name.
+export async function getAddonRows(ids: number[]): Promise<AddonIndexRow[]> {
+  if (ids.length === 0) return [];
+  const { addons } = await loadAddons(ids);
+  return addons.sort(byName);
+}
+
+export async function getDeveloperAddonRows(
+  addons: { id: number; role: DeveloperAddonRow['role'] }[],
+): Promise<DeveloperAddonRow[]> {
+  if (addons.length === 0) return [];
+  const { addonsOf } = await loadAddons(addons.map(({ id }) => id));
+  return addonsOf(
+    addons.map(({ id, role }) => ({ addonId: id, role })),
+    ({ role }) => ({ role }),
+  );
+}
 
 // By the first of each addon's types, in ADDON_TYPES order.
 const groupByType = <T extends AddonIndexRow>(rows: T[]): DataGroup<T>[] => {

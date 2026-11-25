@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import {
+  getAddonRows,
   getCountryDetails,
   getCountryPictureSummary,
 } from '@/services/data/data.service';
@@ -33,14 +34,16 @@ const Page = async ({ params }: { params: Promise<{ code: string }> }) => {
   const [error, country] = await getCountryDetails(code);
   if (error) notFound();
 
-  const [summary, [, flightsims]] = await Promise.all([
+  const [summary, addons, [, flightsims]] = await Promise.all([
     getCountryPictureSummary(country.code),
+    getAddonRows(country.addonIds),
     getFlightsimOptions(),
   ]);
 
   return (
     <Country
       country={country}
+      addons={addons}
       summary={summary}
       flightsims={flightsims ?? []}
     />

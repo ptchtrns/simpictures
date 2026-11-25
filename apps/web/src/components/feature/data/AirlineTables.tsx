@@ -10,7 +10,7 @@ import {
 import type { AirlineIndexRow } from '@/db/queries/data';
 import { AIRLINE_TYPES } from '@/schemas/catalog.schema';
 import type { DataGroup } from '@/services/data/data.service';
-import { type DataColumn, GroupedDataTable } from './DataTable';
+import { type DataColumn, DataTable, GroupedDataTable } from './DataTable';
 
 type Column = DataColumn<AirlineIndexRow>;
 
@@ -61,6 +61,24 @@ const pictures: Column = {
   numeric: true,
 };
 
+// The country is known from the context.
+const countryAirlineColumns = [name, iata, icao, callsign, type, pictures];
+
+/* Airlines of a country. */
+export const EntryAirlineTable = ({
+  airlines,
+}: {
+  airlines: AirlineIndexRow[];
+}) => (
+  <DataTable
+    title="Airlines"
+    noun="airline"
+    rows={airlines}
+    rowKey={({ id }) => id}
+    columns={countryAirlineColumns}
+  />
+);
+
 const AirlineGroups = ({
   groups,
   columns,
@@ -91,9 +109,4 @@ export const CountryAirlineTable = ({
   groups,
 }: {
   groups: DataGroup<AirlineIndexRow>[];
-}) => (
-  <AirlineGroups
-    groups={groups}
-    columns={[name, iata, icao, callsign, type, pictures]}
-  />
-);
+}) => <AirlineGroups groups={groups} columns={countryAirlineColumns} />;
