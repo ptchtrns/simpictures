@@ -69,7 +69,7 @@ const pictureHref = (
     ? `/picture/preview/${previewUuid}`
     : `/picture/${id}`;
 
-const linkClass = 'underline underline-offset-2';
+const linkClass = 'link-underline';
 
 const ReportTarget = ({ report }: { report: ReportRow }) => {
   switch (report.targetType) {

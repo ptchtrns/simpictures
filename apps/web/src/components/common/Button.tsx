@@ -79,6 +79,7 @@ export const Button = ({
   value,
   name,
   isExternal,
+  nofollow,
 }: {
   // Font Awesome icon, or an element for logos that must keep their colors
   icon: IconDefinition | ReactElement;
@@ -94,6 +95,8 @@ export const Button = ({
   value?: string;
   name?: string;
   isExternal?: boolean;
+  // For external links added by users
+  nofollow?: boolean;
 }) => {
   const classes = cn(
     'inline-flex relative rounded-xl',
@@ -125,7 +128,10 @@ export const Button = ({
           href={href}
           className={innerClasses}
           {...(isExternal
-            ? { target: '_blank', rel: 'noopener noreferrer' }
+            ? {
+                target: '_blank',
+                rel: `noopener noreferrer${nofollow ? ' nofollow' : ''}`,
+              }
             : {})}
         >
           {text}

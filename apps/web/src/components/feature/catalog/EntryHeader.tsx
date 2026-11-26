@@ -6,7 +6,8 @@ import { mutedText } from './EntryBlocks';
 import { FeaturedPicture } from './EntryPictures';
 
 /*
- * Header of an entry page: featured picture, name, More menu and facts.
+ * Header of an entry page: featured picture, name, More menu, facts and an
+ * optional footer below a border.
  */
 const EntryHeader = ({
   title,
@@ -14,6 +15,7 @@ const EntryHeader = ({
   subtitle,
   featured,
   menu,
+  footer,
   children,
 }: {
   title: string;
@@ -21,6 +23,7 @@ const EntryHeader = ({
   subtitle?: ReactNode;
   featured: PictureSummary['featured'];
   menu?: ReactNode;
+  footer?: ReactNode;
   // Facts
   children: ReactNode;
 }) => (
@@ -41,6 +44,11 @@ const EntryHeader = ({
         {menu}
       </div>
     </div>
+    {footer && (
+      <div className="px-6 py-3 border-t border-sp-gray-200 dark:border-sp-gray-600">
+        {footer}
+      </div>
+    )}
   </BlockElement>
 );
 

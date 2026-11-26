@@ -38,7 +38,7 @@ const ScreeningPictureRow = ({
         />
       </div>
       <div className="flex flex-col min-w-0">
-        <span className="group-hover:underline">{title}</span>
+        <span className="group-hover:link-underline">{title}</span>
         {children}
       </div>
     </Link>

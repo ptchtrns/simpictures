@@ -30,6 +30,7 @@ import {
   currentAirlineDesignators,
   currentAirlineIataCodes,
   inUseToday,
+  showsAddon,
   showsAircraftTypes,
   showsAirframe,
   showsAirport,
@@ -38,6 +39,7 @@ import {
 import {
   addonsPicturesRelations,
   addons,
+  addonGroupsAddonsRelations,
   addonAircraftTypes,
   aircraftTypes,
   airlineDesignators,
@@ -170,6 +172,19 @@ function pictureFilterConditions(
           WHERE ${addonsPicturesRelations.pictureId} = ${pictures.id}
             AND ${addonsPicturesRelations.addonId} = ${filter.addonId}
         )`,
+      )!,
+    );
+  }
+
+  if (filter.addonGroupId) {
+    pageConditions.push(
+      showsAddon(
+        db
+          .select({ id: addonGroupsAddonsRelations.addonId })
+          .from(addonGroupsAddonsRelations)
+          .where(
+            eq(addonGroupsAddonsRelations.addonGroupId, filter.addonGroupId),
+          ),
       )!,
     );
   }

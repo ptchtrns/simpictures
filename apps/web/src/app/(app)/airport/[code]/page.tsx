@@ -7,6 +7,7 @@ import {
   getAirportDetails,
   getAirportPictureSummary,
 } from '@/services/data/data.service';
+import { getMetar } from '@/services/data/metar.service';
 import { getFlightsimOptions } from '@/services/moderation/catalog.service';
 import Airport from '@/components/feature/airport/Airport';
 
@@ -34,16 +35,22 @@ const Page = async ({ params }: { params: Promise<{ code: string }> }) => {
   const [error, airport] = await getAirportDetails(code);
   if (error) notFound();
 
-  const [summary, addons, [, flightsims]] = await Promise.all([
+  // Only ICAO stations report METARs
+  const icao = [airport.gpsCode, airport.ident].find((code) =>
+    /^[A-Z]{4}$/.test(code ?? ''),
+  );
+  const [summary, addons, [, flightsims], [, metar]] = await Promise.all([
     getAirportPictureSummary(airport.id),
     getAddonRows(airport.addonIds),
     getFlightsimOptions(),
+    icao && airport.type !== 'closed' ? getMetar(icao) : [null, null],
   ]);
 
   return (
     <Airport
       airport={airport}
       addons={addons}
+      metar={metar}
       summary={summary}
       flightsims={flightsims ?? []}
     />

@@ -90,6 +90,8 @@ export type PicturesFilter = {
   status?: PictureStatus;
   // Pictures showing the addon, as their aircraft or as an addon
   addonId?: number;
+  // Pictures showing any addon of the group, like addonId
+  addonGroupId?: number;
   // Pictures taken at, departing from or arriving at the airport
   airportId?: number;
   // Pictures taken at airports of the country, by ISO code
@@ -125,6 +127,7 @@ const paramNames = {
   status: 'status',
   userId: 'user_id',
   addonId: 'addon_id',
+  addonGroupId: 'addon_group_id',
   airportId: 'airport_id',
   country: 'country',
   airlineIds: 'airline_id',
@@ -187,6 +190,7 @@ export const picturesFilterSchema: z.ZodType<PicturesFilter, unknown> =
     status: single(z.enum(pictureStatuses)),
     userId: single(id),
     addonId: single(id),
+    addonGroupId: single(id),
     airportId: single(id),
     country: single(
       z

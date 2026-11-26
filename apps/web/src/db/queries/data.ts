@@ -15,6 +15,7 @@ import {
   sql,
   type AnyColumn,
   type SQL,
+  type SQLWrapper,
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
@@ -523,7 +524,8 @@ export const selectAirlinePictureSummary = (airlineId: number) =>
   selectPictureSummary(eq(pictures.airlineId, airlineId));
 
 // Whether a picture shows any of the addons, as its aircraft or as an addon.
-const showsAddon = (addonIds: number[]) =>
+// The IDs can be a subquery.
+export const showsAddon = (addonIds: number[] | SQLWrapper) =>
   or(
     inArray(pictures.aircraftAddonId, addonIds),
     exists(
@@ -1169,22 +1171,21 @@ export async function selectAirportDetails(code: string) {
     (await findBy(airports.gpsCode)) ?? (await findBy(airports.ident));
   if (!airport) return null;
 
-  const countBy = (column: AnyColumn) =>
-    sql<number>`COUNT(*) FILTER (WHERE ${column} = ${airport.id})::int`;
   const distanceNm = airportDistanceNm(
     airport.latitudeDeg,
     airport.longitudeDeg,
   );
 
-  const [[pictureCounts], addonRows, nearbyAirports] = await Promise.all([
+  const [[taken], addonRows, nearbyAirports] = await Promise.all([
     db
-      .select({
-        taken: countBy(pictures.locationAirportId),
-        departures: countBy(pictures.departureAirportId),
-        arrivals: countBy(pictures.arrivalAirportId),
-      })
+      .select({ count: count() })
       .from(pictures)
-      .where(and(showsAirport(airport.id), eq(pictures.status, 'accepted'))),
+      .where(
+        and(
+          eq(pictures.locationAirportId, airport.id),
+          eq(pictures.status, 'accepted'),
+        ),
+      ),
     db
       .selectDistinct({ id: addonsAirportsRelations.addonId })
       .from(addonsAirportsRelations)
@@ -1211,7 +1212,8 @@ export async function selectAirportDetails(code: string) {
 
   return {
     ...airport,
-    pictureCounts: pictureCounts ?? { taken: 0, departures: 0, arrivals: 0 },
+    // Pictures taken at the airport, not just flying from or to it
+    takenPictureCount: taken?.count ?? 0,
     addonIds: addonRows.map(({ id }) => id),
     nearbyAirports,
   };

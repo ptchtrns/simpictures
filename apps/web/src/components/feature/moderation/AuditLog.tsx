@@ -117,7 +117,7 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
           {entry.actorUsername ? (
             <Link
               href={`/member/${entry.actorUsername}`}
-              className="underline underline-offset-2"
+              className="link-underline"
             >
               {entry.actorUsername}
             </Link>
@@ -134,7 +134,7 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
           {entry.targetType}
           {entry.targetId !== null && ' ID '}
           {href ? (
-            <Link href={href} className="underline underline-offset-2">
+            <Link href={href} className="link-underline">
               {entry.targetId}
             </Link>
           ) : (

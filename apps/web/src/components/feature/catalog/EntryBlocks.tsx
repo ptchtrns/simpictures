@@ -9,6 +9,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 import {
+  faArrowUpRightFromSquare,
   faCopy,
   faEllipsis,
   faFlag,
@@ -16,6 +17,7 @@ import {
   faPenToSquare,
 } from '@fortawesome/free-solid-svg-icons';
 
+import { Button } from '@/components/common/Button';
 import { LabelDiv } from '@/components/common/Label';
 import { RoundedButtonDiv } from '@/components/common/RoundedButton';
 import {
@@ -76,12 +78,15 @@ export const CodeValue = ({ children }: { children: ReactNode }) => (
 // titles that already stand out.
 export const EntryLink = ({
   href,
+  title,
   children,
 }: {
   href: string;
+  // Shown on hover, e.g. the name of an airport linked by its code
+  title?: string;
   children: ReactNode;
 }) => (
-  <Link href={href} className="underline-offset-2 hover:underline">
+  <Link href={href} title={title} className="hover:link-underline">
     {children}
   </Link>
 );
@@ -107,8 +112,8 @@ export const GrayLabel = ({ text }: { text: string }) => (
   <LabelDiv text={text} className={`${grayLabel} mb-0`} />
 );
 
-// Store name shown for a link, its host without www.
-const linkHost = (url: string) => {
+// Site name shown for a link, its host without www.
+export const linkHost = (url: string) => {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
   } catch {
@@ -116,16 +121,16 @@ const linkHost = (url: string) => {
   }
 };
 
-/* Link to another site, shown by its host. */
-export const ExternalLink = ({ url }: { url: string }) => (
-  <a
+/* Button opening a link to another site, for the link tables. */
+export const OpenLinkButton = ({ url }: { url: string }) => (
+  <Button
     href={url}
-    target="_blank"
-    rel="noopener noreferrer nofollow"
-    className="underline underline-offset-2"
-  >
-    {linkHost(url)}
-  </a>
+    text="Open"
+    icon={faArrowUpRightFromSquare}
+    variant="blue"
+    isExternal
+    nofollow
+  />
 );
 
 /* More menu of an entry page header, with Copy ID and Edit where possible. */

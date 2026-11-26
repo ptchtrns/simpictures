@@ -28,6 +28,8 @@ export type DataColumn<T> = {
   cell: (row: T) => ReactNode;
   // Aligned right
   numeric?: boolean;
+  // Button aligned right, without a visible label
+  action?: boolean;
 };
 
 type TableProps<T> = {
@@ -38,6 +40,10 @@ type TableProps<T> = {
 
 const isBlank = (content: ReactNode) => content === null || content === '';
 
+// Takes the spare width in a compact table, buttons stay on the right.
+const lastDataColumn = (columns: { action?: boolean }[]) =>
+  columns.findLastIndex(({ action }) => !action);
+
 // Left out under the last row, as the card has its own.
 const border =
   'border-b border-sp-gray-200 dark:border-sp-gray-600 group-last/body:last:border-b-0';
@@ -46,67 +52,89 @@ const border =
 const TableShell = ({
   columns,
   caption,
+  compact,
   children,
 }: {
-  columns: { label: string; numeric?: boolean }[];
+  columns: { label: string; numeric?: boolean; action?: boolean }[];
   // Content of the title row
   caption?: ReactNode;
+  // Column titles for screen readers only, columns as narrow as their content
+  compact?: boolean;
   children: ReactNode;
-}) => (
-  <BlockElement className="@container overflow-x-auto">
-    <table className="block @3xl:table w-full border-collapse text-left">
-      {caption && (
-        <caption
-          className={cn(
-            'block @3xl:table-caption px-4 @3xl:px-6 py-3 text-left break-words bg-sp-gray-100 dark:bg-sp-gray-800',
-            border,
-          )}
-        >
-          {caption}
-        </caption>
-      )}
-      <thead className="hidden @3xl:table-header-group">
-        <tr className={border}>
-          {columns.map(({ label, numeric }) => (
-            <th
-              key={label}
-              scope="col"
-              className={cn(
-                'px-3 py-3 first:pl-6 last:pr-6 font-normal whitespace-nowrap',
-                mutedText,
-                numeric && 'text-right',
-              )}
-            >
-              {label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      {children}
-    </table>
-  </BlockElement>
-);
+}) => {
+  const spareWidthColumn = lastDataColumn(columns);
+  return (
+    <BlockElement className="@container overflow-x-auto">
+      <table className="block @3xl:table w-full border-collapse text-left">
+        {caption && (
+          <caption
+            className={cn(
+              'block @3xl:table-caption px-4 @3xl:px-6 py-3 text-left break-words bg-sp-gray-100 dark:bg-sp-gray-800',
+              border,
+            )}
+          >
+            {caption}
+          </caption>
+        )}
+        <thead className="hidden @3xl:table-header-group">
+          <tr className={cn(!compact && border)}>
+            {columns.map(({ label, numeric, action }, index) => (
+              <th
+                key={label}
+                scope="col"
+                className={cn(
+                  'px-3 py-3 first:pl-6 last:pr-6 font-normal whitespace-nowrap',
+                  mutedText,
+                  numeric && 'text-right',
+                  compact && 'p-0 first:pl-0 last:pr-0',
+                  compact && index === spareWidthColumn && 'w-full',
+                )}
+              >
+                <span className={cn((action || compact) && 'sr-only')}>
+                  {label}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {children}
+      </table>
+    </BlockElement>
+  );
+};
 
 const Rows = <T,>({
   rows,
   columns: [title, ...columns],
   rowKey,
-}: TableProps<T> & { rows: T[] }) =>
-  rows.map((row, index) => (
+  compact,
+}: TableProps<T> & { rows: T[]; compact?: boolean }) => {
+  const hasAction = columns.some(({ action }) => action);
+  // Columns before the one with the spare width keep to one line, as they
+  // would otherwise shrink to their longest word
+  const spareWidthColumn = lastDataColumn([title, ...columns]);
+  const nowrap = (index: number) =>
+    compact && index < spareWidthColumn && '@3xl:whitespace-nowrap';
+  return rows.map((row, index) => (
     <tr
       key={rowKey(row, index)}
       className={cn(
-        'flex flex-wrap gap-x-4 px-4 py-3 @3xl:table-row @3xl:p-0 hover:bg-sp-gray-100 dark:hover:bg-sp-gray-800',
+        'relative flex flex-wrap gap-x-4 px-4 py-3 @3xl:table-row @3xl:p-0 hover:bg-sp-gray-100 dark:hover:bg-sp-gray-800',
         border,
       )}
     >
       <th
         scope="row"
-        className="w-full @3xl:w-auto @3xl:px-3 @3xl:py-2.5 @3xl:pl-6 font-semibold break-words @3xl:align-top"
+        className={cn(
+          'w-full @3xl:w-auto @3xl:px-3 @3xl:py-2.5 @3xl:pl-6 font-semibold break-words @3xl:align-top',
+          // Room for the button in stacked rows
+          hasAction && 'pr-28',
+          nowrap(0),
+        )}
       >
         {title.cell(row)}
       </th>
-      {columns.map(({ label, cell, numeric }) => {
+      {columns.map(({ label, cell, numeric, action }, index) => {
         const content = cell(row);
         const blank = isBlank(content);
         return (
@@ -116,11 +144,20 @@ const Rows = <T,>({
               '@3xl:table-cell @3xl:px-3 @3xl:py-2.5 @3xl:last:pr-6 @3xl:align-top',
               blank && 'hidden',
               numeric && '@3xl:text-right tabular-nums',
+              nowrap(index + 1),
+              // On the title line of stacked rows. Less padding keeps the row
+              // about as tall as one of text.
+              action &&
+                'absolute right-4 top-1.5 @3xl:static @3xl:w-px @3xl:py-1 @3xl:text-right whitespace-nowrap',
             )}
           >
             {!blank && (
               <>
-                <span className={cn('@3xl:hidden', mutedText)}>{label}: </span>
+                {!action && (
+                  <span className={cn('@3xl:hidden', mutedText)}>
+                    {label}:{' '}
+                  </span>
+                )}
                 {content}
               </>
             )}
@@ -129,6 +166,7 @@ const Rows = <T,>({
       })}
     </tr>
   ));
+};
 
 /*
  * Entries as table rows under a title. Left out when there are none, as are
@@ -139,12 +177,15 @@ export const DataTable = <T,>({
   noun,
   rows,
   rowKey,
+  compact,
   columns: [entry, ...columns],
 }: TableProps<T> & {
   title: string;
   // Singular name of an entry, e.g. "addon", shows their count
   noun?: string;
   rows: T[];
+  // For short tables on entry pages, whose columns need no titles
+  compact?: boolean;
 }) => {
   if (rows.length === 0) return null;
   const shown = [
@@ -155,6 +196,7 @@ export const DataTable = <T,>({
   return (
     <TableShell
       columns={shown}
+      compact={compact}
       caption={
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 className="text-lg font-bold">{title}</h2>
@@ -165,11 +207,18 @@ export const DataTable = <T,>({
       }
     >
       <tbody className="group/body block @3xl:table-row-group">
-        <Rows rows={rows} columns={shown} rowKey={rowKey} />
+        <Rows rows={rows} columns={shown} rowKey={rowKey} compact={compact} />
       </tbody>
     </TableShell>
   );
 };
+
+/* Tables side by side on wide screens, a lone one in the last row full width. */
+export const DataTableGrid = ({ children }: { children: ReactNode }) => (
+  <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:*:grow lg:*:basis-[calc(50%-0.5rem)] *:min-w-0">
+    {children}
+  </div>
+);
 
 type AnyGroup = DataGroup<unknown>;
 
