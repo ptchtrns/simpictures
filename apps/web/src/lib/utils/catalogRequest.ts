@@ -131,12 +131,6 @@ export function addonErrorResponse(error: AddonInputError) {
       return fieldError('relations', "An addon can't relate to itself", 400);
     case 'AddonGroupNotFound':
       return fieldError('groupIds', 'Group not found', 400);
-    case 'AddonExists':
-      return fieldError(
-        'name',
-        'A main developer already has an addon with this name',
-        409,
-      );
     default:
       return messageError('Unexpected error', 500);
   }

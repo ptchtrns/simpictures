@@ -7,7 +7,6 @@ import {
   addonExists,
   addonGroupExists,
   addonGroupNameExists,
-  addonNameTaken,
   airlineExists,
   countAddonGroupsByIds,
   countAddonsByIds,
@@ -247,14 +246,11 @@ const linkFlightsimIds = (links: { flightsimId: number | null }[]) =>
   links.flatMap(({ flightsimId }) => (flightsimId ? [flightsimId] : []));
 
 /*
- * Checks the entries an addon is about to be linked to, and that none of its
- * main developers has an addon of the same name. addonId is set when editing.
+ * Checks the entries an addon is about to be linked to. addonId is set when
+ * editing.
  */
 async function checkAddonInput(input: AddonInput, addonId?: number) {
   const developerIds = input.developers.map((d) => d.developerId);
-  const mainDeveloperIds = input.developers
-    .filter((d) => d.role === 'main')
-    .map((d) => d.developerId);
   const flightsimIds = [
     ...new Set([
       ...input.flightsims.map((f) => f.flightsimId),
@@ -272,7 +268,6 @@ async function checkAddonInput(input: AddonInput, addonId?: number) {
     aircraftTypeCount,
     relatedCount,
     groupCount,
-    nameTaken,
   ] = await Promise.all([
     countDevelopersByIds(developerIds),
     countFlightsimsByIds(flightsimIds),
@@ -280,7 +275,6 @@ async function checkAddonInput(input: AddonInput, addonId?: number) {
     countAircraftTypesByIds(input.aircraftTypeIds),
     countAddonsByIds(relatedIds),
     countAddonGroupsByIds(input.groupIds),
-    addonNameTaken(input.name, mainDeveloperIds, addonId),
   ]);
   if (developerCount !== developerIds.length)
     return err({ reason: 'DeveloperNotFound' as const });
@@ -294,7 +288,6 @@ async function checkAddonInput(input: AddonInput, addonId?: number) {
     return err({ reason: 'RelatedAddonNotFound' as const });
   if (groupCount !== input.groupIds.length)
     return err({ reason: 'AddonGroupNotFound' as const });
-  if (nameTaken) return err({ reason: 'AddonExists' as const });
   return ok(null);
 }
 
