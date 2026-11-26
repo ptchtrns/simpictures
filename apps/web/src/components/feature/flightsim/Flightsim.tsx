@@ -47,7 +47,7 @@ const Flightsim = ({
         {flightsim.addonCount > 0 ? (
           <Link
             href={`/data/addons#${flightsimAnchor(flightsim.shortName)}`}
-            className="underline underline-offset-2"
+            className="link-underline"
           >
             {formatNumber(flightsim.addonCount)}
           </Link>

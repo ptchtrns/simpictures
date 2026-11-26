@@ -79,6 +79,11 @@ const nextConfig: NextConfig = {
       revalidate: 1230, // 20 minutes 30 seconds
       expire: 1860, // 31 minutes
     },
+    metar: {
+      stale: 300, // 5 minutes
+      revalidate: 600, // 10 minutes
+      expire: 1800, // 30 minutes
+    },
   },
   partialPrefetching: true,
 };

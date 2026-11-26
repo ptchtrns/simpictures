@@ -11,6 +11,7 @@ import {
   labelOf,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
+import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
 import { AddonLinkTable } from '@/components/feature/data/AddonLinkTable';
 import { EntryAddonTable } from '@/components/feature/data/AddonTables';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
@@ -21,8 +22,8 @@ import type { AddonGroupDetails, PictureSummary } from '@/db/queries/data';
 import type { AddonIndexRow } from '@/services/data/data.service';
 
 /*
- * Addon group page: header with the most liked picture, then tables of its
- * addons and links.
+ * Addon group page: header with the most liked picture, tables of its addons
+ * and links, then the pictures of its addons.
  */
 const AddonGroup = ({
   group,
@@ -69,6 +70,13 @@ const AddonGroup = ({
 
       <EntryAddonTable addons={addons} />
       <AddonLinkTable links={group.links} />
+
+      <EntryPictures
+        summary={summary}
+        baseFilter={{ addonGroupId: group.id }}
+        flightsims={flightsims}
+        emptyText="No pictures with addons of this group yet."
+      />
 
       <DatabaseFormModal<AddonGroupDetails>
         isOpen={editing}

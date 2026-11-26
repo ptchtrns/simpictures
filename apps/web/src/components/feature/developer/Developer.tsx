@@ -5,14 +5,15 @@ import { useRouter } from 'next/navigation';
 
 import {
   EntryMoreMenu,
-  ExternalLink,
   Fact,
   formatNumber,
   labelOf,
+  linkHost,
+  OpenLinkButton,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryDeveloperAddonTable } from '@/components/feature/data/AddonTables';
-import { DataTable } from '@/components/feature/data/DataTable';
+import { DataTable, DataTableGrid } from '@/components/feature/data/DataTable';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import DeveloperForm from '@/components/feature/moderation/database/DeveloperForm';
 import {
@@ -23,16 +24,23 @@ import {
 import type { DeveloperDetails, PictureSummary } from '@/db/queries/data';
 import type { DeveloperAddonRow } from '@/services/data/data.service';
 
+/* Links by their site and kind, opened by a button like the addon links. */
 const LinkTable = ({ links }: { links: DeveloperDetails['links'] }) => (
   <DataTable
     title="Links"
+    compact
     rows={links}
     rowKey={(_, index) => index}
     columns={[
-      { label: 'Link', cell: ({ url }) => <ExternalLink url={url} /> },
+      { label: 'Link', cell: ({ url }) => linkHost(url) },
       {
         label: 'Type',
         cell: ({ kind }) => labelOf(DEVELOPER_LINK_KINDS, kind),
+      },
+      {
+        label: 'Open',
+        action: true,
+        cell: ({ url }) => <OpenLinkButton url={url} />,
       },
     ]}
   />
@@ -41,6 +49,7 @@ const LinkTable = ({ links }: { links: DeveloperDetails['links'] }) => (
 const NameTable = ({ names }: { names: DeveloperDetails['names'] }) => (
   <DataTable
     title="Other names"
+    compact
     rows={names}
     rowKey={(_, index) => index}
     columns={[
@@ -99,8 +108,10 @@ const Developer = ({
       </EntryHeader>
 
       <EntryDeveloperAddonTable addons={addons} />
-      <LinkTable links={developer.links} />
-      <NameTable names={developer.names} />
+      <DataTableGrid>
+        <LinkTable links={developer.links} />
+        <NameTable names={developer.names} />
+      </DataTableGrid>
 
       <DatabaseFormModal<DeveloperDetails>
         isOpen={editing}

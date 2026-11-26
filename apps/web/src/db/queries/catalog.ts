@@ -339,29 +339,6 @@ export async function selectConflictingDesignators(
     );
 }
 
-// Addons with the same name and any of the main developers, ignoring case.
-// excludeId leaves out the addon being edited.
-export async function addonNameTaken(
-  name: string,
-  mainDeveloperIds: number[],
-  excludeId?: number,
-) {
-  const [row] = await db
-    .select({ id: addons.id })
-    .from(addons)
-    .innerJoin(addonDevelopers, eq(addonDevelopers.addonId, addons.id))
-    .where(
-      and(
-        sameName(addons.name, name),
-        eq(addonDevelopers.role, 'main'),
-        inArray(addonDevelopers.developerId, mainDeveloperIds),
-        excludeId !== undefined ? ne(addons.id, excludeId) : undefined,
-      ),
-    )
-    .limit(1);
-  return !!row;
-}
-
 export async function addonGroupNameExists(name: string, excludeId?: number) {
   const [row] = await db
     .select({ id: addonGroups.id })

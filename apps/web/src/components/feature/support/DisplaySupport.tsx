@@ -300,7 +300,7 @@ const DisplaySupport = () => {
           Manage both in{' '}
           <Link
             href="/settings/account"
-            className="text-sp-blue-400 hover:underline"
+            className="text-sp-blue-400 hover:link-underline"
           >
             account settings
           </Link>

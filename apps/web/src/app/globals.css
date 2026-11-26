@@ -100,6 +100,11 @@
   }
 }
 
+/* Plain text link, marked by a blue wavy underline. */
+@utility link-underline {
+  @apply underline decoration-wavy decoration-sp-blue-400 underline-offset-4;
+}
+
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still

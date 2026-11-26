@@ -32,7 +32,10 @@ export const EntryAirportTable = <T extends AirportRow>({
           <EntryLink href={`/airport/${code}`}>{name}</EntryLink>
         ),
       },
-      { label: 'Code', cell: ({ code }) => code },
+      {
+        label: 'Code',
+        cell: ({ code }) => <span className="font-semibold">{code}</span>,
+      },
       { label: 'City', cell: ({ municipality }) => municipality },
       ...columns,
     ]}

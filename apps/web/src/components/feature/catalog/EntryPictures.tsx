@@ -8,6 +8,7 @@ import { generatePictureUrl } from '@simpictures/shared';
 
 import CatalogPictures, {
   CatalogPicturesSkeleton,
+  type SummaryShortcut,
 } from '@/components/feature/picture/CatalogPictures';
 import PictureLink from '@/components/feature/picture/PictureLink';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
@@ -39,7 +40,7 @@ export const FeaturedPicture = ({
     <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent" />
     <PictureLink
       href={`/picture/${picture.id}`}
-      className="absolute bottom-3 right-4 flex items-center gap-3 text-white hover:underline underline-offset-2"
+      className="absolute bottom-3 right-4 flex items-center gap-3 text-white hover:link-underline"
     >
       <span>by {picture.username}</span>
       {picture.likeCount > 0 && (
@@ -70,11 +71,14 @@ export const EntryPictures = ({
   summary,
   baseFilter,
   impliedFilters,
+  shortcut,
   flightsims,
   emptyText,
 }: {
   summary: PictureSummary;
   baseFilter: PicturesFilter;
+  // Link after the totals that filters the list, e.g. to "2 taken here"
+  shortcut?: SummaryShortcut;
   impliedFilters?: readonly PictureFilterField[];
   flightsims: FlightsimOption[];
   emptyText: string;
@@ -85,11 +89,13 @@ export const EntryPictures = ({
         fallback={
           <CatalogPicturesSkeleton
             summary={pictureTotals(summary, baseFilter)}
+            shortcut={shortcut}
           />
         }
       >
         <CatalogPictures
           summary={pictureTotals(summary, baseFilter)}
+          shortcut={shortcut}
           baseFilter={baseFilter}
           impliedFilters={impliedFilters}
           flightsims={flightsims}

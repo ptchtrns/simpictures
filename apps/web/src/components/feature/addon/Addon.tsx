@@ -16,7 +16,7 @@ import {
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
 import { AddonLinkTable } from '@/components/feature/data/AddonLinkTable';
-import { DataTable } from '@/components/feature/data/DataTable';
+import { DataTable, DataTableGrid } from '@/components/feature/data/DataTable';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonForm from '@/components/feature/moderation/database/AddonForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
@@ -108,6 +108,19 @@ const AddonFacts = ({ addon }: { addon: AddonDetails }) => {
       {addon.releaseDate && (
         <Fact label="Released">{formatDay(addon.releaseDate)}</Fact>
       )}
+      {ADDON_GROUP_KINDS.map(({ value, label }) => {
+        const groups = addon.groups.filter(({ kind }) => kind === value);
+        if (groups.length === 0) return null;
+        return (
+          <Fact key={value} label={label}>
+            <CommaList items={groups} itemKey={({ id }) => id}>
+              {({ id, name }) => (
+                <EntryLink href={`/addon-group/${id}`}>{name}</EntryLink>
+              )}
+            </CommaList>
+          </Fact>
+        );
+      })}
       {ADDON_DEVELOPER_ROLES.map(({ value, label }) => {
         // The main developers are under the name
         const developers = addon.developers.filter(
@@ -132,6 +145,7 @@ const FlightsimTable = ({
 }) => (
   <DataTable
     title="Flight simulators"
+    compact
     rows={flightsims}
     rowKey={({ flightsimId }) => flightsimId}
     columns={[
@@ -156,16 +170,12 @@ const FlightsimTable = ({
   />
 );
 
-/* Related addons and groups with their kind of relation. */
+/* Related addons with their kind of relation, groups are in the header. */
 const RelatedTable = ({ addon }: { addon: AddonDetails }) => (
   <DataTable
     title="Related addons"
+    compact
     rows={[
-      ...addon.groups.map(({ id, name, kind }) => ({
-        href: `/addon-group/${id}`,
-        name,
-        relation: labelOf(ADDON_GROUP_KINDS, kind),
-      })),
       ...addon.relations.map(({ kind, addonId, addonName }) => ({
         href: `/addon/${addonId}`,
         name: addonName,
@@ -189,8 +199,8 @@ const RelatedTable = ({ addon }: { addon: AddonDetails }) => (
 );
 
 /*
- * Addon page: header with its most liked picture and facts, tables of its sims,
- * related addons and links, then its pictures.
+ * Addon page: header with its most liked picture, facts and groups, tables of
+ * its sims, links and related addons, then its pictures.
  */
 const Addon = ({
   addon,
@@ -229,9 +239,11 @@ const Addon = ({
         <AddonFacts addon={addon} />
       </EntryHeader>
 
-      <FlightsimTable flightsims={addon.flightsims} />
-      <RelatedTable addon={addon} />
-      <AddonLinkTable links={addon.links} />
+      <DataTableGrid>
+        <FlightsimTable flightsims={addon.flightsims} />
+        <AddonLinkTable links={addon.links} />
+        <RelatedTable addon={addon} />
+      </DataTableGrid>
 
       <EntryPictures
         summary={summary}

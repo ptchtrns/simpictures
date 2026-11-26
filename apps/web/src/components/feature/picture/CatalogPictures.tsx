@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useRef } from 'react';
+import { type ReactNode, Suspense, useMemo, useRef } from 'react';
 import type { PicturesFilter } from '@/schemas/pictureList.schema';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import PictureList from './PictureList';
@@ -14,20 +14,42 @@ import {
 } from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
 
-const Heading = ({ summary }: { summary?: string }) => (
+/** A part of the pictures that a link in the summary filters the list to. */
+export type SummaryShortcut = {
+  /** E.g. "2 taken here". */
+  label: string;
+  filter: PicturesFilter;
+};
+
+const Heading = ({
+  summary,
+  shortcut,
+}: {
+  summary?: string;
+  shortcut?: ReactNode;
+}) => (
   <div className="flex-1 min-w-0">
     <h2 className="text-lg font-bold">Pictures</h2>
     {summary && (
-      <p className="text-sp-gray-500 dark:text-sp-gray-400">{summary}</p>
+      <p className="text-sp-gray-500 dark:text-sp-gray-400">
+        {summary}
+        {shortcut && <>, {shortcut}</>}
+      </p>
     )}
   </div>
 );
 
 /** Placeholder while the list reads its filter from the URL. */
-export const CatalogPicturesSkeleton = ({ summary }: { summary?: string }) => (
+export const CatalogPicturesSkeleton = ({
+  summary,
+  shortcut,
+}: {
+  summary?: string;
+  shortcut?: SummaryShortcut;
+}) => (
   <>
     <div className="flex items-center mt-2 min-h-12">
-      <Heading summary={summary} />
+      <Heading summary={summary} shortcut={shortcut?.label} />
     </div>
     <PictureListSkeleton />
   </>
@@ -39,12 +61,14 @@ export const CatalogPicturesSkeleton = ({ summary }: { summary?: string }) => (
  */
 const CatalogPictures = ({
   summary,
+  shortcut,
   baseFilter,
   impliedFilters,
   flightsims,
 }: {
   /** Totals shown under the heading, regardless of the filters. */
   summary?: string;
+  shortcut?: SummaryShortcut;
   /** The entry the pictures belong to, e.g. the airline. */
   baseFilter: PicturesFilter;
   /** Filters the entry fixes without one in `baseFilter`, not offered. */
@@ -64,7 +88,20 @@ const CatalogPictures = ({
   return (
     <>
       <div ref={rowRef} className="flex items-center mt-2">
-        <Heading summary={summary} />
+        <Heading
+          summary={summary}
+          shortcut={
+            shortcut && (
+              <button
+                type="button"
+                onClick={() => setFilter({ ...filter, ...shortcut.filter })}
+                className="cursor-pointer hover:link-underline"
+              >
+                {shortcut.label}
+              </button>
+            )
+          }
+        />
         <PictureListControls
           panelAnchor={rowRef}
           filter={filter}

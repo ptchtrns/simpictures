@@ -110,7 +110,8 @@ const HighlightSubmission = ({
           {showPicture && (
             <PictureLink
               href={pictureHref}
-              className="font-bold truncate hover:underline"
+              // Padding keeps the wavy underline inside the truncated box
+              className="font-bold truncate hover:link-underline pb-1 -mb-1"
             >
               {getPictureTitle(data)}
             </PictureLink>
