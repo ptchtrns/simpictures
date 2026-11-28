@@ -98,3 +98,24 @@ export function sessionUserCanOpenModeration(
 ): user is SessionUserRow {
   return sessionUserIsStaff(user) || sessionUserCanScreen(user);
 }
+
+/*
+ * Sees every screener's activity statistics. Not a type guard, as screeners
+ * failing it are still sent to their own numbers.
+ */
+export function sessionUserCanReviewScreeners(
+  user: SessionUserRow | null | undefined,
+): boolean {
+  return sessionUserIsAdmin(user) || sessionUserIsSeniorScreener(user);
+}
+
+/* Anyone who screens sees their own activity statistics. */
+export function sessionUserCanViewScreenerActivity(
+  user: SessionUserRow | null | undefined,
+  screenerId: number,
+): boolean {
+  return (
+    sessionUserCanReviewScreeners(user) ||
+    (sessionUserCanScreen(user) && user.id === screenerId)
+  );
+}
