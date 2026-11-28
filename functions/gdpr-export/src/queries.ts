@@ -120,6 +120,7 @@ const pictureColumns = {
   inappropriateDetected: false,
   previewUuid: false,
   screeningResponsible: false,
+  claimedAt: false,
   accentColor: false,
   discordQueueMessageId: false,
   storageVersion: false,

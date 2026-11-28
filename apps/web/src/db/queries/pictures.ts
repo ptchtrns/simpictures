@@ -809,7 +809,7 @@ function queueOrder() {
 
 // Aircraft, airline or addon the uploader typed instead of picking. Resolving
 // these means adding to the catalog, so they go to database managers.
-function customFieldsCondition() {
+export function customFieldsCondition() {
   return sql`(
     ${pictures.aircraftString} IS NOT NULL
     OR ${pictures.airlineString} IS NOT NULL
@@ -892,7 +892,7 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
 
   const result = await db
     .update(pictures)
-    .set({ screeningResponsible: userId })
+    .set({ screeningResponsible: userId, claimedAt: sql`now()` })
     .where(inArray(pictures.id, oldestUnclaimed))
     .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
 
@@ -936,7 +936,7 @@ export async function selectAndClaimOldestCustomFieldPicture(userId: number) {
 
   const result = await db
     .update(pictures)
-    .set({ screeningResponsible: userId })
+    .set({ screeningResponsible: userId, claimedAt: sql`now()` })
     .where(inArray(pictures.id, oldestUnclaimed))
     .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
 
@@ -960,7 +960,7 @@ export async function selectCustomFieldQueueCount(): Promise<number> {
  * only carry non-final accept/reject rows — a final one would have moved it
  * out of 'queued' — so the mere presence of both actions means disagreement.
  */
-function escalatedCondition() {
+export function escalatedCondition() {
   return sql`(
     EXISTS (
       SELECT 1 FROM ${pictureScreenings}
@@ -1045,7 +1045,7 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
 
   const result = await db
     .update(pictures)
-    .set({ screeningResponsible: userId })
+    .set({ screeningResponsible: userId, claimedAt: sql`now()` })
     .where(inArray(pictures.id, oldestUnclaimed))
     .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
 
@@ -1345,6 +1345,7 @@ export async function updatePictureAccepted(
       status: 'accepted',
       screeningMessage: null,
       screeningResponsible,
+      claimedAt: null,
       acceptedAt: sql`now()`,
       lastModified: sql`now()`,
     })
@@ -1362,6 +1363,7 @@ export async function updatePictureRejected(
       status: 'rejected',
       screeningMessage: reason,
       screeningResponsible: moderatorId,
+      claimedAt: null,
     })
     .where(eq(pictures.id, id));
 }
@@ -1369,7 +1371,7 @@ export async function updatePictureRejected(
 export async function updatePictureSkipped(id: number): Promise<void> {
   await db
     .update(pictures)
-    .set({ screeningResponsible: null })
+    .set({ screeningResponsible: null, claimedAt: null })
     .where(eq(pictures.id, id));
 }
 
@@ -1528,6 +1530,7 @@ export async function updatePictureRemovedFromQueue(id: number): Promise<void> {
       discordQueueMessageId: null,
       discordQueueThreadUrl: null,
       screeningResponsible: null,
+      claimedAt: null,
       lastModified: sql`now()`,
     })
     .where(eq(pictures.id, id));
@@ -1618,6 +1621,12 @@ export async function insertPictureScreening(
     note,
     final,
     customReason,
+    // Read before the claim is released, so it times the review
+    claimedAt: sql`(
+      SELECT ${pictures.claimedAt} FROM ${pictures}
+      WHERE ${pictures.id} = ${pictureId}
+      AND ${pictures.screeningResponsible} = ${screenerId}
+    )`,
   });
 }
 

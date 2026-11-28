@@ -10,6 +10,7 @@ import {
   faPuzzlePiece,
   faLayerGroup,
   faFlag,
+  faChartColumn,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -69,6 +70,14 @@ export const toolLinks: ModerationLink[] = [
     text: 'Screen',
     isExternal: false,
     visibleTo: ['screener', 'senior_screener', 'database_manager'],
+  },
+  {
+    icon: faChartColumn,
+    href: '/moderation/activity',
+    text: 'Screener activity',
+    isExternal: false,
+    // Screeners are taken to their own numbers
+    visibleTo: ['screener', 'senior_screener', 'database_manager', 'admin'],
   },
   {
     icon: faMedal,
