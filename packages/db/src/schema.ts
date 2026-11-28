@@ -1160,6 +1160,8 @@ export const pictures = pgTable.withRLS(
     previewUuid: uuid('preview_uuid').defaultRandom().notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     screeningResponsible: bigint('screening_responsible', { mode: 'number' }),
+    // When `screening_responsible` pulled the picture, cleared with it.
+    claimedAt: timestamp('claimed_at', { withTimezone: true, mode: 'string' }),
     accentColor: text('accent_color').default('1DA4DE').notNull(),
     discordQueueMessageId: numeric('discord_queue_message_id'),
     storageVersion: smallint('storage_version')
@@ -1308,8 +1310,17 @@ export const pictureScreenings = pgTable.withRLS(
      * row's reasons out of what the author is shown — see rejectSubmission.
      */
     reasonsIgnored: boolean('reasons_ignored').default(false).notNull(),
+    /*
+     * When the screener pulled the picture this row decides on, copied from
+     * `pictures.claimed_at`. Null for actions taken without a claim, such as
+     * forced decisions, and for rows from before it was recorded.
+     */
+    claimedAt: timestamp('claimed_at', { withTimezone: true, mode: 'string' }),
   },
   (table) => [
+    index('picture_screenings_picture_id_idx').on(table.pictureId),
+    // Screener activity statistics are read by date range
+    index('picture_screenings_created_at_idx').on(table.createdAt),
     foreignKey({
       columns: [table.pictureId],
       foreignColumns: [pictures.id],
