@@ -97,6 +97,8 @@ const responseSchema = z.object({
   status: z.string(),
   created_at: z.number(),
   incomplete_details: z.object({ reason: z.string() }).nullish(),
+  // Set when status is 'failed'
+  error: z.looseObject({}).nullish(),
   metadata: z.record(z.string(), z.string()).nullish(),
   output: z.array(
     z.looseObject({
@@ -415,7 +417,7 @@ export async function pollAirlineLookup(id: string) {
     console.error(
       'OpenAI airline lookup incomplete:',
       response.status,
-      response.incomplete_details?.reason,
+      response.incomplete_details?.reason ?? response.error,
     );
     return err({ reason: 'LookupFailed' as const });
   }
