@@ -49,7 +49,7 @@
     "jsonwebtoken": "^9.0.3",
     "marked-react": "^4.0.0",
     "next": "16.4.6",
-    "next-mdx-remote-client": "^2.1.12",
+    "next-mdx-remote-client": "^3.0.0",
     "nextjs-toploader": "^3.9.17",
     "pg": "^8.23.1",
     "raw-loader": "^4.0.2",
