@@ -2,7 +2,7 @@
   "name": "simpictures",
   "private": true,
   "version": "1.3.2",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
