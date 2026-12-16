@@ -1,7 +1,6 @@
 import type { MDXComponents } from 'mdx/types';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { ImgHTMLAttributes, ReactNode } from 'react';
-import { ImageProps } from 'next/image';
 import { Components } from 'react-markdown';
 import MDXImage from './MDXImage';
 
@@ -98,7 +97,10 @@ export const CustomMDXComponents: MDXComponents = {
       {children}
     </ThemedLink>
   ),
-  img: (props: ImageProps) => <MDXImage {...props} />,
+  img: ({ src, alt }: ImgHTMLAttributes<HTMLImageElement>) => {
+    if (!src || typeof src !== 'string') return null;
+    return <MDXImage src={src} alt={alt} />;
+  },
   table: DocsTable,
   thead: DocsThead,
   tr: DocsTr,
