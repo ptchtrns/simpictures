@@ -1,15 +1,13 @@
 import type { PictureRow } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
-import BlockElement from '@/components/common/BlockElement';
 import Modal from '@/components/common/Modal';
 import WarningBlock from '@/components/common/WarningBlock';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Dispatch, SetStateAction } from 'react';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
-import { displayTimestamp } from '@/lib/utils/displayTimestamp';
-import { getRejectionReasonLabel } from '@simpictures/shared';
 import HighlightSubmission from './HighlightSubmission';
+import ScreeningHistory from './ScreeningHistory';
 
 const PictureScreenerInfoModal = ({
   isOpen,
@@ -64,38 +62,7 @@ const PictureScreenerInfoModal = ({
       {data.screenings.length > 0 && (
         <div className="flex flex-col gap-2 mt-3">
           <h3 className="mb-2">Screening history</h3>
-          {data.screenings.map((screening) => (
-            <BlockElement
-              key={screening.id}
-              bgVariant="alternative"
-              className="p-3"
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium">
-                  {screening.action}
-                  {screening.screenerUsername &&
-                    ` by ${screening.screenerUsername}`}
-                </span>
-                <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 shrink-0">
-                  {displayTimestamp(new Date(screening.createdAt))}
-                </span>
-              </div>
-              {screening.reasons && screening.reasons.length > 0 && (
-                <p className="mt-1">
-                  Reasons:{' '}
-                  {screening.reasons.map(getRejectionReasonLabel).join(', ')}
-                </p>
-              )}
-              {screening.customReason && (
-                <p className="mt-1 whitespace-pre-wrap">
-                  Custom reason: {screening.customReason}
-                </p>
-              )}
-              {screening.note && (
-                <p className="mt-1 whitespace-pre-wrap">{screening.note}</p>
-              )}
-            </BlockElement>
-          ))}
+          <ScreeningHistory screenings={data.screenings} />
         </div>
       )}
       <Button
