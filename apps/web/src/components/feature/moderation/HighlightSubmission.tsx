@@ -47,7 +47,8 @@ const HighlightSubmission = ({
   const againstPercent =
     totalStaff === 0 ? 0 : (votesAgainst / totalStaff) * 100;
   const votesAbsent = totalStaff - votesFor - votesAgainst;
-  const thresholdMet = forPercent > 50;
+  // Turnout, not the votes in favour, see decideHighlight
+  const thresholdMet = forPercent + againstPercent > 50;
   const isAuthor = user?.id === data.userId;
 
   const pictureHref =
@@ -224,8 +225,8 @@ const HighlightSubmission = ({
                 </div>
                 {!thresholdMet && (
                   <p>
-                    More than 50% of staff must vote in favour before this can
-                    be highlighted.
+                    More than 50% of staff must vote, for or against, before
+                    this can be highlighted.
                   </p>
                 )}
               </div>

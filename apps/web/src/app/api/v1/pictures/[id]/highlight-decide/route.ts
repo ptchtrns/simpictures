@@ -58,7 +58,7 @@ export async function POST(
         case 'ThresholdNotMet':
           return NextResponse.json(
             {
-              message: 'Less than half of moderators have voted in favour.',
+              message: 'Less than half of staff have voted.',
             } satisfies ApiResponse,
             { status: 409 },
           );

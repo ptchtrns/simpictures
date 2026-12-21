@@ -51,18 +51,14 @@ export async function selectHasUnvotedHighlights(
   return result.length > 0;
 }
 
-export async function selectHighlightVoteForCount(
+// Votes cast either way, the turnout of the highlight vote threshold.
+export async function selectHighlightVoteCount(
   pictureId: number,
 ): Promise<number> {
   const result = await db
     .select({ count: count() })
     .from(highlightVotes)
-    .where(
-      and(
-        eq(highlightVotes.pictureId, pictureId),
-        eq(highlightVotes.vote, 'for'),
-      ),
-    );
+    .where(eq(highlightVotes.pictureId, pictureId));
   return result[0]?.count ?? 0;
 }
 
