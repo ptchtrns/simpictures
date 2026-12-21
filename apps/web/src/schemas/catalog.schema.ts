@@ -509,7 +509,7 @@ export const developerSchema = z.object({
 
 export type DeveloperInput = z.infer<typeof developerSchema>;
 
-// Addon or bundle link. Only store links may go without a URL, for in-sim
+// Addon or group link. Only store links may go without a URL, for in-sim
 // stores such as the MSFS Marketplace, and those need the sim.
 const addonLink = z
   .object({
@@ -622,8 +622,8 @@ export const addonSchema = z
 
 export type AddonInput = z.infer<typeof addonSchema>;
 
-// Pricing, release date and links belong to bundles only and are dropped
-// for other kinds.
+// Pricing and release date belong to bundles only and are dropped for other
+// kinds. Every kind may have links.
 export const addonGroupSchema = z
   .object({
     name: catalogName('Group'),
@@ -639,11 +639,7 @@ export const addonGroupSchema = z
   .transform((data) => ({
     ...data,
     addonIds: [...new Set(data.addonIds)],
-    ...(data.kind !== 'bundle' && {
-      pricing: null,
-      releaseDate: null,
-      links: [],
-    }),
+    ...(data.kind !== 'bundle' && { pricing: null, releaseDate: null }),
   }));
 
 export type AddonGroupInput = z.infer<typeof addonGroupSchema>;
