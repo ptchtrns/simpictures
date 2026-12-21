@@ -746,7 +746,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     icon={faPuzzlePiece}
                     name="addons"
                     isMulti={true}
-                    placeholder="Addons"
+                    placeholder="List only visible addons"
                     message={errors?.addons?.message}
                     value={field.value}
                     onChange={(options) => field.onChange(options)}
