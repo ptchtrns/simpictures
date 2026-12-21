@@ -23,6 +23,7 @@ export type SecurityEventType =
   | 'image_upload'
   | 'two_factor'
   | 'two_factor_change'
+  | 'identity_check'
   | 'connection';
 
 type SecurityEventInput = {
@@ -63,6 +64,7 @@ type SecurityEventInput = {
     | 'passkey_added'
     | 'passkey_removed'
     | 'recovery_codes_generated'
+    | 'verified'
     | 'connected';
 };
 

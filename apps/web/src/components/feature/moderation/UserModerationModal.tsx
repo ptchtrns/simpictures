@@ -37,6 +37,7 @@ import { Button } from '@/components/common/Button';
 import SearchableSelect from '@/components/common/SearchableSelect';
 import { displayDate } from '@/lib/utils/displayDate';
 import { BADGE_CONFIG } from '@/lib/badges';
+import { useIdentityCheckedFetch } from '@/lib/hooks/useIdentityCheckedFetch';
 
 type ModeratedUser = {
   id: number;
@@ -178,6 +179,7 @@ const UserModerationModal = ({
   });
   const gdprForm = useForm();
 
+  const checkedFetch = useIdentityCheckedFetch();
   const [rolesSuccess, setRolesSuccess] = useState<string | null>(null);
   const [identitySuccess, setIdentitySuccess] = useState<string | null>(null);
   const [sessionsSuccess, setSessionsSuccess] = useState<string | null>(null);
@@ -187,7 +189,7 @@ const UserModerationModal = ({
 
   const saveRoles = async ({ roles, hiddenBadgeRoles }: RolesFormInputs) => {
     setRolesSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/roles`, {
+    const res = await checkedFetch(`/api/v1/moderation/user/${userId}/roles`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -218,7 +220,7 @@ const UserModerationModal = ({
 
   const saveIdentity = async (values: IdentityFormInputs) => {
     setIdentitySuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}`, {
+    const res = await checkedFetch(`/api/v1/moderation/user/${userId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(values),
@@ -241,9 +243,12 @@ const UserModerationModal = ({
 
   const revokeSessions = async () => {
     setSessionsSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/sessions`, {
-      method: 'DELETE',
-    });
+    const res = await checkedFetch(
+      `/api/v1/moderation/user/${userId}/sessions`,
+      {
+        method: 'DELETE',
+      },
+    );
     const body = await res.json();
     if (!res.ok) {
       applyServerErrors(
@@ -261,9 +266,12 @@ const UserModerationModal = ({
 
   const resetTwoFactor = async () => {
     setTwoFactorSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/two-factor`, {
-      method: 'DELETE',
-    });
+    const res = await checkedFetch(
+      `/api/v1/moderation/user/${userId}/two-factor`,
+      {
+        method: 'DELETE',
+      },
+    );
     const body = await res.json();
     if (!res.ok) {
       applyServerErrors(
@@ -281,14 +289,17 @@ const UserModerationModal = ({
 
   const addToBlocklist = async ({ note, ...values }: BlocklistFormInputs) => {
     setBlockSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/blocklist`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...values,
-        ...(note.trim() && { note: note.trim() }),
-      }),
-    });
+    const res = await checkedFetch(
+      `/api/v1/moderation/user/${userId}/blocklist`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...values,
+          ...(note.trim() && { note: note.trim() }),
+        }),
+      },
+    );
     const body = await res.json();
     if (!res.ok) {
       applyServerErrors(
@@ -309,7 +320,7 @@ const UserModerationModal = ({
   const requestGdprExport = async () => {
     if (!data) return;
     setGdprSuccess(null);
-    const res = await fetch('/api/v1/moderation/gdpr-export', {
+    const res = await checkedFetch('/api/v1/moderation/gdpr-export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: data.username }),

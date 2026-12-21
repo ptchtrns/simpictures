@@ -8,6 +8,7 @@ import {
   getModeratedUser,
   updateUserIdentity,
 } from '@/services/moderation/userModeration.service';
+import { identityCheckResponse } from '@/lib/utils/identityCheck';
 
 const allowedFields = ['username', 'email'] as const;
 
@@ -66,6 +67,9 @@ export async function PATCH(
         { status: 403 },
       );
     }
+
+    const identityCheck = await identityCheckResponse(user);
+    if (identityCheck) return identityCheck;
 
     const userId = Number((await params).id);
     if (!Number.isSafeInteger(userId)) {

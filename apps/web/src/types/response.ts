@@ -6,4 +6,6 @@ export type ApiResponse<T = unknown> = {
   fieldErrors?: FieldError;
   cursor?: number;
   more?: boolean;
+  /** The session must pass a passkey check first, see identityCheckResponse. */
+  identityCheckRequired?: boolean;
 };

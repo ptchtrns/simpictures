@@ -8,6 +8,7 @@ import GoogleLogo from '@/components/feature/auth/GoogleLogo';
 import FormMessage from '@/components/common/FormMessage';
 import { useRouter } from 'next/navigation';
 import { ComponentProps, useState } from 'react';
+import { useIdentityCheckedFetch } from '@/lib/hooks/useIdentityCheckedFetch';
 
 interface ConnectionsProps {
   connections: UserConnectionRow[];
@@ -43,6 +44,7 @@ const PROVIDERS: Record<string, ProviderConfig> = {
 
 const Connections = ({ connections }: ConnectionsProps) => {
   const router = useRouter();
+  const checkedFetch = useIdentityCheckedFetch();
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
@@ -53,7 +55,7 @@ const Connections = ({ connections }: ConnectionsProps) => {
   async function handleDisconnect(provider: string) {
     setLoadingProvider(provider);
     setMessage('');
-    const res = await fetch(
+    const res = await checkedFetch(
       `/api/v1/settings/account/connections/${provider}`,
       {
         method: 'DELETE',

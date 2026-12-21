@@ -14,6 +14,7 @@ export async function insertSession(
   location: string | null,
   platform: string,
   until: Date,
+  verified = false,
 ): Promise<number> {
   const result = await db
     .insert(sessions)
@@ -24,9 +25,29 @@ export async function insertSession(
       location,
       platform,
       until: until.toISOString(),
+      verifiedAt: verified ? sql`NOW()` : null,
     })
     .returning({ id: sessions.id });
   return result[0].id;
+}
+
+/* Last identity check of the session, see identityCheck.service. */
+export async function selectSessionVerifiedAt(
+  publicUuid: string,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ verifiedAt: sessions.verifiedAt })
+    .from(sessions)
+    .where(eq(sessions.publicUuid, publicUuid))
+    .limit(1);
+  return row?.verifiedAt ?? null;
+}
+
+export async function updateSessionVerified(publicUuid: string): Promise<void> {
+  await db
+    .update(sessions)
+    .set({ verifiedAt: sql`NOW()` })
+    .where(eq(sessions.publicUuid, publicUuid));
 }
 
 export async function deleteSessionByUuid(uuid: string): Promise<void> {

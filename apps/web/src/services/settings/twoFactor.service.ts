@@ -32,19 +32,27 @@ import {
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
 import { sendTwoFactorChangeEmail } from '@/services/email.service';
+import { sessionNeedsIdentityCheck } from '@/services/auth/identityCheck.service';
 
 type RequestInfo = { ip: string; location: string };
 
 /*
- * Two-factor changes ask for the password again, so a stolen session cannot
- * add its own passkey and lock the owner out. Accounts without a password
- * (created with Google) have nothing to ask for.
+ * Two-factor changes need a recent passkey check when the account has
+ * passkeys, otherwise the password again, so a stolen session cannot add its
+ * own passkey and lock the owner out. Accounts without either (created with
+ * Google) have nothing to ask for.
  */
-export async function confirmAccountPassword(
+export async function confirmTwoFactorChange(
   user: SessionUserRow,
   password: unknown,
   { ip, location }: RequestInfo,
 ) {
+  if (await selectUserHasPasskeys(user.id)) {
+    return (await sessionNeedsIdentityCheck(user))
+      ? err({ reason: 'IdentityCheckRequired' as const })
+      : ok(undefined);
+  }
+
   const hash = await selectUserPasswordById(user.id);
   if (!hash) return ok(undefined);
 

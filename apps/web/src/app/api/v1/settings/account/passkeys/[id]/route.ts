@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { requestInfo } from '@/lib/utils/requestInfo';
+import { identityCheckRequiredResponse } from '@/lib/utils/identityCheck';
 import {
-  confirmAccountPassword,
+  confirmTwoFactorChange,
   removePasskey,
 } from '@/services/settings/twoFactor.service';
 
@@ -30,8 +31,10 @@ export async function DELETE(
 
     const info = requestInfo(request.headers);
     const { password } = await request.json();
-    const [passwordError] = await confirmAccountPassword(user, password, info);
+    const [passwordError] = await confirmTwoFactorChange(user, password, info);
     if (passwordError) {
+      if (passwordError.reason === 'IdentityCheckRequired')
+        return identityCheckRequiredResponse();
       return passwordError.reason === 'RateLimited'
         ? NextResponse.json(
             {

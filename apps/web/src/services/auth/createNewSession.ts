@@ -6,7 +6,12 @@ import { requestInfo } from '../../lib/utils/requestInfo';
 import { hashSessionToken } from '@/lib/utils/sessionToken';
 import { insertSession } from '@/db/queries/sessions';
 
-export async function createNewSession(userId: number, platform: string) {
+/* A verified session has just passed a passkey or recovery code check. */
+export async function createNewSession(
+  userId: number,
+  platform: string,
+  verified = false,
+) {
   const headersList = await headers();
   const { ip, location } = requestInfo(headersList);
   const newUuid = uuidv4();
@@ -21,6 +26,7 @@ export async function createNewSession(userId: number, platform: string) {
     location,
     platform,
     sixtyDaysFromNow,
+    verified,
   );
 
   const cookieStore = await cookies();

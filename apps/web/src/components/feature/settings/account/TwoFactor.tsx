@@ -17,6 +17,7 @@ import Input from '@/components/common/Input';
 import Modal from '@/components/common/Modal';
 import type { PasskeyRow } from '@/db/queries/twoFactor';
 import { displayDate } from '@/lib/utils/displayDate';
+import { useIdentityCheckedFetch } from '@/lib/hooks/useIdentityCheckedFetch';
 
 interface TwoFactorProps {
   passkeys: PasskeyRow[];
@@ -33,6 +34,7 @@ const TwoFactor = ({
   hasPassword,
 }: TwoFactorProps) => {
   const router = useRouter();
+  const checkedFetch = useIdentityCheckedFetch();
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [isBusy, setIsBusy] = useState(false);
@@ -46,10 +48,11 @@ const TwoFactor = ({
 
   const enabled = passkeys.length > 0;
 
-  // Two-factor changes need the password again, see confirmAccountPassword.
+  // Two-factor changes need the password again, or a passkey check once
+  // passkeys are set up, see confirmTwoFactorChange.
   const withPassword = async (action: PasswordAction) => {
     setMessage('');
-    if (!hasPassword) {
+    if (!hasPassword || enabled) {
       setIsBusy(true);
       await action();
       setIsBusy(false);
@@ -78,7 +81,7 @@ const TwoFactor = ({
   };
 
   const addPasskey: PasswordAction = async (password) => {
-    const optionsRes = await fetch(
+    const optionsRes = await checkedFetch(
       '/api/v1/settings/account/passkeys/options',
       {
         method: 'POST',
@@ -119,18 +122,21 @@ const TwoFactor = ({
   const removePasskey =
     (id: number): PasswordAction =>
     async (password) => {
-      const res = await fetch(`/api/v1/settings/account/passkeys/${id}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
+      const res = await checkedFetch(
+        `/api/v1/settings/account/passkeys/${id}`,
+        {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        },
+      );
       if (!res.ok) return passwordFailure(res);
       router.refresh();
       return null;
     };
 
   const regenerateCodes: PasswordAction = async (password) => {
-    const res = await fetch('/api/v1/settings/account/recovery-codes', {
+    const res = await checkedFetch('/api/v1/settings/account/recovery-codes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password }),

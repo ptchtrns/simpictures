@@ -21,13 +21,12 @@ import {
 
 type TwoFactorChallenge = { id: number; userId: number };
 
-export async function createPasskeyAssertionOptions(
-  challenge: TwoFactorChallenge,
-) {
+/* Options asking for any of the user's passkeys, the caller stores them. */
+export async function generatePasskeyAssertionOptions(userId: number) {
   const [rpError, rp] = getRelyingParty();
   if (rpError) return err({ reason: 'Config' as const });
 
-  const credentials = await selectPasskeyCredentialsForUser(challenge.userId);
+  const credentials = await selectPasskeyCredentialsForUser(userId);
   const options = await generateAuthenticationOptions({
     rpID: rp.rpID,
     allowCredentials: credentials.map((credential) => ({
@@ -36,6 +35,16 @@ export async function createPasskeyAssertionOptions(
     })),
     userVerification: 'preferred',
   });
+  return ok(options);
+}
+
+export async function createPasskeyAssertionOptions(
+  challenge: TwoFactorChallenge,
+) {
+  const [error, options] = await generatePasskeyAssertionOptions(
+    challenge.userId,
+  );
+  if (error) return err(error);
 
   await updateAuthChallengeWebauthn(challenge.id, options.challenge);
   return ok(options);
@@ -46,17 +55,25 @@ export async function verifySecondFactor(
   challenge: TwoFactorChallenge,
   input: { response: AuthenticationResponseJSON } | { recoveryCode: string },
 ) {
-  if ('recoveryCode' in input) {
-    const [hasherError, hash] = recoveryCodeHasher();
-    if (hasherError) return err({ reason: 'Config' as const });
+  return 'recoveryCode' in input
+    ? verifyRecoveryCode(challenge.userId, input.recoveryCode)
+    : verifyPasskeyAssertion(challenge, input.response);
+}
 
-    const used = await consumeRecoveryCode(
-      challenge.userId,
-      hash(input.recoveryCode),
-    );
-    return used ? ok(undefined) : err({ reason: 'Invalid' as const });
-  }
+/* Uses up one of the user's recovery codes. */
+export async function verifyRecoveryCode(userId: number, recoveryCode: string) {
+  const [hasherError, hash] = recoveryCodeHasher();
+  if (hasherError) return err({ reason: 'Config' as const });
 
+  const used = await consumeRecoveryCode(userId, hash(recoveryCode));
+  return used ? ok(undefined) : err({ reason: 'Invalid' as const });
+}
+
+/* Checks an assertion against the WebAuthn challenge stored on the row. */
+export async function verifyPasskeyAssertion(
+  challenge: TwoFactorChallenge,
+  response: AuthenticationResponseJSON,
+) {
   const [rpError, rp] = getRelyingParty();
   if (rpError) return err({ reason: 'Config' as const });
 
@@ -65,14 +82,14 @@ export async function verifySecondFactor(
 
   const passkey = await selectPasskeyByCredentialId(
     challenge.userId,
-    input.response.id,
+    response.id,
   );
   if (!passkey) return err({ reason: 'Invalid' as const });
 
   try {
     const { verified, authenticationInfo } = await verifyAuthenticationResponse(
       {
-        response: input.response,
+        response,
         expectedChallenge,
         expectedOrigin: rp.origin,
         expectedRPID: rp.rpID,

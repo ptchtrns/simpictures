@@ -873,6 +873,11 @@ export const sessions = pgTable.withRLS(
       withTimezone: true,
       mode: 'string',
     }).defaultNow(),
+    // Last passkey or recovery code check, sensitive actions need a recent one
+    verifiedAt: timestamp('verified_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
   },
   (table) => [
     foreignKey({
@@ -2130,6 +2135,8 @@ export const authChallengeKindEnum = pgEnum('auth_challenge_kind', [
   // Google account waiting for the user to confirm the new account
   'google_sign_up',
   'passkey_registration',
+  // Signed-in user confirming it is them before a sensitive action
+  'identity_check',
 ]);
 
 /*
