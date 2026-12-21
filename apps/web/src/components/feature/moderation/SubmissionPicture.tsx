@@ -46,7 +46,6 @@ import {
   CUSTOM_REJECTION_REASON_ID,
   CUSTOM_REJECTION_REASON_MAX_LENGTH,
   getPictureTitle,
-  getRejectionReasonLabel,
   pictureCategories,
   PictureCategoryValue,
   rejectionReasonGroups,
@@ -63,7 +62,6 @@ import Textarea from '@/components/common/Textarea';
 import { Button } from '@/components/common/Button';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { displayDate } from '@/lib/utils/displayDate';
-import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';
 import {
@@ -98,6 +96,7 @@ import {
 import LlmPromptMenu from './LlmPromptMenu';
 import AirlineFormModal from './database/AirlineFormModal';
 import ScreeningCrossCheck from './ScreeningCrossCheck';
+import ScreeningHistory from './ScreeningHistory';
 import { REPORTS_QUERY_KEY } from './Reports';
 
 type SelectOption = { value: string; label: string };
@@ -1342,37 +1341,7 @@ const SubmissionPictureCard = ({
                         ? 'Every screening of this picture, newest first.'
                         : 'Visible only if it is an escalated picture.'}
                     </span>
-                    {data.screenings.map((screening) => (
-                      <div
-                        key={screening.id}
-                        className="border-b border-sp-gray-200 dark:border-sp-gray-600 pb-2"
-                      >
-                        <p>
-                          {screening.action}
-                          {screening.screenerUsername &&
-                            ` by ${screening.screenerUsername}`}
-                          , {displayTimestamp(new Date(screening.createdAt))}
-                        </p>
-                        {screening.reasons && screening.reasons.length > 0 && (
-                          <p>
-                            Reasons:{' '}
-                            {screening.reasons
-                              .map(getRejectionReasonLabel)
-                              .join(', ')}
-                          </p>
-                        )}
-                        {screening.customReason && (
-                          <p className="whitespace-pre-wrap">
-                            Custom reason: {screening.customReason}
-                          </p>
-                        )}
-                        {screening.note && (
-                          <p className="whitespace-pre-wrap">
-                            {screening.note}
-                          </p>
-                        )}
-                      </div>
-                    ))}
+                    <ScreeningHistory screenings={data.screenings} />
                   </div>
                 )}
                 <Textarea

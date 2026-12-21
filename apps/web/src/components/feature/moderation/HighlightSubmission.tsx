@@ -18,6 +18,7 @@ import { useContext, useState } from 'react';
 import { usePictureCache } from '@/components/feature/picture/usePictureCache';
 import PictureSubmitHighlightModal from '@/components/feature/moderation/PictureSubmitHighlightModal';
 import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
+import { decisionTint } from './decisionTint';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { cn } from '@/lib/utils/cn';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -86,10 +87,8 @@ const HighlightSubmission = ({
       />
       <BlockElement
         className={cn('flex flex-col sm:flex-row gap-4 p-4', {
-          'border border-sp-green-300! bg-linear-to-br from-sp-green-400/20 via-transparent to-transparent':
-            data.highlightStatus === 'highlighted',
-          'border border-sp-red-300! bg-linear-to-br from-sp-red-400/20 via-transparent to-transparent':
-            data.highlightStatus === 'declined',
+          [decisionTint.positive]: data.highlightStatus === 'highlighted',
+          [decisionTint.negative]: data.highlightStatus === 'declined',
         })}
       >
         {showPicture && (
