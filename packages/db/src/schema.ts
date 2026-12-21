@@ -478,6 +478,34 @@ export const addonPricingEnum = pgEnum('addon_pricing', [
 // row per sim linked by a version_of relation, one product covering several
 // sims stays one row. Aircraft variants (A319, A320, A321) get a row each,
 // grouped as a family in addon_groups.
+// Optional labels telling apart addons of the same name, shown after it.
+export const addonSimLabelEnum = pgEnum('addon_sim_label', [
+  'XP11',
+  'XP12',
+  'XP',
+  'MSFS2020',
+  'MSFS2024',
+  'MSFS',
+  'P3Dv4',
+  'P3Dv5',
+  'P3D',
+  'DCS',
+  'IF',
+]);
+
+export const addonVersionLabelEnum = pgEnum('addon_version_label', [
+  'V1',
+  'V2',
+  'V3',
+  'V4',
+  'V5',
+  'V6',
+  'V7',
+  'V8',
+  'V9',
+  'V10',
+]);
+
 export const addons = pgTable.withRLS(
   'addons',
   {
@@ -497,6 +525,8 @@ export const addons = pgTable.withRLS(
     types: addonTypeEnum().array().notNull(),
     pricing: addonPricingEnum(),
     releaseDate: date('release_date', { mode: 'string' }),
+    simLabel: addonSimLabelEnum('sim_label'),
+    versionLabel: addonVersionLabelEnum('version_label'),
     // Row of the retired aircraft table this addon was copied from, keeps
     // 'aircraft' audit_log targets resolvable.
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations

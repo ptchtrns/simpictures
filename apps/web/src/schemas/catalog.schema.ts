@@ -388,6 +388,35 @@ export const ADDON_PRICING = [
   { value: 'freeware', label: 'Freeware' },
 ] as const;
 
+// Mirror the addon_sim_label and addon_version_label enums in the database.
+// Optional labels shown after an addon's name, e.g. Fenix A320 (MSFS2020, V2).
+export const ADDON_SIM_LABELS = [
+  'XP11',
+  'XP12',
+  'XP',
+  'MSFS2020',
+  'MSFS2024',
+  'MSFS',
+  'P3Dv4',
+  'P3Dv5',
+  'P3D',
+  'DCS',
+  'IF',
+] as const;
+
+export const ADDON_VERSION_LABELS = [
+  'V1',
+  'V2',
+  'V3',
+  'V4',
+  'V5',
+  'V6',
+  'V7',
+  'V8',
+  'V9',
+  'V10',
+] as const;
+
 // Mirrors the addon_compatibility enum in the database.
 export const ADDON_COMPATIBILITY = [
   { value: 'native', label: 'Native' },
@@ -509,6 +538,8 @@ export const addonSchema = z
       .max(ADDON_TYPES.length),
     pricing: z.enum(ADDON_PRICING.map(({ value }) => value)).nullable(),
     releaseDate: optionalDate,
+    simLabel: z.enum(ADDON_SIM_LABELS).nullable(),
+    versionLabel: z.enum(ADDON_VERSION_LABELS).nullable(),
     developers: z
       .array(
         z.object({

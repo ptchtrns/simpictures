@@ -9,6 +9,7 @@ import {
   EntryLink,
   EntryMoreMenu,
   Fact,
+  GrayLabel,
   formatDay,
   labelOf,
   mutedText,
@@ -219,6 +220,14 @@ const Addon = ({
     <div className="flex flex-col gap-4">
       <EntryHeader
         title={addon.displayName}
+        labels={
+          (addon.simLabel || addon.versionLabel) && (
+            <div className="flex">
+              {addon.simLabel && <GrayLabel text={addon.simLabel} />}
+              {addon.versionLabel && <GrayLabel text={addon.versionLabel} />}
+            </div>
+          )
+        }
         subtitle={
           mainDevelopers.length > 0 && (
             <>

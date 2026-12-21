@@ -601,9 +601,14 @@ const isAircraftAddon = sql<boolean>`'aircraft' = ANY(${addons.types})`;
 // Name shown for an addon outside its edit form: the short names of the main
 // developers followed by the name, e.g. "PMDG 737-800", so addons sharing a
 // name stay apart. A name already starting with the developer's short or full
-// name is shown as is. Null for a null name, so it works on left joins.
-export const addonDisplayName = (addonId: AnyColumn, name: AnyColumn) =>
-  sql<string>`(
+// name is shown as is. Sim and version labels follow in parentheses, e.g.
+// "Fenix A320 (MSFS2020, V2)". Null for a null name, so it works on left joins.
+export const addonDisplayName = (
+  addonId: AnyColumn,
+  name: AnyColumn,
+  withLabels = true,
+) => {
+  const developerAndName = sql<string>`(
     SELECT CASE
       WHEN main.short_names IS NULL
         OR STARTS_WITH(LOWER(${name}), LOWER(main.short_names))
@@ -621,6 +626,15 @@ export const addonDisplayName = (addonId: AnyColumn, name: AnyColumn) =>
         AND ${addonDevelopers.role} = 'main'
     ) AS main
   )`;
+  if (!withLabels) return developerAndName;
+  // Aliased, so addonId still points to the outer query's row
+  return sql<string>`(${developerAndName} || COALESCE((
+    SELECT ' (' || CONCAT_WS(', ', labelled.sim_label, labelled.version_label) || ')'
+    FROM ${addons} AS labelled
+    WHERE labelled.id = ${addonId}
+      AND (labelled.sim_label IS NOT NULL OR labelled.version_label IS NOT NULL)
+  ), ''))`;
+};
 
 const displayName = addonDisplayName(addons.id, addons.name);
 
@@ -684,6 +698,10 @@ const hasMainDeveloperLike = (pattern: string) =>
       ),
   );
 
+// Whole sim or version label, so "v2" finds addons labelled V2.
+const hasLabel = (word: string) =>
+  sql<boolean>`LOWER(${word}) IN (LOWER(${addons.simLabel}::text), LOWER(${addons.versionLabel}::text))`;
+
 const hasAirportLike = (pattern: string) =>
   exists(
     db
@@ -742,6 +760,7 @@ export async function searchAircraft(q: string, flightsimId: number) {
           or(
             ilike(addons.name, `%${word}%`),
             hasMainDeveloperLike(`%${word}%`),
+            hasLabel(word),
             hasDesignatorLike(`${word}%`),
           ),
         ),
@@ -768,6 +787,7 @@ export async function searchAddons(q: string, flightsimId: number) {
           or(
             ilike(addons.name, `%${word}%`),
             hasMainDeveloperLike(`%${word}%`),
+            hasLabel(word),
             hasAirportLike(`%${word}%`),
           ),
         ),
@@ -807,6 +827,7 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
           or(
             ilike(addons.name, `%${word}%`),
             hasMainDeveloperLike(`%${word}%`),
+            hasLabel(word),
             hasAirportLike(word),
             hasDesignatorLike(word),
           ),
@@ -910,10 +931,13 @@ export async function selectAddonDetails(id: number) {
     .select({
       id: addons.id,
       name: addons.name,
-      displayName,
+      // Labels are shown apart on the addon page
+      displayName: addonDisplayName(addons.id, addons.name, false),
       types: addons.types,
       pricing: addons.pricing,
       releaseDate: addons.releaseDate,
+      simLabel: addons.simLabel,
+      versionLabel: addons.versionLabel,
     })
     .from(addons)
     .where(eq(addons.id, id))
