@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Controller,
   useForm,
@@ -127,6 +127,8 @@ const Section = ({
   </form>
 );
 
+class IdentityCheckDismissed extends Error {}
+
 const UserModerationModal = ({
   isOpen,
   onClose,
@@ -136,16 +138,33 @@ const UserModerationModal = ({
   onClose: () => void;
   userId: number;
 }) => {
+  const checkedFetch = useIdentityCheckedFetch();
+  const queryClient = useQueryClient();
+
+  // Opening the panel needs a passkey check like its actions, see
+  // identityCheckResponse. A dismissed check closes the panel.
   const { data, isError, refetch } = useQuery<ModeratedUser>({
     queryKey: ['moderatedUser', userId],
     enabled: isOpen,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/moderation/user/${userId}`);
+      const res = await checkedFetch(`/api/v1/moderation/user/${userId}`);
       const body = await res.json();
+      if (body.identityCheckRequired) {
+        onClose();
+        throw new IdentityCheckDismissed();
+      }
       if (!res.ok) throw new Error(messageOf(body, 'Could not load this user'));
       return body.data;
     },
+    retry: (failureCount, error) =>
+      !(error instanceof IdentityCheckDismissed) && failureCount < 3,
   });
+
+  // Nothing stays cached once closed, reopening loads through the check again
+  useEffect(() => {
+    if (!isOpen)
+      queryClient.removeQueries({ queryKey: ['moderatedUser', userId] });
+  }, [isOpen, userId, queryClient]);
 
   /*
    * The loaded row feeds the forms through `values`, so a refetch flows
@@ -179,7 +198,6 @@ const UserModerationModal = ({
   });
   const gdprForm = useForm();
 
-  const checkedFetch = useIdentityCheckedFetch();
   const [rolesSuccess, setRolesSuccess] = useState<string | null>(null);
   const [identitySuccess, setIdentitySuccess] = useState<string | null>(null);
   const [sessionsSuccess, setSessionsSuccess] = useState<string | null>(null);

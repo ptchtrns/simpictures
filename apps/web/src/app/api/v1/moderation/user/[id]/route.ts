@@ -27,6 +27,10 @@ export async function GET(
       );
     }
 
+    // E-mail, sessions and other private details, as sensitive as the actions
+    const identityCheck = await identityCheckResponse(user);
+    if (identityCheck) return identityCheck;
+
     const userId = Number((await params).id);
     if (!Number.isSafeInteger(userId)) {
       return NextResponse.json(
