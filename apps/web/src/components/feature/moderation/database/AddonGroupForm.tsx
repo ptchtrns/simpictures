@@ -23,11 +23,7 @@ import {
   isoToDateInput,
   validDateInput,
 } from '@/lib/utils/dateInput';
-import {
-  ADDON_GROUP_KINDS,
-  ADDON_PRICING,
-  addonGroupKindHasLinks,
-} from '@/schemas/catalog.schema';
+import { ADDON_GROUP_KINDS, ADDON_PRICING } from '@/schemas/catalog.schema';
 import DatabaseForm, {
   CreatedEntry,
   postCatalogEntry,
@@ -82,8 +78,9 @@ const kindHints: Record<AddonGroupFormInputs['kind'], string> = {
   bundle: 'Addons sold together, with their own price and store links',
 };
 
-const linkHints: Partial<Record<AddonGroupFormInputs['kind'], string>> = {
+const linkHints: Record<AddonGroupFormInputs['kind'], string> = {
   family: 'Where to get the family as a whole, per sim when they differ',
+  series: 'Where to get the series as a whole, per sim when they differ',
   bundle: 'Where to buy the bundle, per sim when they differ',
 };
 
@@ -120,7 +117,6 @@ const AddonGroupForm = ({
   });
   const kind = useWatch({ control, name: 'kind' });
   const isBundle = kind === 'bundle';
-  const hasLinks = addonGroupKindHasLinks(kind);
 
   const onSubmit = async (data: AddonGroupFormInputs) => {
     setCreated(null);
@@ -134,12 +130,10 @@ const AddonGroupForm = ({
         kind: data.kind,
         description: data.description || null,
         addonIds: data.addonIds.map((option) => Number(option.value)),
-        // The server drops these for kinds without them
+        // Bundles only, the server drops them for other kinds
         pricing: bundle ? data.pricing || null : null,
         releaseDate: bundle ? dateInputToIso(data.releaseDate) : null,
-        links: addonGroupKindHasLinks(data.kind)
-          ? toAddonLinkValues(data.links)
-          : [],
+        links: toAddonLinkValues(data.links),
       },
       setError,
       group ? 'PUT' : 'POST',
@@ -269,28 +263,26 @@ const AddonGroupForm = ({
         </FormGroup>
       )}
 
-      {hasLinks && (
-        <FormGroup
-          title="Links"
-          hint={linkHints[kind]}
-          className="flex flex-col gap-4 p-4"
-        >
-          <Controller
-            name="links"
-            control={control}
-            rules={{ validate: validateAddonLinks }}
-            render={({ field }) => (
-              <AddonLinkFields
-                id="addonGroupLink"
-                value={field.value}
-                onChange={field.onChange}
-                flightsims={flightsims}
-                message={errors.links?.message}
-              />
-            )}
-          />
-        </FormGroup>
-      )}
+      <FormGroup
+        title="Links"
+        hint={linkHints[kind]}
+        className="flex flex-col gap-4 p-4"
+      >
+        <Controller
+          name="links"
+          control={control}
+          rules={{ validate: validateAddonLinks }}
+          render={({ field }) => (
+            <AddonLinkFields
+              id="addonGroupLink"
+              value={field.value}
+              onChange={field.onChange}
+              flightsims={flightsims}
+              message={errors.links?.message}
+            />
+          )}
+        />
+      </FormGroup>
     </DatabaseForm>
   );
 };

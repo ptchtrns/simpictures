@@ -426,11 +426,6 @@ export const ADDON_GROUP_KINDS = [
   { value: 'bundle', label: 'Bundle' },
 ] as const;
 
-// Group kinds with their own store, download and official links.
-export const addonGroupKindHasLinks = (
-  kind: (typeof ADDON_GROUP_KINDS)[number]['value'],
-) => kind === 'bundle' || kind === 'family';
-
 const webUrl = z
   .string()
   .trim()
@@ -596,8 +591,8 @@ export const addonSchema = z
 
 export type AddonInput = z.infer<typeof addonSchema>;
 
-// Pricing and release date belong to bundles only, links to bundles and
-// families. Both are dropped for other kinds.
+// Pricing and release date belong to bundles only and are dropped for other
+// kinds. Every kind may have links.
 export const addonGroupSchema = z
   .object({
     name: catalogName('Group'),
@@ -614,7 +609,6 @@ export const addonGroupSchema = z
     ...data,
     addonIds: [...new Set(data.addonIds)],
     ...(data.kind !== 'bundle' && { pricing: null, releaseDate: null }),
-    ...(!addonGroupKindHasLinks(data.kind) && { links: [] }),
   }));
 
 export type AddonGroupInput = z.infer<typeof addonGroupSchema>;
