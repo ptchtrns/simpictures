@@ -12,11 +12,11 @@ const Highlights = () => {
         </p>
         <p>
           For a highlight to be accepted,{' '}
-          <b>more than 50% of the current team should vote in favour </b>of a
-          highlight. If that percentage doesn&apos;t get satisfied with in a
-          week, the highlight gets rejected automatically. Administrator of the
-          website takes a final decision on highlights and can decline
-          highlights ignoring the poll results.
+          <b>more than 50% of the current team should vote</b>, either for or
+          against. If that percentage doesn&apos;t get satisfied within a week,
+          the highlight gets rejected automatically. Once enough votes are in,
+          administrator of the website takes a final decision based on the poll,
+          and can decline highlights at any time.
         </p>
         <p>
           You can discuss the highlight on Discord server, each suggested
