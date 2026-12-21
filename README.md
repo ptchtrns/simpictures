@@ -79,6 +79,23 @@ set `HOST_SSH_AUTH_SOCK` to your `SSH_AUTH_SOCK` before opening the editor, your
 user ID must match the container's `node` user (1000). Otherwise the container
 has no agent.
 
+The container sees only the keys loaded into the host agent, check with
+`ssh-add -l`. On macOS, add the key once with
+`ssh-add --apple-use-keychain ~/.ssh/id_ed25519` and keep it loaded after
+reboots with this in the host's `~/.ssh/config`:
+
+```
+Host *
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
+```
+
+If `ssh-add -l` in the container fails with `Permission denied`, Docker Desktop
+has recreated the socket as root-only, which happens when it restarts while the
+container is running. Reopen the container, or run
+`sudo chown node:node /run/host-services/ssh-auth.sock`.
+
 ### Without the dev container
 
 Prerequisites:
