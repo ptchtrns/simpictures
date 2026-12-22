@@ -228,10 +228,6 @@ export async function searchAircraftTypes(
     .limit(limit);
 }
 
-export type FoundAircraftType = Awaited<
-  ReturnType<typeof searchAircraftTypes>
->[number];
-
 export async function searchAddonGroups(q: string) {
   return await db
     .select({

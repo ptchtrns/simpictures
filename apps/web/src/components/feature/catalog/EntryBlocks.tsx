@@ -35,26 +35,15 @@ import ReportModal from '@/components/feature/report/ReportModal';
  * facts under the header, links and the More menu.
  */
 
+export { formatCount, formatNumber, labelOf } from '@/lib/utils/entryFormat';
+
 export const mutedText = 'text-sp-gray-500 dark:text-sp-gray-400';
 
 export const grayLabel =
   'bg-sp-gray-100 dark:bg-sp-gray-800 text-sp-gray-500 dark:text-sp-gray-400 border border-sp-gray-200 dark:border-sp-gray-600';
 
-export const labelOf = <T extends string>(
-  options: readonly { value: T; label: string }[],
-  value: T,
-) => options.find((option) => option.value === value)?.label ?? value;
-
 // Dates are stored as YYYY-MM-DD, shown as DD.MM.YYYY.
 export const formatDay = (date: string) => date.split('-').reverse().join('.');
-
-const numberFormat = new Intl.NumberFormat('en-US');
-
-export const formatNumber = (value: number) => numberFormat.format(value);
-
-// A count with its noun, e.g. "1 picture" or "1,480 pictures".
-export const formatCount = (count: number, noun: string) =>
-  `${formatNumber(count)} ${count === 1 ? noun : `${noun}s`}`;
 
 export const Fact = ({
   label,

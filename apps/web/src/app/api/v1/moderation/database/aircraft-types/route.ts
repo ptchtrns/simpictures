@@ -4,7 +4,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import { searchAircraftTypes } from '@/services/moderation/catalog.service';
 
-// Aircraft type search of the find page and the addon form picker.
+// Aircraft type search of the addon form picker.
 export async function GET(request: NextRequest) {
   try {
     const user = await getSessionUser();
