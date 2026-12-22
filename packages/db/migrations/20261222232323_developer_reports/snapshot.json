@@ -1,0 +1,206 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7a0f2b63-f86d-4198-abc6-ab79f5c4c162",
+  "prevIds": [
+    "3455f45b-d0df-45fc-b8f6-38523d29485f",
+    "c9713937-6fb8-44af-a278-09ca78c74e44"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "report_target_type"],
+      "writes": ["s|enum|public.report_target_type"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "reports", "developer_id"],
+      "writes": [
+        "s|col|public.reports.developer_id",
+        "n|col|public.reports.developer_id",
+        "e|col|public.reports.developer_id"
+      ],
+      "reads": ["n|tbl|public.reports", "n|sch|public"]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "reports",
+        "uq_reports_open_per_target"
+      ],
+      "writes": [
+        "s|idx|public.uq_reports_open_per_target",
+        "n|idx|public.uq_reports_open_per_target",
+        "e|idx|public.uq_reports_open_per_target",
+        "n|rel|public.uq_reports_open_per_target"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.reporter_id",
+        "n|col|public.reports.kind",
+        "n|col|public.reports.target_type"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "9e4a8544aa3f6d38"
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_developer_id_fkey",
+        "n|fk|public.reports.reports_developer_id_fkey",
+        "e|fk|public.reports.reports_developer_id_fkey",
+        "n|con|public.reports.reports_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|col|public.reports.developer_id",
+        "n|col|public.developers.id",
+        "e|uniqueness|public.developers.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": ["s|ck|public.reports.reports_target_matches_type"],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.picture_id",
+        "n|col|public.reports.target_type",
+        "n|col|public.reports.comment_id",
+        "n|col|public.reports.user_id",
+        "n|col|public.reports.addon_id",
+        "n|col|public.reports.airline_id",
+        "n|col|public.reports.developer_id",
+        "e|col|public.reports.picture_id",
+        "e|col|public.reports.target_type",
+        "e|col|public.reports.comment_id",
+        "e|col|public.reports.user_id",
+        "e|col|public.reports.addon_id",
+        "e|col|public.reports.airline_id"
+      ],
+      "sqlHash": "175b85db708acc9f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": ["s|ck|public.reports.reports_kind_allowed_for_target"],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.kind",
+        "n|col|public.reports.target_type",
+        "e|col|public.reports.kind",
+        "e|col|public.reports.target_type"
+      ],
+      "sqlHash": "a1854891a2e06e08"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "developer_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_developer_id_fkey",
+        "nameExplicit": true,
+        "columns": ["developer_id"],
+        "schemaTo": "public",
+        "tableTo": "developers",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"report_target_type\"]",
+      "set": {
+        "values": [
+          "picture",
+          "comment",
+          "user",
+          "addon",
+          "airline",
+          "developer"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"uq_reports_open_per_target\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "reporter_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "target_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coalesce(\"picture_id\", \"comment_id\", \"user_id\", \"addon_id\", \"airline_id\", \"developer_id\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"reports\",\"reports_target_matches_type\"]",
+      "set": {
+        "value": "(\"picture_id\" IS NULL OR \"target_type\" = 'picture')\n        AND (\"comment_id\" IS NULL OR \"target_type\" = 'comment')\n        AND (\"user_id\" IS NULL OR \"target_type\" = 'user')\n        AND (\"addon_id\" IS NULL OR \"target_type\" = 'addon')\n        AND (\"airline_id\" IS NULL OR \"target_type\" = 'airline')\n        AND (\"developer_id\" IS NULL OR \"target_type\" NOT IN ('picture', 'comment', 'user', 'addon', 'airline'))"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"reports\",\"reports_kind_allowed_for_target\"]",
+      "set": {
+        "value": "(\"kind\" <> 'edit_request' OR \"target_type\" NOT IN ('comment', 'user'))\n        AND (\"target_type\" = 'picture' OR \"kind\" IN ('guidelines_violation', 'edit_request'))"
+      }
+    }
+  ]
+}
