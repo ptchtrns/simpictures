@@ -20,7 +20,7 @@ import {
   faChevronRight,
   faNewspaper,
   faCircleQuestion,
-  faHeart,
+  faHandHoldingHeart,
   faUser,
   faDatabase,
 } from '@fortawesome/free-solid-svg-icons';
@@ -268,7 +268,7 @@ const MobileNavigation = () => {
               >
                 <FontAwesomeIcon
                   aria-hidden="true"
-                  icon={faHeart}
+                  icon={faHandHoldingHeart}
                   className="mx-3 w-6"
                 />
                 <span>Support</span>

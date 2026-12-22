@@ -34,6 +34,7 @@ import {
   faCookie,
   faCode,
   faCommentDots,
+  faHandHoldingHeart,
 } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faRegularBell } from '@fortawesome/free-regular-svg-icons';
 import { faTrello } from '@fortawesome/free-brands-svg-icons';
@@ -316,9 +317,12 @@ const Header = () => {
               aria-current={isActive('/support') ? 'page' : undefined}
               className={cn(
                 navLinkClassName,
+                'flex items-center gap-1.5',
                 isActive('/support') && navLinkActiveClassName,
+                'hover:text-sp-patreon-400 dark:hover:text-sp-patreon-400',
               )}
             >
+              <FontAwesomeIcon aria-hidden="true" icon={faHandHoldingHeart} />
               Support
             </Link>
           </nav>
