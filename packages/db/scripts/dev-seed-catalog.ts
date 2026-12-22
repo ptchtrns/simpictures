@@ -1,6 +1,6 @@
 // Reference data for dev-seed.ts from data/seed/catalog.json: developers,
 // flightsims, addons (aircraft included), addon groups and airlines. Rows are
-// matched by natural key (name, short name, ICAO) and only inserted when
+// matched by natural key (name, short name, labels) and only inserted when
 // missing, so rows created by hand locally are reused and re-runs add nothing.
 import { readFileSync } from 'fs';
 import path from 'path';
@@ -10,6 +10,7 @@ import {
   eq,
   inArray,
   isNull,
+  or,
   type InferInsertModel,
   type SQL,
 } from 'drizzle-orm';
@@ -28,18 +29,26 @@ import {
   addonPricingEnum,
   addonRelationKindEnum,
   addonRelations,
+  addonSimLabelEnum,
   addonTypeEnum,
+  addonVersionLabelEnum,
   addons,
   addonsAirportsRelations,
   addonsFlightsimsRelations,
   aircraftTypes,
   airlineDesignators,
   airlineIataCodes,
+  airlineNameKindEnum,
+  airlineNames,
+  airlineRelationKindEnum,
+  airlineRelations,
   airlineTypeEnum,
   airlines,
   airports,
   developerLinkKindEnum,
   developerLinks,
+  developerNameKindEnum,
+  developerNames,
   developerTypeEnum,
   developers,
   flightsims,
@@ -59,9 +68,15 @@ const CATALOG_JSON = path.join(
 type Enum<T extends { enumValues: readonly string[] }> =
   T['enumValues'][number];
 
-// Addons share names across developers (PMDG and Laminar 737-800), so they
-// are referenced by name and main developer.
-export type AddonRef = { name: string; developer: string };
+// Addons share names across developers (PMDG and Laminar 737-800) and across
+// sims of one developer (Active Sky), so they are referenced by name, main
+// developer and labels.
+export type AddonRef = {
+  name: string;
+  developer: string;
+  simLabel?: Enum<typeof addonSimLabelEnum>;
+  versionLabel?: Enum<typeof addonVersionLabelEnum>;
+};
 
 type AddonLink = {
   kind: Enum<typeof addonLinkKindEnum>;
@@ -71,23 +86,24 @@ type AddonLink = {
   url?: string;
 };
 
-// Flightsims are referenced by short name, developers by name, airports by
-// ident and aircraft types by designator. A flightsim given as a bare short
-// name is a native one.
+// Dates as YYYY-MM-DD, both ends optional
+type Validity = { validFrom?: string; validTo?: string };
+
+// Flightsims are referenced by short name, developers and airlines by name,
+// airports by ident and aircraft types by designator. A flightsim given as a
+// bare short name is a native one.
 export type CatalogData = {
   developers: {
     name: string;
     shortName?: string;
     legalName?: string;
     type?: Enum<typeof developerTypeEnum>;
+    otherNames?: { kind: Enum<typeof developerNameKindEnum>; name: string }[];
     links?: { kind: Enum<typeof developerLinkKindEnum>; url: string }[];
   }[];
   flightsims: { shortName: string; name: string; developer: string }[];
-  addons: {
-    name: string;
+  addons: (AddonRef & {
     types: Enum<typeof addonTypeEnum>[];
-    // Main developer
-    developer: string;
     otherDevelopers?: {
       name: string;
       role: Enum<typeof addonDeveloperRoleEnum>;
@@ -107,26 +123,41 @@ export type CatalogData = {
     airports?: string[];
     relations?: { kind: Enum<typeof addonRelationKindEnum>; addon: AddonRef }[];
     links?: AddonLink[];
-  }[];
+  })[];
   groups: {
     name: string;
     kind: Enum<typeof addonGroupKindEnum>;
     addons: AddonRef[];
     pricing?: Enum<typeof addonPricingEnum>;
+    releaseDate?: string;
+    description?: string;
     links?: AddonLink[];
   }[];
-  // icao and callsign form the primary designator, designators lists the
-  // others. Airlines are referenced by primary ICAO code.
+  // Names are unique here: not every airline has an ICAO code and codes are
+  // reused over time.
   airlines: {
-    icao: string;
-    iata: string | null;
-    callsign: string;
     name: string;
     legalName?: string;
     country?: string;
-    type?: (typeof airlineTypeEnum.enumValues)[number];
+    type?: Enum<typeof airlineTypeEnum>;
+    foundedYear?: number;
+    ceasedYear?: number;
     parent?: string;
-    designators?: { icao: string; callsign: string; note?: string }[];
+    designators?: (Validity & {
+      icao: string;
+      callsign?: string;
+      primary?: boolean;
+      note?: string;
+    })[];
+    iataCodes?: (Validity & { iata: string; primary?: boolean })[];
+    otherNames?: (Validity & {
+      kind: Enum<typeof airlineNameKindEnum>;
+      name: string;
+    })[];
+    relations?: (Validity & {
+      kind: Enum<typeof airlineRelationKindEnum>;
+      airline: string;
+    })[];
   }[];
 };
 
@@ -134,8 +165,13 @@ export function loadCatalog(): CatalogData {
   return JSON.parse(readFileSync(CATALOG_JSON, 'utf8')) as CatalogData;
 }
 
-export const addonKey = ({ name, developer }: AddonRef) =>
-  `${name} (${developer})`;
+export const addonKey = ({
+  name,
+  developer,
+  simLabel,
+  versionLabel,
+}: AddonRef) =>
+  [name, simLabel, versionLabel].filter(Boolean).join(' ') + ` (${developer})`;
 
 export const flightsimEntry = (
   entry: CatalogData['addons'][number]['flightsims'][number],
@@ -145,8 +181,12 @@ export type Catalog = {
   flightsimIds: Map<string, number>;
   // Keyed by addonKey
   addonIds: Map<string, number>;
+  // Keyed by name
   airlineIds: Map<string, number>;
 };
+
+const eqOrNull = (column: PgColumn, value: string | undefined) =>
+  value === undefined ? isNull(column) : eq(column, value);
 
 async function ensureRow<T extends PgTable & { id: PgColumn }>(
   tx: Tx,
@@ -210,6 +250,18 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
         addedBy: 'seed',
       },
     );
+    for (const name of developer.otherNames ?? []) {
+      await ensureRow(
+        tx,
+        developerNames,
+        and(
+          eq(developerNames.developerId, id),
+          eq(developerNames.kind, name.kind),
+          eq(developerNames.name, name.name),
+        ),
+        { developerId: id, ...name },
+      );
+    }
     for (const link of developer.links ?? []) {
       await ensureRow(
         tx,
@@ -267,12 +319,14 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
   const addonIds = new Map<string, number>();
   for (const entry of data.addons) {
     const developerId = developerIds.get(entry.developer)!;
-    // Matched by name and main developer
+    // Matched by name, labels and main developer
     const id = await ensureRow(
       tx,
       addons,
       and(
         eq(addons.name, entry.name),
+        eqOrNull(addons.simLabel, entry.simLabel),
+        eqOrNull(addons.versionLabel, entry.versionLabel),
         inArray(
           addons.id,
           tx
@@ -288,6 +342,8 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
       ),
       {
         name: entry.name,
+        simLabel: entry.simLabel,
+        versionLabel: entry.versionLabel,
         types: entry.types,
         pricing: entry.pricing,
         releaseDate: entry.releaseDate,
@@ -360,10 +416,7 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
       entry.links ?? [],
       flightsimIds,
     );
-    addonIds.set(
-      addonKey({ name: entry.name, developer: entry.developer }),
-      id,
-    );
+    addonIds.set(addonKey(entry), id);
   }
 
   // Related addons may come later in the file, so they are linked once all exist.
@@ -393,6 +446,8 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
         name: group.name,
         kind: group.kind,
         pricing: group.pricing,
+        releaseDate: group.releaseDate,
+        description: group.description,
         addedBy: 'seed',
       },
     );
@@ -418,68 +473,114 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
 
   const airlineIds = new Map<string, number>();
   for (const airline of data.airlines) {
-    const id = await ensureRow(
-      tx,
-      airlines,
-      inArray(
-        airlines.id,
-        tx
-          .select({ id: airlineDesignators.airlineId })
-          .from(airlineDesignators)
-          .where(eq(airlineDesignators.icao, airline.icao)),
-      ),
-      {
-        name: airline.name,
-        legalName: airline.legalName,
-        country: airline.country,
-        type: airline.type,
-        addedBy: 'seed',
-      },
-    );
-    const designators = [
-      { icao: airline.icao, callsign: airline.callsign, isPrimary: true },
-      ...(airline.designators ?? []),
-    ];
-    for (const designator of designators) {
+    const primaryIcao = airline.designators?.find(
+      ({ primary }) => primary,
+    )?.icao;
+    // An ICAO code belongs to one airline at a time, so a local airline
+    // holding it under another name is reused.
+    const match = primaryIcao
+      ? or(
+          eq(airlines.name, airline.name),
+          inArray(
+            airlines.id,
+            tx
+              .select({ id: airlineDesignators.airlineId })
+              .from(airlineDesignators)
+              .where(
+                and(
+                  eq(airlineDesignators.icao, primaryIcao),
+                  eq(airlineDesignators.isPrimary, true),
+                ),
+              ),
+          ),
+        )
+      : eq(airlines.name, airline.name);
+    const id = await ensureRow(tx, airlines, match, {
+      name: airline.name,
+      legalName: airline.legalName,
+      country: airline.country,
+      type: airline.type,
+      foundedYear: airline.foundedYear,
+      ceasedYear: airline.ceasedYear,
+      addedBy: 'seed',
+    });
+    for (const { primary = false, ...designator } of airline.designators ??
+      []) {
+      // An airline has one primary designator. Other codes can come back with
+      // another callsign (Norwegian NOZ).
       await ensureRow(
         tx,
         airlineDesignators,
         and(
           eq(airlineDesignators.airlineId, id),
-          eq(airlineDesignators.icao, designator.icao),
+          primary
+            ? eq(airlineDesignators.isPrimary, true)
+            : and(
+                eq(airlineDesignators.icao, designator.icao),
+                eqOrNull(airlineDesignators.callsign, designator.callsign),
+              ),
         ),
-        { airlineId: id, ...designator },
+        { airlineId: id, isPrimary: primary, ...designator },
       );
     }
-    if (airline.iata) {
+    for (const { primary = false, ...code } of airline.iataCodes ?? []) {
       await ensureRow(
         tx,
         airlineIataCodes,
         and(
           eq(airlineIataCodes.airlineId, id),
-          eq(airlineIataCodes.iata, airline.iata),
+          primary
+            ? eq(airlineIataCodes.isPrimary, true)
+            : and(
+                eq(airlineIataCodes.iata, code.iata),
+                eqOrNull(airlineIataCodes.validFrom, code.validFrom),
+              ),
         ),
-        { airlineId: id, iata: airline.iata, isPrimary: true },
+        { airlineId: id, isPrimary: primary, ...code },
       );
     }
-    airlineIds.set(airline.icao, id);
-  }
-  // Parents may come later in the file, so they are linked once all exist.
-  for (const airline of data.airlines) {
-    if (!airline.parent) continue;
-    await tx
-      .update(airlines)
-      .set({ parentId: airlineIds.get(airline.parent)! })
-      .where(
+    for (const name of airline.otherNames ?? []) {
+      await ensureRow(
+        tx,
+        airlineNames,
         and(
-          eq(airlines.id, airlineIds.get(airline.icao)!),
-          isNull(airlines.parentId),
+          eq(airlineNames.airlineId, id),
+          eq(airlineNames.kind, name.kind),
+          eq(airlineNames.name, name.name),
+          eqOrNull(airlineNames.validFrom, name.validFrom),
         ),
+        { airlineId: id, ...name },
       );
+    }
+    airlineIds.set(airline.name, id);
+  }
+  // Parents and related airlines may come later in the file, so they are
+  // linked once all exist.
+  for (const airline of data.airlines) {
+    const airlineId = airlineIds.get(airline.name)!;
+    if (airline.parent) {
+      await tx
+        .update(airlines)
+        .set({ parentId: airlineIds.get(airline.parent)! })
+        .where(and(eq(airlines.id, airlineId), isNull(airlines.parentId)));
+    }
+    for (const { airline: related, ...relation } of airline.relations ?? []) {
+      const relatedAirlineId = airlineIds.get(related)!;
+      await ensureRow(
+        tx,
+        airlineRelations,
+        and(
+          eq(airlineRelations.airlineId, airlineId),
+          eq(airlineRelations.relatedAirlineId, relatedAirlineId),
+          eq(airlineRelations.kind, relation.kind),
+        ),
+        { airlineId, relatedAirlineId, ...relation },
+      );
+    }
   }
 
   console.log(
-    `Catalog: ${data.flightsims.length} flightsims, ${data.addons.length} addons, ${data.groups.length} addon groups, ${data.airlines.length} airlines.`,
+    `Catalog: ${data.developers.length} developers, ${data.flightsims.length} flightsims, ${data.addons.length} addons, ${data.groups.length} addon groups, ${data.airlines.length} airlines.`,
   );
 
   return { flightsimIds, addonIds, airlineIds };

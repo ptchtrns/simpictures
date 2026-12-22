@@ -1,42 +1,246 @@
 {
   "developers": [
     {
-      "name": "Microsoft",
+      "name": "29Palms",
       "type": "company"
     },
     {
-      "name": "Laminar Research",
+      "name": "Aerial Simulations",
       "type": "company"
     },
     {
-      "name": "Lockheed Martin",
+      "name": "Aero Dynamics Development",
+      "type": "company"
+    },
+    {
+      "name": "Aerobask",
+      "type": "company"
+    },
+    {
+      "name": "AeroGenesis",
+      "type": "company"
+    },
+    {
+      "name": "Aerosoft",
+      "type": "company"
+    },
+    {
+      "name": "Aeroworx",
+      "type": "company"
+    },
+    {
+      "name": "AeroX Simulations",
+      "type": "company"
+    },
+    {
+      "name": "Aircraft Simulations Company",
+      "shortName": "ASC",
+      "type": "company"
+    },
+    {
+      "name": "Airfoillabs",
+      "type": "company"
+    },
+    {
+      "name": "AKD Studio",
+      "type": "company"
+    },
+    {
+      "name": "Alpha India Group",
+      "shortName": "AIG",
+      "type": "community"
+    },
+    {
+      "name": "Alpine Studio",
+      "type": "company"
+    },
+    {
+      "name": "Asian Airports",
       "type": "company"
     },
     {
       "name": "Asobo Studio",
-      "type": "company"
-    },
-    {
-      "name": "Fenix Simulations",
-      "shortName": "Fenix",
       "type": "company",
       "links": [
         {
           "kind": "website",
-          "url": "https://fenixsim.com"
+          "url": "https://www.asobostudio.com/"
         }
       ]
     },
     {
-      "name": "PMDG",
+      "name": "Atelic",
       "type": "company"
     },
     {
-      "name": "iniBuilds",
+      "name": "AuraScenery",
       "type": "company"
     },
     {
-      "name": "ToLiss",
+      "name": "Azrsim",
+      "type": "company"
+    },
+    {
+      "name": "AzurPoly",
+      "type": "company"
+    },
+    {
+      "name": "baylor703"
+    },
+    {
+      "name": "Black Square",
+      "type": "company"
+    },
+    {
+      "name": "BlueBird",
+      "type": "company"
+    },
+    {
+      "name": "BMWorld & AmSim",
+      "type": "company"
+    },
+    {
+      "name": "Booster1",
+      "type": "individual"
+    },
+    {
+      "name": "Boundless",
+      "type": "company"
+    },
+    {
+      "name": "BravoAirspace"
+    },
+    {
+      "name": "Captain Sim",
+      "type": "company"
+    },
+    {
+      "name": "Carda Jowol",
+      "type": "individual"
+    },
+    {
+      "name": "Carenado",
+      "type": "company"
+    },
+    {
+      "name": "CERA SIM",
+      "type": "company"
+    },
+    {
+      "name": "Chiller Juice Studios",
+      "type": "company"
+    },
+    {
+      "name": "Christian Riviere",
+      "type": "individual"
+    },
+    {
+      "name": "Churchella team",
+      "type": "community"
+    },
+    {
+      "name": "CJ Simulations",
+      "type": "company"
+    },
+    {
+      "name": "Cockspur",
+      "type": "company"
+    },
+    {
+      "name": "Colimata",
+      "type": "company"
+    },
+    {
+      "name": "Commercial Simulation Systems",
+      "type": "company"
+    },
+    {
+      "name": "Cowan Simulation",
+      "type": "company"
+    },
+    {
+      "name": "COWS",
+      "type": "company"
+    },
+    {
+      "name": "DC Designs",
+      "type": "company"
+    },
+    {
+      "name": "Deanarica Simulations",
+      "type": "company"
+    },
+    {
+      "name": "DeltaWing Simulations",
+      "type": "company"
+    },
+    {
+      "name": "derekhe"
+    },
+    {
+      "name": "Digital Design",
+      "type": "company"
+    },
+    {
+      "name": "DominicDesignTeam",
+      "type": "company"
+    },
+    {
+      "name": "DrishalMAC2",
+      "type": "individual"
+    },
+    {
+      "name": "drunkwinter"
+    },
+    {
+      "name": "Drzewiecki Design",
+      "type": "company"
+    },
+    {
+      "name": "Eagle Dynamics",
+      "type": "company"
+    },
+    {
+      "name": "Eagle-Tech Design",
+      "type": "company"
+    },
+    {
+      "name": "EhcStudio",
+      "type": "company",
+      "links": [
+        {
+          "kind": "website",
+          "url": "https://ehcstudio.shop/"
+        }
+      ]
+    },
+    {
+      "name": "Felis",
+      "type": "individual"
+    },
+    {
+      "name": "Fenix Simulations",
+      "type": "company"
+    },
+    {
+      "name": "Flight Procedures Simulation",
+      "shortName": "FPS",
+      "type": "company",
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "SSG"
+        }
+      ],
+      "links": [
+        {
+          "kind": "website",
+          "url": "https://www.flightproceduressimulation.com/"
+        }
+      ]
+    },
+    {
+      "name": "Flightbeam Studios",
       "type": "company"
     },
     {
@@ -44,31 +248,65 @@
       "type": "company"
     },
     {
-      "name": "X-Crafts",
+      "name": "FlightFX",
       "type": "company"
     },
     {
-      "name": "Aerosoft",
-      "type": "company",
-      "links": [
-        {
-          "kind": "store",
-          "url": "https://www.aerosoft.com"
-        }
-      ]
+      "name": "FlightSim Studio",
+      "type": "company"
     },
     {
-      "name": "Orbx",
-      "type": "company",
-      "links": [
-        {
-          "kind": "store",
-          "url": "https://orbxdirect.com"
-        }
-      ]
+      "name": "FlyByWire Simulations",
+      "type": "community"
     },
     {
-      "name": "FSLTL",
+      "name": "FlyJSim",
+      "type": "company"
+    },
+    {
+      "name": "Flysimware",
+      "type": "company"
+    },
+    {
+      "name": "FlyTampa",
+      "type": "company"
+    },
+    {
+      "name": "Frank Dainese",
+      "type": "individual"
+    },
+    {
+      "name": "FS2Crew",
+      "type": "company"
+    },
+    {
+      "name": "FSDreamTeam",
+      "type": "company"
+    },
+    {
+      "name": "FSLabs",
+      "type": "company"
+    },
+    {
+      "name": "FSReborn",
+      "type": "company"
+    },
+    {
+      "name": "FYCYC"
+    },
+    {
+      "name": "Gaya Simulations",
+      "type": "company"
+    },
+    {
+      "name": "Grinnelli Designs",
+      "type": "company"
+    },
+    {
+      "name": "Harexperience"
+    },
+    {
+      "name": "Headwind Simulations",
       "type": "community"
     },
     {
@@ -76,36 +314,213 @@
       "type": "company"
     },
     {
-      "name": "REX Simulations",
-      "shortName": "REX",
+      "name": "Horizon Simulations",
       "type": "company"
     },
     {
-      "name": "FlyByWire Simulations",
-      "shortName": "FlyByWire",
-      "type": "community",
-      "links": [
-        {
-          "kind": "website",
-          "url": "https://flybywiresim.com"
-        },
-        {
-          "kind": "social",
-          "url": "https://github.com/flybywiresim"
-        }
-      ]
+      "name": "Hot Start",
+      "type": "company"
+    },
+    {
+      "name": "Hype Performance Group",
+      "type": "company"
+    },
+    {
+      "name": "iFly"
+    },
+    {
+      "name": "Imagine Simulation",
+      "type": "company"
+    },
+    {
+      "name": "IndiaFoxtEcho",
+      "type": "company"
+    },
+    {
+      "name": "Infinite Flight",
+      "shortName": "IF",
+      "type": "company"
+    },
+    {
+      "name": "iniBuilds"
+    },
+    {
+      "name": "IXEG",
+      "type": "company"
+    },
+    {
+      "name": "JARDesign",
+      "type": "company"
+    },
+    {
+      "name": "JRX Design",
+      "type": "company"
+    },
+    {
+      "name": "Just Flight",
+      "type": "company"
+    },
+    {
+      "name": "JustSim",
+      "type": "company"
+    },
+    {
+      "name": "Karty",
+      "type": "individual"
+    },
+    {
+      "name": "Kuro"
+    },
+    {
+      "name": "Laminar Research",
+      "shortName": "LR",
+      "type": "company"
+    },
+    {
+      "name": "LatinVFR",
+      "type": "company"
+    },
+    {
+      "name": "Le Aero Design",
+      "type": "company"
+    },
+    {
+      "name": "Leonardo Software House",
+      "type": "company"
+    },
+    {
+      "name": "LevelUp"
+    },
+    {
+      "name": "Lockheed Martin",
+      "type": "company"
+    },
+    {
+      "name": "MaccoSim",
+      "type": "company"
+    },
+    {
+      "name": "Magknight",
+      "type": "company"
+    },
+    {
+      "name": "Majestic Software",
+      "type": "company"
+    },
+    {
+      "name": "Mango Studios",
+      "type": "company"
+    },
+    {
+      "name": "Masterskaya"
+    },
+    {
+      "name": "MFSG"
+    },
+    {
+      "name": "Microsoft",
+      "type": "company"
+    },
+    {
+      "name": "Miltech Simulations",
+      "type": "company"
+    },
+    {
+      "name": "MK Studios",
+      "type": "company"
+    },
+    {
+      "name": "MM Simulations",
+      "type": "company"
+    },
+    {
+      "name": "MXI Design",
+      "type": "company"
+    },
+    {
+      "name": "Orbx"
+    },
+    {
+      "name": "oscarpilote"
+    },
+    {
+      "name": "Parallel 42"
+    },
+    {
+      "name": "Precision Manuals Development Group"
+    },
+    {
+      "name": "Project IL76"
+    },
+    {
+      "name": "ReShade"
+    },
+    {
+      "name": "REX Simulations"
+    },
+    {
+      "name": "rkApps"
+    },
+    {
+      "name": "Rotate"
+    },
+    {
+      "name": "Rotorsim"
+    },
+    {
+      "name": "SceneryTR"
+    },
+    {
+      "name": "SharedFlight"
+    },
+    {
+      "name": "SimAdditions"
+    },
+    {
+      "name": "simHeaven"
+    },
+    {
+      "name": "slgoldberg"
+    },
+    {
+      "name": "Sparky"
+    },
+    {
+      "name": "Synaptic Simulations"
+    },
+    {
+      "name": "TaiModels"
+    },
+    {
+      "name": "TFDi Design"
+    },
+    {
+      "name": "ToLiss"
+    },
+    {
+      "name": "typicalskeleton"
+    },
+    {
+      "name": "X-Aerodynamics"
+    },
+    {
+      "name": "X-Crafts"
+    },
+    {
+      "name": "X-Works"
+    },
+    {
+      "name": "XPJavelin"
+    },
+    {
+      "name": "Zibo"
     }
   ],
   "flightsims": [
     {
-      "shortName": "msfs2024",
-      "name": "Microsoft Flight Simulator 2024",
-      "developer": "Microsoft"
-    },
-    {
-      "shortName": "msfs2020",
-      "name": "Microsoft Flight Simulator (2020)",
-      "developer": "Microsoft"
+      "shortName": "xp11",
+      "name": "X-Plane 11",
+      "developer": "Laminar Research"
     },
     {
       "shortName": "xp12",
@@ -113,474 +528,4013 @@
       "developer": "Laminar Research"
     },
     {
-      "shortName": "xp11",
-      "name": "X-Plane 11",
-      "developer": "Laminar Research"
+      "shortName": "msfs20",
+      "name": "Microsoft Flight Simulator 2020",
+      "developer": "Asobo Studio"
     },
     {
-      "shortName": "p3d",
-      "name": "Prepar3D",
+      "shortName": "if",
+      "name": "Infinite Flight",
+      "developer": "Infinite Flight"
+    },
+    {
+      "shortName": "p3dv5",
+      "name": "Prepar3D v5",
       "developer": "Lockheed Martin"
+    },
+    {
+      "shortName": "p3dv4",
+      "name": "Prepar3D v4",
+      "developer": "Lockheed Martin"
+    },
+    {
+      "shortName": "dcs",
+      "name": "DCS World",
+      "developer": "Eagle Dynamics"
+    },
+    {
+      "shortName": "msfs24",
+      "name": "Microsoft Flight Simulator 2024",
+      "developer": "Asobo Studio"
     }
   ],
   "addons": [
     {
-      "name": "A320neo",
-      "types": ["aircraft"],
-      "developer": "Asobo Studio",
-      "flightsims": [
-        {
-          "sim": "msfs2020",
-          "includedWithSim": true
-        },
-        {
-          "sim": "msfs2024",
-          "includedWithSim": true
-        }
-      ],
-      "aircraftTypes": ["A20N"]
+      "name": "AccuSeason",
+      "developer": "REX Simulations",
+      "types": ["visual_enhancement"],
+      "flightsims": ["msfs20", "msfs24"]
     },
     {
-      "name": "A319",
+      "name": "Active Sky",
+      "developer": "HiFi Simulation",
+      "simLabel": "MSFS",
+      "types": ["weather_engine"],
+      "flightsims": ["msfs20", "msfs24"]
+    },
+    {
+      "name": "Active Sky",
+      "developer": "HiFi Simulation",
+      "simLabel": "XP11",
+      "types": ["weather_engine"],
+      "flightsims": ["xp11"]
+    },
+    {
+      "name": "Active Sky",
+      "developer": "HiFi Simulation",
+      "simLabel": "XP12",
+      "types": ["weather_engine"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Airbus A220-300",
+      "developer": "Synaptic Simulations",
       "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["BCS3"]
+    },
+    {
+      "name": "Airbus A300-600R Airliner",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A306"]
+    },
+    {
+      "name": "Airbus A310",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20"]
+    },
+    {
+      "name": "Airbus A319",
       "developer": "Fenix Simulations",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A319"]
+    },
+    {
+      "name": "Airbus A319",
+      "developer": "ToLiss",
+      "types": ["aircraft"],
       "pricing": "payware",
-      "flightsims": [
-        "msfs2020",
-        {
-          "sim": "msfs2024",
-          "compatibility": "compatible"
-        }
-      ],
+      "flightsims": ["xp11", "xp12"],
       "aircraftTypes": ["A319"],
       "links": [
         {
           "kind": "store",
-          "url": "https://fenixsim.com/a320"
+          "url": "https://secure.simmarket.com/toliss-inc-toliss-airbus-a319-for-x-plane-12-and-11.phtml"
+        },
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/x-plane/x-plane-11/aircraft/3910/toliss-a319-for-x-plane-12/11"
+        },
+        {
+          "kind": "store",
+          "url": "https://store.x-plane.org/Airbus-A319-XP12-by-Toliss-_p_1631.html"
         }
       ]
     },
     {
-      "name": "A320",
-      "types": ["aircraft"],
+      "name": "Airbus A320",
       "developer": "Fenix Simulations",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A320"]
+    },
+    {
+      "name": "Airbus A320neo",
+      "developer": "FlyByWire Simulations",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"]
+    },
+    {
+      "name": "Airbus A320neo",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A20N"]
+    },
+    {
+      "name": "Airbus A320neo",
+      "developer": "ToLiss",
+      "types": ["aircraft"],
       "pricing": "payware",
-      "flightsims": [
-        "msfs2020",
-        {
-          "sim": "msfs2024",
-          "compatibility": "compatible"
-        }
-      ],
-      "aircraftTypes": ["A320"],
+      "flightsims": ["xp11", "xp12"],
       "links": [
         {
           "kind": "store",
-          "url": "https://fenixsim.com/a320"
+          "url": "https://store.x-plane.org/Airbus-A320-Neo-by-Toliss-XP12-and-XP11_p_1717.html"
+        },
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/x-plane/x-plane-11/aircraft/4033/toliss-a320neo-for-x-plane-12/11"
+        },
+        {
+          "kind": "store",
+          "url": "https://secure.simmarket.com/toliss-inc-toliss-a320neo-for-x-plane-11-12.phtml"
         }
       ]
     },
     {
-      "name": "A321",
-      "types": ["aircraft"],
+      "name": "Airbus A321",
       "developer": "Fenix Simulations",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A321"]
+    },
+    {
+      "name": "Airbus A321",
+      "developer": "ToLiss",
+      "types": ["aircraft"],
       "pricing": "payware",
-      "flightsims": [
-        "msfs2020",
-        {
-          "sim": "msfs2024",
-          "compatibility": "compatible"
-        }
-      ],
+      "flightsims": ["xp11", "xp12"],
       "aircraftTypes": ["A321"],
       "links": [
         {
           "kind": "store",
-          "url": "https://fenixsim.com/a320"
+          "url": "https://store.x-plane.org/Airbus-A321-XP12-by-Toliss_p_1632.html"
+        },
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/x-plane/x-plane-11/aircraft/3911/toliss-a321-for-x-plane-12/11"
+        },
+        {
+          "kind": "store",
+          "url": "https://secure.simmarket.com/toliss-inc-toliss-airbus-a321-for-xplane-12-and-11.phtml"
         }
       ]
     },
     {
-      "name": "A350-900",
+      "name": "Airbus A321neo",
+      "developer": "FSLabs",
       "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A21N"]
+    },
+    {
+      "name": "Airbus A321neo",
       "developer": "iniBuilds",
-      "pricing": "payware",
-      "flightsims": ["msfs2024"],
-      "aircraftTypes": ["A359"]
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A21N"]
     },
     {
-      "name": "ATR 72-600",
-      "types": ["aircraft"],
-      "developer": "Asobo Studio",
-      "flightsims": [
-        "msfs2020",
-        {
-          "sim": "msfs2024",
-          "includedWithSim": true
-        }
-      ],
-      "aircraftTypes": ["AT76"]
-    },
-    {
-      "name": "737-800",
-      "types": ["aircraft"],
-      "developer": "PMDG",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024", "p3d"],
-      "aircraftTypes": ["B738"],
-      "links": [
-        {
-          "kind": "store",
-          "flightsim": "msfs2020",
-          "url": "https://pmdg.com/737-for-msfs/"
-        },
-        {
-          "kind": "store",
-          "flightsim": "msfs2024"
-        }
-      ]
-    },
-    {
-      "name": "777-200ER",
-      "types": ["aircraft"],
-      "developer": "PMDG",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024", "p3d"],
-      "aircraftTypes": ["B772"]
-    },
-    {
-      "name": "737-800",
-      "types": ["aircraft"],
-      "developer": "Laminar Research",
-      "flightsims": [
-        {
-          "sim": "xp11",
-          "includedWithSim": true
-        },
-        {
-          "sim": "xp12",
-          "includedWithSim": true
-        }
-      ],
-      "aircraftTypes": ["B738"]
-    },
-    {
-      "name": "777-200ER",
-      "types": ["aircraft"],
-      "developer": "FlightFactor",
-      "pricing": "payware",
-      "flightsims": ["xp11", "xp12"],
-      "aircraftTypes": ["B772"]
-    },
-    {
-      "name": "A319",
-      "types": ["aircraft"],
+      "name": "Airbus A321neo",
       "developer": "ToLiss",
-      "pricing": "payware",
-      "flightsims": ["xp11", "xp12"],
-      "aircraftTypes": ["A319"]
-    },
-    {
-      "name": "A321",
       "types": ["aircraft"],
-      "developer": "ToLiss",
       "pricing": "payware",
       "flightsims": ["xp11", "xp12"],
-      "aircraftTypes": ["A321"]
-    },
-    {
-      "name": "E190",
-      "types": ["aircraft"],
-      "developer": "X-Crafts",
-      "pricing": "payware",
-      "flightsims": ["xp11", "xp12"],
-      "aircraftTypes": ["E190"]
-    },
-    {
-      "name": "A32NX",
-      "types": ["aircraft", "aircraft_mod"],
-      "developer": "FlyByWire Simulations",
-      "pricing": "freeware",
-      "flightsims": [
-        "msfs2020",
-        {
-          "sim": "msfs2024",
-          "compatibility": "partial",
-          "note": "Some systems are still being ported"
-        }
-      ],
-      "aircraftTypes": ["A20N"],
+      "aircraftTypes": ["A21N"],
       "relations": [
         {
-          "kind": "modifies",
+          "kind": "requires",
           "addon": {
-            "name": "A320neo",
-            "developer": "Asobo Studio"
+            "name": "Airbus A321",
+            "developer": "ToLiss"
           }
         }
       ],
       "links": [
         {
-          "kind": "download",
-          "url": "https://flybywiresim.com/a32nx/"
+          "kind": "store",
+          "url": "https://store.x-plane.org/A321-NEO-ADD-ON-to-the-ToLiss-Airbus-A321_p_1351.html"
+        },
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/x-plane/x-plane-11/aircraft/3320/toliss-a321neo-for-x-plane-12/11"
+        },
+        {
+          "kind": "store",
+          "url": "https://secure.simmarket.com/toliss-inc-a321-neo-addon-to-toliss-airbus-a321.phtml"
         }
       ]
     },
     {
-      "name": "Helsinki-Vantaa",
-      "types": ["airport_scenery"],
-      "developer": "Aerosoft",
+      "name": "Airbus A330-200",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "flightsims": ["msfs24"],
+      "aircraftTypes": ["A332"]
+    },
+    {
+      "name": "Airbus A330-200",
+      "developer": "X-Works",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Airbus A330-300",
+      "developer": "AeroGenesis",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"],
+      "aircraftTypes": ["A333"]
+    },
+    {
+      "name": "Airbus A330-300",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "flightsims": ["msfs24"],
+      "aircraftTypes": ["A333"]
+    },
+    {
+      "name": "Airbus A330-300",
+      "developer": "Laminar Research",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Airbus A330-900neo",
+      "developer": "ToLiss",
+      "types": ["aircraft"],
       "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024", "xp12"],
-      "airports": ["EFHK"]
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["A339"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://store.x-plane.org/Airbus-A330-900-neo%C2%A0by%C2%A0ToLiss_p_1952.html"
+        },
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/x-plane/x-plane-11/aircraft/4429/toliss-a330-900-for-x-plane-12/11"
+        },
+        {
+          "kind": "store",
+          "url": "https://secure.simmarket.com/toliss-inc-toliss-a330-900-for-xplane-11-and-12.phtml"
+        }
+      ]
+    },
+    {
+      "name": "Airbus A340-300",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "flightsims": ["msfs24"],
+      "aircraftTypes": ["A343"]
+    },
+    {
+      "name": "Airbus A340-600",
+      "developer": "ToLiss",
+      "types": ["aircraft"],
+      "pricing": "payware",
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["A346"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://store.x-plane.org/Airbus-A340-600-by-Toliss_p_1459.html"
+        },
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/x-plane/x-plane-11/aircraft/3619/toliss-a340-600-for-x-plane-12/11"
+        },
+        {
+          "kind": "store",
+          "url": "https://secure.simmarket.com/toliss-inc-airbus-a340-600-x-plane-11.phtml"
+        }
+      ]
+    },
+    {
+      "name": "Airbus A340-600 MSFS",
+      "developer": "Aerosoft",
+      "types": ["aircraft"],
+      "otherDevelopers": [
+        {
+          "name": "ToLiss",
+          "role": "main"
+        }
+      ],
+      "pricing": "payware",
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A346"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/microsoft-flight-simulator/msfs-2020/msfs-aircraft/4763/aerosoft-aircraft-a340-600-pro"
+        },
+        {
+          "kind": "store",
+          "url": "https://contrail.shop/collections/msfs-aircraft/products/aerosoft-toliss-a340-600-pro-msfs-2020-2024"
+        },
+        {
+          "kind": "store",
+          "url": "https://secure.simmarket.com/aerosoft-aerosoft-aircraft-a340-600-pro-msfs2420.phtml"
+        },
+        {
+          "kind": "store",
+          "url": "https://orbxdirect.com/product/aerosoft-a340-msfs2024"
+        },
+        {
+          "kind": "store",
+          "url": "https://flightsim.to/store/product/aerosoft-aircraft-a340-600-pro"
+        }
+      ]
+    },
+    {
+      "name": "Airbus A350-1000",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A35K"]
+    },
+    {
+      "name": "Airbus A350-900",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["A359"]
+    },
+    {
+      "name": "Airbus A350-900",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "pricing": "payware",
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A359"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://inibuilds.com/products/inibuilds-a350-airliner-msfs-2024"
+        }
+      ]
+    },
+    {
+      "name": "Airbus A380 Airliner",
+      "developer": "iniBuilds",
+      "types": ["aircraft"],
+      "pricing": "payware",
+      "flightsims": ["msfs24"],
+      "aircraftTypes": ["A388"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://inibuilds.com/products/inibuilds-a380-airliner-msfs-2024"
+        }
+      ]
+    },
+    {
+      "name": "Airbus A380X",
+      "developer": "FlyByWire Simulations",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["A388"]
+    },
+    {
+      "name": "Airbus H145",
+      "developer": "Hype Performance Group",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"]
+    },
+    {
+      "name": "Amsterdam Schiphol",
+      "developer": "FlyTampa",
+      "types": ["airport_scenery"],
+      "flightsims": ["msfs20", "msfs24", "p3dv4", "p3dv5", "xp11", "xp12"],
+      "airports": ["EHAM"]
+    },
+    {
+      "name": "Antonov An-24RV-CE",
+      "developer": "Felis",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "ARPC",
+      "developer": "drunkwinter",
+      "types": ["miscellaneous"],
+      "flightsims": ["msfs20"]
+    },
+    {
+      "name": "Atmos",
+      "developer": "REX Simulations",
+      "types": ["weather_engine"],
+      "flightsims": ["msfs20", "msfs24"]
+    },
+    {
+      "name": "Atmos Core",
+      "developer": "REX Simulations",
+      "types": ["weather_engine"],
+      "flightsims": ["msfs24"]
+    },
+    {
+      "name": "ATR 72-600",
+      "developer": "DeltaWing Simulations",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"],
+      "aircraftTypes": ["AT76"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://products.deltawingsim.com/atr-72-600"
+        }
+      ]
+    },
+    {
+      "name": "Aérospatiale-BAC Concorde v3",
+      "developer": "Colimata",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Bay's Lighting Mod",
+      "developer": "baylor703",
+      "types": ["visual_enhancement"],
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "BLU-fx",
+      "developer": "slgoldberg",
+      "types": ["visual_enhancement"],
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "Boeing 737 MAX 8",
+      "developer": "iFly",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B38M"]
+    },
+    {
+      "name": "Boeing 737-200",
+      "developer": "FlyJSim",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B732"]
+    },
+    {
+      "name": "Boeing 737-600",
+      "developer": "LevelUp",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Boeing 737-700",
+      "developer": "LevelUp",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Boeing 737-700",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B737"]
+    },
+    {
+      "name": "Boeing 737-800",
+      "developer": "LevelUp",
+      "types": ["aircraft"],
+      "pricing": "freeware",
+      "flightsims": [
+        {
+          "sim": "xp11",
+          "compatibility": "older_versions"
+        },
+        "xp12"
+      ],
+      "aircraftTypes": ["B738"],
+      "links": [
+        {
+          "kind": "download",
+          "flightsim": "xp12",
+          "url": "https://forum.thresholdx.net/files/file/4108-737ng-series-for-x-plane-12/"
+        },
+        {
+          "kind": "download",
+          "flightsim": "xp11",
+          "url": "https://forum.thresholdx.net/files/file/3865-737ng-series-for-x-plane-11/"
+        }
+      ]
+    },
+    {
+      "name": "Boeing 737-800",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B738"]
+    },
+    {
+      "name": "Boeing 737-800X",
+      "developer": "Zibo",
+      "types": ["aircraft", "aircraft_mod"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B738"]
+    },
+    {
+      "name": "Boeing 737-900",
+      "developer": "LevelUp",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Boeing 737-900",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B739"]
+    },
+    {
+      "name": "Boeing 747-200 Classic",
+      "developer": "Felis",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B742"]
+    },
+    {
+      "name": "Boeing 747-200F Classic Cargo",
+      "developer": "Felis",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"],
+      "aircraftTypes": ["B742"]
+    },
+    {
+      "name": "Boeing 747-400",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["p3dv4", "p3dv5"],
+      "aircraftTypes": ["B744"]
+    },
+    {
+      "name": "Boeing 747-400",
+      "developer": "Sparky",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B744"]
+    },
+    {
+      "name": "Boeing 747-400F",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["p3dv4", "p3dv5"],
+      "aircraftTypes": ["B744"]
+    },
+    {
+      "name": "Boeing 747-400M",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["p3dv5"]
+    },
+    {
+      "name": "Boeing 747-8",
+      "developer": "Flight Procedures Simulation",
+      "types": ["aircraft"],
+      "pricing": "payware",
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B748"]
+    },
+    {
+      "name": "Boeing 747-8F",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["p3dv4", "p3dv5"],
+      "aircraftTypes": ["B748"]
+    },
+    {
+      "name": "Boeing 747-8i",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["p3dv4", "p3dv5"],
+      "aircraftTypes": ["B748"]
+    },
+    {
+      "name": "Boeing 757-200",
+      "developer": "BlueBird",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B752"]
+    },
+    {
+      "name": "Boeing 757-200",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B752"]
+    },
+    {
+      "name": "Boeing 757-200RF",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B752"]
+    },
+    {
+      "name": "Boeing 757-300",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B753"]
+    },
+    {
+      "name": "Boeing 767-300ER",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B763"]
+    },
+    {
+      "name": "Boeing 767-300F",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B763"]
+    },
+    {
+      "name": "Boeing 777-200ER",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B772"]
+    },
+    {
+      "name": "Boeing 777-200ER",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B772"]
+    },
+    {
+      "name": "Boeing 777-200F",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B77L"]
+    },
+    {
+      "name": "Boeing 777-200LR",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B77L"]
+    },
+    {
+      "name": "Boeing 777-300ER",
+      "developer": "FlightFactor",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B773"]
+    },
+    {
+      "name": "Boeing 777-300ER",
+      "developer": "Precision Manuals Development Group",
+      "simLabel": "MSFS",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B77W"]
+    },
+    {
+      "name": "Boeing 777-300ER",
+      "developer": "Precision Manuals Development Group",
+      "simLabel": "P3Dv5",
+      "types": ["aircraft"],
+      "flightsims": ["p3dv5"]
+    },
+    {
+      "name": "Boeing 777F",
+      "developer": "Precision Manuals Development Group",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B77L"]
+    },
+    {
+      "name": "Boeing 787-8",
+      "developer": "Kuro",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B788"]
+    },
+    {
+      "name": "Boeing 787-9",
+      "developer": "Horizon Simulations",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["B789"]
+    },
+    {
+      "name": "Bombardier Challenger 650",
+      "developer": "Hot Start",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["CL60"]
+    },
+    {
+      "name": "Bombardier Dash 8 Q400",
+      "developer": "FlyJSim",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["DH8D"]
+    },
+    {
+      "name": "ChasePlane",
+      "developer": "Parallel 42",
+      "types": ["miscellaneous"],
+      "flightsims": ["msfs24"]
+    },
+    {
+      "name": "Dassault Falcon 8X",
+      "developer": "Aerobask",
+      "types": ["aircraft"],
+      "otherDevelopers": [
+        {
+          "name": "X-Aerodynamics",
+          "role": "secondary"
+        }
+      ],
+      "pricing": "payware",
+      "releaseDate": "2026-11-13",
+      "flightsims": ["xp12"],
+      "aircraftTypes": ["FA8X"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://www.aerobask.com/falcon_8x.php"
+        }
+      ]
+    },
+    {
+      "name": "de Havilland Canada Dash 8-200",
+      "developer": "Christian Riviere",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Dubai V2",
+      "developer": "iniBuilds",
+      "types": ["airport_scenery"],
+      "pricing": "payware",
+      "flightsims": ["msfs24"],
+      "airports": ["OMDB"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://inibuilds.com/products/inibuilds-dubai-omdb-msfs"
+        }
+      ]
+    },
+    {
+      "name": "Embraer E145",
+      "developer": "X-Crafts",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"],
+      "aircraftTypes": ["E145"]
+    },
+    {
+      "name": "Embraer E175",
+      "developer": "X-Crafts",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Embraer E190",
+      "developer": "X-Crafts",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["E190"]
+    },
+    {
+      "name": "Embraer E195",
+      "developer": "X-Crafts",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Eurocopter EC135",
+      "developer": "Rotorsim",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["EC35"]
+    },
+    {
+      "name": "Frankfurt",
+      "developer": "Aerosoft",
+      "types": ["local_scenery"],
+      "flightsims": ["p3dv5"]
+    },
+    {
+      "name": "FSRealistic Pro",
+      "developer": "rkApps",
+      "types": ["visual_enhancement"],
+      "flightsims": ["msfs20", "msfs24"]
+    },
+    {
+      "name": "General Dynamics F-16C Viper",
+      "developer": "Eagle Dynamics",
+      "types": ["aircraft"],
+      "flightsims": ["dcs"],
+      "aircraftTypes": ["F16"]
+    },
+    {
+      "name": "Global Forests v2",
+      "developer": "Orbx",
+      "types": ["local_scenery"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "GSX Pro",
+      "developer": "FSDreamTeam",
+      "types": ["ground_handling"],
+      "flightsims": ["msfs20", "msfs24"]
+    },
+    {
+      "name": "Helsinki-Vantaa",
+      "developer": "MK Studios",
+      "types": ["airport_scenery"],
+      "pricing": "payware",
+      "flightsims": ["msfs20", "msfs24"],
+      "airports": ["EFHK"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://mkstudios.pl/sceneries/efhk-helsinki-vantaa-airport/"
+        },
+        {
+          "kind": "store",
+          "url": "https://contrail.shop/collections/mk-studios/products/mk-studios-efhk-helsinki-airport-v2-msfs-2020-2024"
+        },
+        {
+          "kind": "store",
+          "url": "https://secure.simmarket.com/mk-studios-helsinki-vantaa-airport-efhk-msfs202024.phtml"
+        },
+        {
+          "kind": "store",
+          "url": "https://orbxdirect.com/product/mkstudios-efhk-v2-msfs"
+        },
+        {
+          "kind": "store",
+          "url": "https://inibuilds.com/products/mk-studios-helsinki-vantaa-efhk-msfs"
+        },
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com/en/shop/flight/microsoft-flight-simulator/msfs-2024/sceneries/4926/mk-studios-efhk-helsinki-airport-v2"
+        }
+      ]
+    },
+    {
+      "name": "Hong Kong",
+      "developer": "TaiModels",
+      "types": ["airport_scenery"],
+      "flightsims": ["xp11", "xp12"],
+      "airports": ["VHHH"]
+    },
+    {
+      "name": "Ilyushin Il-76TD",
+      "developer": "Project IL76",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["IL76"]
+    },
+    {
+      "name": "Istanbul",
+      "developer": "SceneryTR",
+      "types": ["airport_scenery"],
+      "flightsims": ["msfs20", "msfs24"],
+      "airports": ["LTFM"]
+    },
+    {
+      "name": "ITC Light Mod",
+      "developer": "typicalskeleton",
+      "types": ["visual_enhancement"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "London Heathrow",
+      "developer": "iniBuilds",
+      "types": ["airport_scenery"],
+      "flightsims": ["msfs20", "msfs24"],
+      "airports": ["EGLL"]
+    },
+    {
+      "name": "McDonnell Douglas MD-11",
+      "developer": "Rotate",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["MD11"]
+    },
+    {
+      "name": "McDonnell Douglas MD-11",
+      "developer": "TFDi Design",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24", "p3dv4", "p3dv5"],
+      "aircraftTypes": ["MD11"]
+    },
+    {
+      "name": "McDonnell Douglas MD-11F",
+      "developer": "TFDi Design",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24", "p3dv4", "p3dv5"],
+      "aircraftTypes": ["MD11"]
+    },
+    {
+      "name": "McDonnell Douglas MD-82",
+      "developer": "Leonardo Software House",
+      "types": ["aircraft"],
+      "flightsims": ["msfs20", "msfs24"],
+      "aircraftTypes": ["MD82"]
+    },
+    {
+      "name": "Nairobi Jomo Kenyatta",
+      "developer": "Eagle-Tech Design",
+      "types": ["local_scenery"],
+      "flightsims": ["xp12"]
     },
     {
       "name": "Nuuk",
+      "developer": "AeroX Simulations",
+      "types": ["local_scenery"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Ortho4XP",
+      "developer": "oscarpilote",
+      "types": ["mesh_terrain"],
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "ReShade",
+      "developer": "ReShade",
+      "types": ["visual_enhancement"],
+      "flightsims": ["msfs20", "msfs24", "p3dv4", "p3dv5", "xp11", "xp12"]
+    },
+    {
+      "name": "SharedFlight",
+      "developer": "SharedFlight",
+      "types": ["local_scenery"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "SimFX",
+      "developer": "Parallel 42",
+      "types": ["visual_enhancement"],
+      "flightsims": ["msfs20", "msfs24"]
+    },
+    {
+      "name": "Simple Ground Equipment & Services",
+      "developer": "XPJavelin",
+      "types": ["local_scenery"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Skycolour Enhancement",
+      "developer": "Booster1",
+      "types": ["visual_enhancement"],
+      "flightsims": ["xp12"]
+    },
+    {
+      "name": "Sydney Kingsford Smith",
+      "developer": "FlyTampa",
       "types": ["airport_scenery"],
-      "developer": "Orbx",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024"],
-      "airports": ["BGGH"]
+      "flightsims": ["msfs20", "msfs24"],
+      "airports": ["YSSY"]
     },
     {
-      "name": "Riga International",
+      "name": "Taipei Taoyuan",
+      "developer": "TaiModels",
       "types": ["airport_scenery"],
-      "developer": "Aerosoft",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024"],
-      "airports": ["EVRA"]
+      "flightsims": ["xp11", "xp12"],
+      "airports": ["RCTP"]
     },
     {
-      "name": "Paris Charles de Gaulle",
-      "types": ["airport_scenery"],
-      "developer": "Aerosoft",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024", "xp12"],
-      "airports": ["LFPG"]
+      "name": "Tupolev Tu-154B2",
+      "developer": "Masterskaya",
+      "types": ["aircraft"],
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["T154"]
     },
     {
-      "name": "Budapest Liszt Ferenc",
-      "types": ["airport_scenery"],
-      "developer": "iniBuilds",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024"],
-      "airports": ["LHBP"]
+      "name": "Tupolev Tu-154M",
+      "developer": "Felis",
+      "types": ["aircraft"],
+      "flightsims": ["xp12"]
     },
     {
-      "name": "Baltic Capitals",
-      "types": ["airport_scenery"],
-      "developer": "Orbx",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024", "xp11", "xp12"],
-      "airports": ["EYVI", "EVRA"]
+      "name": "VisualXP Ultimate",
+      "developer": "SimAdditions",
+      "types": ["visual_enhancement"],
+      "flightsims": ["xp12"]
     },
     {
-      "name": "FSLTL Traffic",
-      "types": ["ai_traffic"],
-      "developer": "FSLTL",
-      "pricing": "freeware",
-      "flightsims": ["msfs2020", "msfs2024"]
+      "name": "X-Plane Map Enhancement",
+      "developer": "derekhe",
+      "types": ["miscellaneous"],
+      "flightsims": ["xp11", "xp12"]
     },
     {
-      "name": "Active Sky",
-      "types": ["weather_engine"],
-      "developer": "HiFi Simulation",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "msfs2024", "p3d"]
-    },
-    {
-      "name": "Weather Force",
-      "types": ["weather_engine"],
-      "developer": "REX Simulations",
-      "pricing": "payware",
-      "flightsims": ["msfs2020", "p3d"]
-    },
-    {
-      "name": "Global Buildings",
+      "name": "X-World",
+      "developer": "simHeaven",
       "types": ["global_scenery"],
-      "developer": "Orbx",
-      "pricing": "payware",
-      "flightsims": ["xp11", "xp12", "p3d"]
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "XPRealistic Pro",
+      "developer": "rkApps",
+      "types": ["visual_enhancement"],
+      "flightsims": ["xp11", "xp12"]
     }
   ],
   "groups": [
     {
-      "name": "Fenix A320 family",
+      "name": "737NG",
       "kind": "family",
       "addons": [
         {
-          "name": "A319",
-          "developer": "Fenix Simulations"
+          "name": "Boeing 737-700",
+          "developer": "LevelUp"
         },
         {
-          "name": "A320",
-          "developer": "Fenix Simulations"
+          "name": "Boeing 737-800",
+          "developer": "LevelUp"
         },
         {
-          "name": "A321",
-          "developer": "Fenix Simulations"
+          "name": "Boeing 737-900",
+          "developer": "LevelUp"
+        },
+        {
+          "name": "Boeing 737-600",
+          "developer": "LevelUp"
         }
       ]
     }
   ],
   "airlines": [
     {
-      "icao": "FIN",
-      "iata": "AY",
-      "callsign": "FINNAIR",
-      "name": "Finnair"
-    },
-    {
-      "icao": "KLM",
-      "iata": "KL",
-      "callsign": "KLM",
-      "name": "KLM"
-    },
-    {
-      "icao": "BAW",
-      "iata": "BA",
-      "callsign": "SPEEDBIRD",
-      "name": "British Airways",
-      "legalName": "British Airways plc",
-      "country": "GB",
-      "type": "scheduled",
+      "name": "223rd Flight Unit, State Airline",
+      "country": "RU",
+      "type": "government",
       "designators": [
         {
-          "icao": "SHT",
-          "callsign": "SHUTTLE",
-          "note": "UK domestic shuttle"
+          "icao": "CHD",
+          "callsign": "CHKALOVSK-AVIA",
+          "primary": true
         }
       ]
     },
     {
-      "icao": "CFE",
-      "iata": "BA",
-      "callsign": "FLYER",
-      "name": "BA CityFlyer",
-      "legalName": "BA Cityflyer Limited",
+      "name": "Aegean",
+      "legalName": "Aegean Airlines S.A.",
+      "country": "GR",
+      "type": "scheduled",
+      "foundedYear": 1995,
+      "designators": [
+        {
+          "icao": "AEE",
+          "callsign": "AEGEAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "A3",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Aegean Cronus Airlines",
+          "validFrom": "2001-03-01"
+        }
+      ]
+    },
+    {
+      "name": "Aer Lingus",
+      "country": "IE",
+      "type": "scheduled",
+      "foundedYear": 1936,
+      "designators": [
+        {
+          "icao": "EIN",
+          "callsign": "SHAMROCK",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "EI",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Aeroflot",
+      "legalName": "PJSC Aeroflot – Russian Airlines",
+      "country": "RU",
+      "type": "scheduled",
+      "foundedYear": 1932,
+      "designators": [
+        {
+          "icao": "AFL",
+          "callsign": "AEROFLOT",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "SU",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Aeroflot – Russian International Airlines",
+          "validFrom": "1992-07-28",
+          "validTo": "2000-06-24"
+        }
+      ]
+    },
+    {
+      "name": "AeroLogic",
+      "legalName": "AeroLogic GmbH",
+      "country": "DE",
+      "type": "cargo",
+      "foundedYear": 2009,
+      "parent": "Lufthansa Cargo",
+      "designators": [
+        {
+          "icao": "BOX",
+          "callsign": "GERMAN CARGO",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "3S",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Blitz 07-343 GmbH",
+          "validFrom": "2007-09-12",
+          "validTo": "2008-01-09"
+        }
+      ]
+    },
+    {
+      "name": "Air Canada",
+      "legalName": "Air Canada",
+      "country": "CA",
+      "type": "scheduled",
+      "foundedYear": 1937,
+      "designators": [
+        {
+          "icao": "ACA",
+          "callsign": "AIR CANADA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "AC",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Trans-Canada Air Lines",
+          "validTo": "1965-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Air China",
+      "legalName": "Air China Limited",
+      "country": "CN",
+      "type": "scheduled",
+      "foundedYear": 1988,
+      "designators": [
+        {
+          "icao": "CCA",
+          "callsign": "AIR CHINA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "CA",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Air Europa",
+      "legalName": "Air Europa Líneas Aéreas, S.A.U.",
+      "country": "ES",
+      "type": "scheduled",
+      "foundedYear": 1986,
+      "designators": [
+        {
+          "icao": "AEA",
+          "callsign": "EUROPA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "UX",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Air España S.A."
+        }
+      ]
+    },
+    {
+      "name": "Air France",
+      "legalName": "Société Air France, S.A.",
+      "country": "FR",
+      "type": "scheduled",
+      "foundedYear": 1933,
+      "designators": [
+        {
+          "icao": "AFR",
+          "callsign": "AIRFRANS",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "AF",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Compagnie Nationale Air France",
+          "validFrom": "1948-06-16"
+        }
+      ]
+    },
+    {
+      "name": "Air Greenland",
+      "designators": [
+        {
+          "icao": "GRL",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Air India",
+      "legalName": "Air India Limited",
+      "country": "IN",
+      "type": "scheduled",
+      "foundedYear": 1932,
+      "designators": [
+        {
+          "icao": "AIC",
+          "callsign": "AIRINDIA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "AI",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Tata Air Services",
+          "validFrom": "1938-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Tata Airlines",
+          "validTo": "1946-07-29"
+        },
+        {
+          "kind": "brand",
+          "name": "Air India International",
+          "validFrom": "1953-01-01",
+          "validTo": "1962-06-08"
+        },
+        {
+          "kind": "legal",
+          "name": "Air India International Limited",
+          "validFrom": "1953-01-01",
+          "validTo": "1962-06-08"
+        }
+      ]
+    },
+    {
+      "name": "Air New Zealand",
+      "legalName": "Air New Zealand Limited",
+      "country": "NZ",
+      "type": "scheduled",
+      "foundedYear": 1940,
+      "designators": [
+        {
+          "icao": "ANZ",
+          "callsign": "NEW ZEALAND",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "NZ",
+          "primary": true,
+          "validFrom": "1978-04-01"
+        },
+        {
+          "iata": "TE",
+          "validTo": "1990-01-01"
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Tasman Empire Airways Limited",
+          "validFrom": "1940-04-26",
+          "validTo": "1965-04-01"
+        },
+        {
+          "kind": "brand",
+          "name": "TEAL",
+          "validTo": "1965-04-01"
+        }
+      ]
+    },
+    {
+      "name": "Air Peace",
+      "designators": [
+        {
+          "icao": "APK",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Air Serbia",
+      "legalName": "Air SERBIA a.d. Beograd",
+      "country": "RS",
+      "type": "scheduled",
+      "foundedYear": 2013,
+      "designators": [
+        {
+          "icao": "ASL",
+          "callsign": "AIR SERBIA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "JU",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Jat Airways",
+          "validFrom": "2003-01-01",
+          "validTo": "2013-10-01"
+        }
+      ]
+    },
+    {
+      "name": "airBaltic",
+      "designators": [
+        {
+          "icao": "BTI",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Airbus Commercial Aircraft",
+      "legalName": "Airbus SAS",
+      "country": "FR",
+      "designators": [
+        {
+          "icao": "AIB",
+          "callsign": "AIRBUS INDUSTRIE",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "VK",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Airbus Industrie GIE",
+          "validFrom": "1970-01-01",
+          "validTo": "2001-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Alaska Airlines",
+      "country": "US",
+      "type": "scheduled",
+      "foundedYear": 1932,
+      "designators": [
+        {
+          "icao": "ASA",
+          "callsign": "ALASKA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "AS",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Star Air Service",
+          "validTo": "1937-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Star Air Lines",
+          "validFrom": "1937-01-01",
+          "validTo": "1942-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Alaska Star Airlines",
+          "validFrom": "1942-01-01",
+          "validTo": "1944-05-02"
+        }
+      ]
+    },
+    {
+      "name": "All Nippon Airways",
+      "legalName": "All Nippon Airways Co., Ltd.",
+      "country": "JP",
+      "type": "scheduled",
+      "foundedYear": 1953,
+      "designators": [
+        {
+          "icao": "ANA",
+          "callsign": "ALL NIPPON",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "NH",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Japan Helicopter and Airplane Transportation Co.",
+          "validFrom": "1952-12-27",
+          "validTo": "1957-12-01"
+        }
+      ]
+    },
+    {
+      "name": "American Airlines",
+      "legalName": "American Airlines, Inc.",
+      "country": "US",
+      "type": "scheduled",
+      "foundedYear": 1930,
+      "designators": [
+        {
+          "icao": "AAL",
+          "callsign": "AMERICAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "AA",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "American Airways",
+          "validFrom": "1930-01-01",
+          "validTo": "1934-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Ansett Australia",
+      "designators": [
+        {
+          "icao": "AAA",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Ariana Afghan Airlines",
+      "designators": [
+        {
+          "icao": "AFG",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Asiana Airlines",
+      "country": "KR",
+      "type": "scheduled",
+      "foundedYear": 1988,
+      "parent": "Korean Air",
+      "designators": [
+        {
+          "icao": "AAR",
+          "callsign": "ASIANA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "OZ",
+          "primary": true
+        }
+      ],
+      "relations": [
+        {
+          "kind": "merged_into",
+          "airline": "Korean Air",
+          "validFrom": "2024-12-12"
+        }
+      ]
+    },
+    {
+      "name": "Atlas Air",
+      "legalName": "Atlas Air, Inc.",
+      "country": "US",
+      "type": "cargo",
+      "foundedYear": 1992,
+      "designators": [
+        {
+          "icao": "GTI",
+          "callsign": "GIANT",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "5Y",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Austrian Airlines",
+      "legalName": "Austrian Airlines AG",
+      "country": "AT",
+      "type": "scheduled",
+      "foundedYear": 1958,
+      "parent": "Lufthansa",
+      "designators": [
+        {
+          "icao": "AUA",
+          "callsign": "AUSTRIAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "OS",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Austrian Airlines Österreichische Luftverkehrs Aktiengesellschaft"
+        }
+      ]
+    },
+    {
+      "name": "Belavia",
+      "legalName": "Joint Stock Company \"Belavia Belarusian Airlines\"",
+      "country": "BY",
+      "type": "scheduled",
+      "foundedYear": 1996,
+      "designators": [
+        {
+          "icao": "BRU",
+          "callsign": "BELARUS AVIA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "B2",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "РУП «Нацыянальная авіякампанія „Белавія“»",
+          "validFrom": "1996-03-05",
+          "validTo": "2014-01-29"
+        }
+      ]
+    },
+    {
+      "name": "British Airways",
       "country": "GB",
+      "type": "scheduled",
+      "designators": [
+        {
+          "icao": "BAW",
+          "callsign": "SPEEDBIRD",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "BA",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "British Airways plc",
+          "validFrom": "1974-03-13"
+        }
+      ]
+    },
+    {
+      "name": "Cathay Pacific",
+      "legalName": "Cathay Pacific Airways Limited",
+      "country": "HK",
+      "type": "scheduled",
+      "foundedYear": 1946,
+      "designators": [
+        {
+          "icao": "CPA",
+          "callsign": "CATHAY",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "CX",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Central Airlines",
+      "country": "CN",
+      "type": "cargo",
+      "foundedYear": 2020,
+      "designators": [
+        {
+          "icao": "HLF",
+          "callsign": "HOMELAND",
+          "primary": true,
+          "validFrom": "2019-10-10"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "I9",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Homeland Airlines"
+        }
+      ]
+    },
+    {
+      "name": "China Airlines",
+      "country": "TW",
+      "type": "scheduled",
+      "foundedYear": 1959,
+      "designators": [
+        {
+          "icao": "CAL",
+          "callsign": "DYNASTY",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "CI",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "China Eastern",
+      "legalName": "China Eastern Airlines Corporation Limited",
+      "country": "CN",
+      "type": "scheduled",
+      "foundedYear": 1988,
+      "designators": [
+        {
+          "icao": "CES",
+          "callsign": "CHINA EASTERN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "MU",
+          "primary": true,
+          "validFrom": "1990-04-01"
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "中国东方航空公司",
+          "validFrom": "1988-01-01",
+          "validTo": "1995-01-01"
+        }
+      ]
+    },
+    {
+      "name": "China Southern",
+      "legalName": "China Southern Airlines Co., Ltd.",
+      "country": "CN",
+      "type": "scheduled",
+      "foundedYear": 1988,
+      "designators": [
+        {
+          "icao": "CSN",
+          "callsign": "CHINA SOUTHERN",
+          "primary": true
+        },
+        {
+          "icao": "CSG",
+          "callsign": "SOUTHERN CARGO",
+          "note": "Cargo flights"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "CZ",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Condor",
+      "legalName": "Condor Flugdienst GmbH",
+      "country": "DE",
+      "type": "scheduled",
+      "foundedYear": 1956,
+      "designators": [
+        {
+          "icao": "CFG",
+          "callsign": "CONDOR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "DE",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Deutsche Flugdienst GmbH",
+          "validFrom": "1955-12-21",
+          "validTo": "1961-11-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Thomas Cook powered by Condor",
+          "validFrom": "2003-03-01",
+          "validTo": "2004-01-23"
+        }
+      ]
+    },
+    {
+      "name": "Copa Airlines",
+      "designators": [
+        {
+          "icao": "CMP",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Delta Air Lines",
+      "legalName": "Delta Air Lines, Inc.",
+      "country": "US",
+      "type": "scheduled",
+      "foundedYear": 1925,
+      "designators": [
+        {
+          "icao": "DAL",
+          "callsign": "DELTA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "DL",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Huff Daland Dusters, Inc.",
+          "validFrom": "1925-03-02"
+        },
+        {
+          "kind": "legal",
+          "name": "Delta Air Service",
+          "validFrom": "1928-12-03",
+          "validTo": "1930-12-31"
+        },
+        {
+          "kind": "legal",
+          "name": "Delta Air Corporation",
+          "validFrom": "1930-12-31",
+          "validTo": "1945-01-01"
+        }
+      ]
+    },
+    {
+      "name": "DHL Air",
+      "legalName": "DHL Air (UK) Limited",
+      "country": "GB",
+      "type": "cargo",
+      "foundedYear": 1983,
+      "designators": [
+        {
+          "icao": "DHK",
+          "callsign": "WORLD EXPRESS",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "D0",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Elan Air Freight",
+          "validFrom": "1982-10-11",
+          "validTo": "1989-05-16"
+        },
+        {
+          "kind": "brand",
+          "name": "Elan Air",
+          "validTo": "1989-05-16"
+        }
+      ]
+    },
+    {
+      "name": "Discover Airlines",
+      "legalName": "EW Discover GmbH",
+      "country": "DE",
+      "type": "scheduled",
+      "foundedYear": 2021,
+      "parent": "Lufthansa",
+      "designators": [
+        {
+          "icao": "OCN",
+          "callsign": "OCEAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "4Y",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Eurowings Discover",
+          "validFrom": "2021-01-01",
+          "validTo": "2023-09-05"
+        }
+      ]
+    },
+    {
+      "name": "easyJet",
+      "legalName": "EasyJet plc",
+      "country": "GB",
+      "type": "scheduled",
+      "foundedYear": 1995,
+      "designators": [
+        {
+          "icao": "EZY",
+          "callsign": "EASY",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "U2",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Edelweiss Air",
+      "legalName": "Edelweiss Air AG",
+      "country": "CH",
+      "type": "scheduled",
+      "foundedYear": 1996,
+      "parent": "Swiss International Air Lines",
+      "designators": [
+        {
+          "icao": "EDW",
+          "callsign": "EDELWEISS",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "WK",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Emirates",
+      "country": "AE",
+      "type": "scheduled",
+      "foundedYear": 1985,
+      "designators": [
+        {
+          "icao": "UAE",
+          "callsign": "EMIRATES",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "EK",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Ethiopian Airlines",
+      "country": "ET",
+      "type": "scheduled",
+      "foundedYear": 1946,
+      "designators": [
+        {
+          "icao": "ETH",
+          "callsign": "ETHIOPIAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "ET",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Ethiopian Air Lines",
+          "validFrom": "1945-12-21",
+          "validTo": "1965-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Etihad Airways",
+      "country": "AE",
+      "type": "scheduled",
+      "foundedYear": 2003,
+      "designators": [
+        {
+          "icao": "ETD",
+          "callsign": "ETIHAD",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "EY",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "European Air Transport",
+      "legalName": "European Air Transport N.V.",
+      "country": "BE",
+      "type": "cargo",
+      "foundedYear": 1972,
+      "ceasedYear": 2010,
+      "designators": [
+        {
+          "icao": "BCS",
+          "callsign": "POSTMAN",
+          "primary": true,
+          "validTo": "2010-03-26"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "QY",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Eurowings",
+      "legalName": "Eurowings GmbH",
+      "country": "DE",
+      "type": "scheduled",
+      "foundedYear": 1994,
+      "parent": "Lufthansa",
+      "designators": [
+        {
+          "icao": "EWG",
+          "callsign": "EUROWINGS",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "EW",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Eurowings Luftverkehrs AG",
+          "validFrom": "1993-01-01",
+          "validTo": "2011-11-01"
+        }
+      ]
+    },
+    {
+      "name": "EVA Air",
+      "legalName": "EVA Airways Corporation",
+      "country": "TW",
+      "type": "scheduled",
+      "foundedYear": 1991,
+      "designators": [
+        {
+          "icao": "EVA",
+          "callsign": "EVA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "BR",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "FedEx Express",
+      "country": "US",
+      "type": "cargo",
+      "foundedYear": 1973,
+      "designators": [
+        {
+          "icao": "FDX",
+          "callsign": "FEDEX",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "FX",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Federal Express",
+          "validFrom": "1971-06-18",
+          "validTo": "1994-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "FedEx",
+          "validFrom": "1994-01-01",
+          "validTo": "2000-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Federal Express Corporation",
+          "validFrom": "1971-06-18"
+        }
+      ]
+    },
+    {
+      "name": "Fiji Airways",
+      "country": "FJ",
+      "type": "scheduled",
+      "foundedYear": 1951,
+      "designators": [
+        {
+          "icao": "FJI",
+          "callsign": "FIJI",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "FJ",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Air Pacific",
+          "validTo": "2013-06-27"
+        },
+        {
+          "kind": "legal",
+          "name": "Katafaga Estates Ltd.",
+          "validFrom": "1947-01-01",
+          "validTo": "1951-09-01"
+        }
+      ]
+    },
+    {
+      "name": "Finnair",
+      "legalName": "Finnair Oyj",
+      "country": "FI",
+      "type": "scheduled",
+      "foundedYear": 1923,
+      "designators": [
+        {
+          "icao": "FIN",
+          "callsign": "FINNAIR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "AY",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Aero O/Y",
+          "validFrom": "1923-11-01",
+          "validTo": "1953-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Aero O/Y",
+          "validFrom": "1923-11-01",
+          "validTo": "1968-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Finnair Oy",
+          "validFrom": "1968-01-01",
+          "validTo": "1997-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Garuda Indonesia",
+      "legalName": "PT Garuda Indonesia (Persero) Tbk",
+      "country": "ID",
+      "type": "scheduled",
+      "foundedYear": 1949,
+      "designators": [
+        {
+          "icao": "GIA",
+          "callsign": "INDONESIA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "GA",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Indonesian Airways",
+          "validFrom": "1949-01-26",
+          "validTo": "1949-12-28"
+        },
+        {
+          "kind": "brand",
+          "name": "Garuda Indonesian Airways",
+          "validFrom": "1949-12-28",
+          "validTo": "1985-01-01"
+        }
+      ]
+    },
+    {
+      "name": "German Air and Space Force",
+      "country": "DE",
+      "type": "military",
+      "foundedYear": 1956,
+      "designators": [
+        {
+          "icao": "GAF",
+          "callsign": "GERMAN AIR FORCE",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "German Air Force",
+          "validTo": "2026-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Gulf Air",
+      "designators": [
+        {
+          "icao": "GFA",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Hi Fly Malta",
+      "country": "MT",
+      "type": "charter",
+      "foundedYear": 2013,
+      "designators": [
+        {
+          "icao": "HFM",
+          "callsign": "MOONRAKER",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "5M",
+          "primary": true
+        },
+        {
+          "iata": "3L"
+        }
+      ]
+    },
+    {
+      "name": "Iberia",
+      "legalName": "Iberia Líneas Aéreas de España, S.A. Operadora, Sociedad Unipersonal",
+      "country": "ES",
+      "type": "scheduled",
+      "foundedYear": 1927,
+      "designators": [
+        {
+          "icao": "IBE",
+          "callsign": "IBERIA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "IB",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Iberia, Compañía Aérea de Transporte",
+          "validFrom": "1927-06-28"
+        }
+      ]
+    },
+    {
+      "name": "Iberojet",
+      "legalName": "Evelop Airlines, S.L.",
+      "country": "ES",
+      "type": "charter",
+      "foundedYear": 2013,
+      "designators": [
+        {
+          "icao": "EVE",
+          "callsign": "EVELOP",
+          "primary": true,
+          "validFrom": "2013-11-30"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "E9",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "evelop!"
+        }
+      ]
+    },
+    {
+      "name": "Icelandair",
+      "legalName": "Icelandair ehf.",
+      "country": "IS",
+      "type": "scheduled",
+      "foundedYear": 1938,
+      "designators": [
+        {
+          "icao": "ICE",
+          "callsign": "ICEAIR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "FI",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Flugfélag Akureyrar",
+          "validFrom": "1938-01-01",
+          "validTo": "1940-03-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Flugfélag Íslands",
+          "validFrom": "1940-03-01",
+          "validTo": "1979-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Iceland Airways"
+        }
+      ]
+    },
+    {
+      "name": "ITA Airways",
+      "legalName": "Italia Trasporto Aereo S.p.A.",
+      "country": "IT",
+      "type": "scheduled",
+      "foundedYear": 2021,
+      "designators": [
+        {
+          "icao": "ITY",
+          "callsign": "ITARROW",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "AZ",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Japan Airlines",
+      "legalName": "Japan Airlines Co., Ltd.",
+      "country": "JP",
+      "type": "scheduled",
+      "foundedYear": 1951,
+      "designators": [
+        {
+          "icao": "JAL",
+          "callsign": "JAPAN AIR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "JL",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Japan Airlines International",
+          "validFrom": "2004-04-01",
+          "validTo": "2011-04-01"
+        }
+      ]
+    },
+    {
+      "name": "Japan Airlines Domestic",
+      "designators": [
+        {
+          "icao": "JLJ",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Jet2",
+      "legalName": "Jet2.com Limited",
+      "country": "GB",
+      "type": "scheduled",
+      "foundedYear": 1983,
+      "designators": [
+        {
+          "icao": "EXS",
+          "callsign": "CHANNEX",
+          "primary": true,
+          "validFrom": "2006-01-01"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "LS",
+          "primary": true,
+          "validFrom": "2006-01-01"
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Channel Express",
+          "validTo": "2003-01-01"
+        }
+      ]
+    },
+    {
+      "name": "JetBlue Airways",
+      "legalName": "JetBlue Airways Corporation",
+      "country": "US",
+      "type": "scheduled",
+      "foundedYear": 2000,
+      "designators": [
+        {
+          "icao": "JBU",
+          "callsign": "JETBLUE",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "B6",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "New Air"
+        }
+      ]
+    },
+    {
+      "name": "Jetstar",
+      "legalName": "Jetstar Airways Pty Ltd",
+      "country": "AU",
+      "type": "scheduled",
+      "foundedYear": 2004,
+      "parent": "Qantas",
+      "designators": [
+        {
+          "icao": "JST",
+          "callsign": "JETSTAR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "JQ",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Jetstar Japan",
+      "legalName": "Jetstar Japan Co., Ltd.",
+      "country": "JP",
+      "type": "scheduled",
+      "foundedYear": 2012,
+      "parent": "Japan Airlines",
+      "designators": [
+        {
+          "icao": "JJP",
+          "callsign": "ORANGE LINER",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "GK",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Juneyao Air",
+      "legalName": "Shanghai Juneyao Airlines Co. Ltd.",
+      "country": "CN",
+      "type": "scheduled",
+      "foundedYear": 2006,
+      "designators": [
+        {
+          "icao": "DKH",
+          "callsign": "AIR JUNEYAO",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "HO",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Juneyao Airlines"
+        },
+        {
+          "kind": "brand",
+          "name": "Junyao Airlines"
+        }
+      ]
+    },
+    {
+      "name": "KLM Royal Dutch Airlines",
+      "legalName": "Koninklijke Luchtvaart Maatschappij N.V.",
+      "country": "NL",
+      "type": "scheduled",
+      "foundedYear": 1920,
+      "designators": [
+        {
+          "icao": "KLM",
+          "callsign": "KLM",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "KL",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Koninklijke Luchtvaart Maatschappij voor Nederland en Koloniën",
+          "validFrom": "1919-10-07"
+        }
+      ]
+    },
+    {
+      "name": "KM Malta Airlines",
+      "legalName": "KM Malta Airlines Ltd",
+      "country": "MT",
+      "type": "scheduled",
+      "foundedYear": 2024,
+      "designators": [
+        {
+          "icao": "KMM",
+          "callsign": "SKY KNIGHT",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "KM",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Korean Air",
+      "legalName": "Korean Air Lines Co., Ltd.",
+      "country": "KR",
+      "type": "scheduled",
+      "foundedYear": 1969,
+      "designators": [
+        {
+          "icao": "KAL",
+          "callsign": "KOREAN AIR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "KE",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Korean Air Lines",
+          "validFrom": "1969-03-01",
+          "validTo": "1984-03-01"
+        }
+      ]
+    },
+    {
+      "name": "LATAM Airlines",
+      "country": "CL",
+      "type": "scheduled",
+      "foundedYear": 1932,
+      "designators": [
+        {
+          "icao": "LAN",
+          "callsign": "LAN CHILE",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "LA",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Línea Aérea Nacional"
+        },
+        {
+          "kind": "brand",
+          "name": "LAN Chile",
+          "validTo": "2004-06-17"
+        },
+        {
+          "kind": "brand",
+          "name": "LAN Airlines",
+          "validFrom": "2004-06-17",
+          "validTo": "2016-05-05"
+        }
+      ]
+    },
+    {
+      "name": "LOT Polish Airlines",
+      "legalName": "Polskie Linie Lotnicze LOT S.A.",
+      "country": "PL",
+      "type": "scheduled",
+      "foundedYear": 1929,
+      "designators": [
+        {
+          "icao": "LOT",
+          "callsign": "LOT",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "LO",
+          "primary": true,
+          "validFrom": "1930-01-01"
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Linje Lotnicze LOT Sp. z o.o.",
+          "validFrom": "1928-12-29",
+          "validTo": "1929-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Polskie Linje Lotnicze 'LOT'",
+          "validFrom": "1929-01-01",
+          "validTo": "1938-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Polskie Linie Lotnicze 'LOT'",
+          "validFrom": "1938-01-01",
+          "validTo": "1945-03-10"
+        },
+        {
+          "kind": "legal",
+          "name": "Przedsiębiorstwo Państwowe Polskie Linie Lotnicze 'LOT'",
+          "validFrom": "1945-03-10"
+        }
+      ]
+    },
+    {
+      "name": "Lufthansa",
+      "legalName": "Deutsche Lufthansa AG",
+      "country": "DE",
+      "type": "scheduled",
+      "foundedYear": 1955,
+      "designators": [
+        {
+          "icao": "DLH",
+          "callsign": "LUFTHANSA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "LH",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Aktiengesellschaft für Luftverkehrsbedarf",
+          "validFrom": "1953-01-06",
+          "validTo": "1954-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Lufthansa Cargo",
+      "legalName": "Lufthansa Cargo AG",
+      "country": "DE",
+      "type": "cargo",
+      "foundedYear": 1994,
+      "parent": "Lufthansa",
+      "designators": [
+        {
+          "icao": "GEC",
+          "callsign": "LUFTHANSA CARGO",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "LH",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Maersk Air Cargo",
+      "country": "DK",
+      "type": "cargo",
+      "foundedYear": 1987,
+      "designators": [
+        {
+          "icao": "SRR",
+          "callsign": "WHITESTAR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "DJ",
+          "primary": true
+        },
+        {
+          "iata": "S6"
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Star Air",
+          "validTo": "2022-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Star Air A/S",
+          "validFrom": "1987-09-01",
+          "validTo": "1991-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Star Air I/S",
+          "validFrom": "1991-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Mahan Air",
+      "designators": [
+        {
+          "icao": "IRM",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Malaysia Airlines",
+      "legalName": "Malaysia Airlines Berhad",
+      "country": "MY",
+      "type": "scheduled",
+      "foundedYear": 1972,
+      "designators": [
+        {
+          "icao": "MAS",
+          "callsign": "MALAYSIAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "MH",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Malaysian Airline System"
+        },
+        {
+          "kind": "legal",
+          "name": "Malaysian Airline System Berhad",
+          "validTo": "2015-09-01"
+        }
+      ]
+    },
+    {
+      "name": "Malév Hungarian Airlines",
+      "designators": [
+        {
+          "icao": "MAH",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Mavi Gök Airlines",
+      "designators": [
+        {
+          "icao": "MGH",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Middle East Airlines",
+      "designators": [
+        {
+          "icao": "MEA",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Nok Air",
+      "legalName": "Nok Airlines Public Company Limited",
+      "country": "TH",
+      "type": "scheduled",
+      "foundedYear": 2004,
+      "designators": [
+        {
+          "icao": "NOK",
+          "callsign": "NOK AIR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "DD",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Sky Asia Co. Ltd.",
+          "validFrom": "2004-02-10",
+          "validTo": "2006-01-16"
+        },
+        {
+          "kind": "legal",
+          "name": "Nok Airlines Company Limited",
+          "validFrom": "2006-01-16",
+          "validTo": "2013-01-18"
+        }
+      ]
+    },
+    {
+      "name": "Norwegian",
+      "legalName": "Norwegian Air Shuttle ASA",
+      "country": "NO",
+      "type": "scheduled",
+      "foundedYear": 1993,
+      "designators": [
+        {
+          "icao": "NOZ",
+          "callsign": "NORDIC",
+          "primary": true,
+          "validFrom": "2022-03-01"
+        },
+        {
+          "icao": "NOZ",
+          "callsign": "NORSEMAN",
+          "validFrom": "2021-10-31",
+          "validTo": "2022-03-01"
+        },
+        {
+          "icao": "NAX",
+          "callsign": "NOR SHUTTLE",
+          "validTo": "2021-10-31"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "DY",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Norwegian Air Shuttle",
+          "validTo": "2002-09-01"
+        }
+      ]
+    },
+    {
+      "name": "Norwegian Air Sweden",
+      "legalName": "Norwegian Air Sweden AOC AB",
+      "country": "SE",
+      "type": "scheduled",
+      "foundedYear": 2018,
+      "parent": "Norwegian",
+      "designators": [
+        {
+          "icao": "NSZ",
+          "callsign": "REDNOSE",
+          "primary": true,
+          "validFrom": "2021-03-01"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "D8",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Oasis Hong Kong Airlines",
+      "designators": [
+        {
+          "icao": "OHK",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Okay Airways",
+      "designators": [
+        {
+          "icao": "OKA",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Pakistan International Airlines",
+      "country": "PK",
+      "type": "scheduled",
+      "foundedYear": 1955,
+      "designators": [
+        {
+          "icao": "PIA",
+          "callsign": "PAKISTAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "PK",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Polar Airlines",
+      "designators": [
+        {
+          "icao": "RKA",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Pulkovo Aviation Enterprise",
+      "designators": [
+        {
+          "icao": "PLK",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Qantas",
+      "legalName": "Qantas Airways Limited",
+      "country": "AU",
+      "type": "scheduled",
+      "foundedYear": 1922,
+      "designators": [
+        {
+          "icao": "QFA",
+          "callsign": "QANTAS",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "QF",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Queensland and Northern Territory Aerial Services Limited"
+        },
+        {
+          "kind": "legal",
+          "name": "Qantas Empire Airways Limited"
+        }
+      ]
+    },
+    {
+      "name": "Qatar Airways",
+      "legalName": "Qatar Airways Company Q.C.S.C.",
+      "country": "QA",
+      "type": "scheduled",
+      "foundedYear": 1994,
+      "designators": [
+        {
+          "icao": "QTR",
+          "callsign": "QATARI",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "QR",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Rossiya - Special Flight Detachment",
+      "country": "RU",
+      "type": "government",
+      "foundedYear": 1956,
+      "designators": [
+        {
+          "icao": "RSD",
+          "callsign": "STATE AERO",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Ryanair",
+      "legalName": "Ryanair DAC",
+      "country": "IE",
+      "type": "scheduled",
+      "foundedYear": 1985,
+      "designators": [
+        {
+          "icao": "RYR",
+          "callsign": "RYANAIR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "FR",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Danren Enterprises",
+          "validFrom": "1984-11-28"
+        }
+      ]
+    },
+    {
+      "name": "S7 Airlines",
+      "legalName": "JSC Siberia Airlines",
+      "country": "RU",
+      "type": "scheduled",
+      "foundedYear": 1992,
+      "designators": [
+        {
+          "icao": "SBI",
+          "callsign": "SIBERIAN AIRLINES",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "S7",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Siberia Airlines",
+          "validFrom": "1992-05-06",
+          "validTo": "2005-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Saudia",
+      "country": "SA",
+      "type": "scheduled",
+      "foundedYear": 1945,
+      "designators": [
+        {
+          "icao": "SVA",
+          "callsign": "SAUDIA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "SV",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Saudi Arabian Airlines",
+          "validTo": "1972-04-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Saudia",
+          "validFrom": "1972-04-01",
+          "validTo": "1996-07-16"
+        },
+        {
+          "kind": "brand",
+          "name": "Saudi Arabian Airlines",
+          "validFrom": "1996-07-16",
+          "validTo": "2012-05-29"
+        }
+      ]
+    },
+    {
+      "name": "Scandinavian Airlines",
+      "country": "SE",
+      "type": "scheduled",
+      "foundedYear": 1946,
+      "designators": [
+        {
+          "icao": "SAS",
+          "callsign": "SCANDINAVIAN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "SK",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Scandinavian Airlines System"
+        }
+      ]
+    },
+    {
+      "name": "Scoot",
+      "legalName": "Scoot Pte Ltd",
+      "country": "SG",
+      "type": "scheduled",
+      "foundedYear": 2012,
+      "parent": "Singapore Airlines",
+      "designators": [
+        {
+          "icao": "TGW",
+          "callsign": "SCOOTER",
+          "primary": true,
+          "validFrom": "2017-07-01"
+        },
+        {
+          "icao": "SCO",
+          "callsign": "SCOOTER",
+          "validFrom": "2012-01-01",
+          "validTo": "2017-07-01"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "TR",
+          "primary": true,
+          "validFrom": "2017-07-01"
+        },
+        {
+          "iata": "TZ",
+          "validFrom": "2012-01-01",
+          "validTo": "2017-07-01"
+        }
+      ]
+    },
+    {
+      "name": "Silk Way West Airlines",
+      "country": "AZ",
+      "type": "cargo",
+      "foundedYear": 2012,
+      "designators": [
+        {
+          "icao": "AZG",
+          "callsign": "SILK WEST",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "7L",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Singapore Airlines",
+      "legalName": "Singapore Airlines Limited",
+      "country": "SG",
+      "type": "scheduled",
+      "foundedYear": 1972,
+      "designators": [
+        {
+          "icao": "SIA",
+          "callsign": "SINGAPORE",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "SQ",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Skymark Airlines",
+      "legalName": "Skymark Airlines Inc.",
+      "country": "JP",
+      "type": "scheduled",
+      "foundedYear": 1998,
+      "designators": [
+        {
+          "icao": "SKY",
+          "callsign": "SKYMARK",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "BC",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Skymark Airlines Co., Ltd.",
+          "validFrom": "1996-11-12",
+          "validTo": "2006-10-01"
+        }
+      ]
+    },
+    {
+      "name": "Smartwings",
+      "legalName": "Smartwings, a.s.",
+      "country": "CZ",
+      "type": "scheduled",
+      "foundedYear": 1997,
+      "designators": [
+        {
+          "icao": "TVS",
+          "callsign": "SKYTRAVEL",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "QS",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Travel Service",
+          "validTo": "2018-12-10"
+        },
+        {
+          "kind": "legal",
+          "name": "Travel Service, a.s.",
+          "validTo": "2018-12-10"
+        },
+        {
+          "kind": "legal",
+          "name": "Travel Service Airlines a.s."
+        }
+      ]
+    },
+    {
+      "name": "South African Airways",
+      "country": "ZA",
+      "type": "scheduled",
+      "foundedYear": 1934,
+      "designators": [
+        {
+          "icao": "SAA",
+          "callsign": "SPRINGBOK",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "SA",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Union Airways",
+          "validTo": "1934-02-01"
+        }
+      ]
+    },
+    {
+      "name": "Southwest Airlines",
+      "legalName": "Southwest Airlines Co.",
+      "country": "US",
+      "type": "scheduled",
+      "foundedYear": 1971,
+      "designators": [
+        {
+          "icao": "SWA",
+          "callsign": "SOUTHWEST",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "WN",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Air Southwest",
+          "validTo": "1971-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Air Southwest Co.",
+          "validTo": "1971-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Spirit Airlines",
+      "legalName": "Spirit Airlines, LLC",
+      "country": "US",
+      "type": "scheduled",
+      "foundedYear": 1983,
+      "ceasedYear": 2026,
+      "designators": [
+        {
+          "icao": "NKS",
+          "callsign": "SPIRIT WINGS",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "NK",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Charter One Airlines",
+          "validFrom": "1983-01-01",
+          "validTo": "1992-05-29"
+        },
+        {
+          "kind": "legal",
+          "name": "Spirit Airlines, Inc.",
+          "validTo": "2025-03-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Ground Air Transfer, Inc.",
+          "validFrom": "1974-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Starlux Airlines",
+      "legalName": "STARLUX Airlines Co., Ltd.",
+      "country": "TW",
+      "type": "scheduled",
+      "foundedYear": 2020,
+      "designators": [
+        {
+          "icao": "SJX",
+          "callsign": "STARWALKER",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "JX",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Sundair",
+      "designators": [
+        {
+          "icao": "SDR",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Surinam Airways",
+      "country": "SR",
+      "type": "scheduled",
+      "foundedYear": 1953,
+      "designators": [
+        {
+          "icao": "SLM",
+          "callsign": "SURINAM",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "PY",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Luchtvaartbedrijf Kappel-Van Eyck"
+        }
+      ]
+    },
+    {
+      "name": "Swiss International Air Lines",
+      "legalName": "Swiss International Air Lines AG",
+      "country": "CH",
+      "type": "scheduled",
+      "foundedYear": 2002,
+      "parent": "Lufthansa",
+      "designators": [
+        {
+          "icao": "SWR",
+          "callsign": "SWISS",
+          "primary": true,
+          "validFrom": "2002-01-01"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "LX",
+          "primary": true,
+          "validFrom": "2002-01-01"
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Crossair"
+        }
+      ]
+    },
+    {
+      "name": "TAP Air Portugal",
+      "legalName": "Transportes Aéreos Portugueses",
+      "country": "PT",
+      "type": "scheduled",
+      "foundedYear": 1946,
+      "designators": [
+        {
+          "icao": "TAP",
+          "callsign": "AIR PORTUGAL",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "TP",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Transportes Aéreos Portugueses",
+          "validFrom": "1945-03-14",
+          "validTo": "1979-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "TAP Portugal",
+          "validFrom": "2005-02-01",
+          "validTo": "2017-09-14"
+        }
+      ]
+    },
+    {
+      "name": "Thai Airways International",
+      "legalName": "Thai Airways International Public Company Limited",
+      "country": "TH",
+      "type": "scheduled",
+      "foundedYear": 1960,
+      "designators": [
+        {
+          "icao": "THA",
+          "callsign": "THAI",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "TG",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Thai International"
+        }
+      ]
+    },
+    {
+      "name": "Transavia",
+      "legalName": "Transavia Airlines C.V.",
+      "country": "NL",
+      "type": "scheduled",
+      "foundedYear": 1966,
+      "designators": [
+        {
+          "icao": "TRA",
+          "callsign": "TRANSAVIA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "HV",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Transavia Holland",
+          "validTo": "1986-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Transavia Airlines",
+          "validFrom": "1986-01-01",
+          "validTo": "2005-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "transavia.com",
+          "validFrom": "2005-01-01",
+          "validTo": "2015-01-01"
+        },
+        {
+          "kind": "legal",
+          "name": "N.V. Transavia Holland"
+        }
+      ]
+    },
+    {
+      "name": "TUI Airways",
+      "legalName": "TUI Airways Limited",
+      "country": "GB",
+      "type": "charter",
+      "foundedYear": 2008,
+      "designators": [
+        {
+          "icao": "TOM",
+          "callsign": "TOMJET",
+          "primary": true,
+          "validFrom": "2018-08-07"
+        },
+        {
+          "icao": "TOM",
+          "callsign": "TUI AIR",
+          "validFrom": "2017-11-01",
+          "validTo": "2018-08-06"
+        },
+        {
+          "icao": "TOM",
+          "callsign": "TOMSON",
+          "validFrom": "2004-03-31",
+          "validTo": "2017-10-31"
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "BY",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Thomson Airways",
+          "validFrom": "2009-05-01",
+          "validTo": "2017-05-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Thomson Airways Ltd.",
+          "validFrom": "2008-11-01",
+          "validTo": "2017-10-02"
+        }
+      ]
+    },
+    {
+      "name": "Turkish Airlines",
+      "legalName": "Türk Hava Yolları Anonim Ortaklığı",
+      "country": "TR",
+      "type": "scheduled",
+      "foundedYear": 1933,
+      "designators": [
+        {
+          "icao": "THY",
+          "callsign": "TURKISH",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "TK",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Havayolları Devlet İşletme İdaresi",
+          "validFrom": "1933-05-20"
+        },
+        {
+          "kind": "legal",
+          "name": "Devlet Hava Yolları Umum Müdürlüğü",
+          "validFrom": "1938-06-03",
+          "validTo": "1956-03-01"
+        },
+        {
+          "kind": "brand",
+          "name": "Turkish State Airlines",
+          "validFrom": "1933-05-20",
+          "validTo": "1935-01-01"
+        },
+        {
+          "kind": "brand",
+          "name": "General Directorate of State Airlines",
+          "validFrom": "1935-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Ukraine International Airlines",
+      "designators": [
+        {
+          "icao": "AUI",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "United Airlines",
+      "legalName": "United Airlines, Inc.",
+      "country": "US",
+      "type": "scheduled",
+      "foundedYear": 1931,
+      "designators": [
+        {
+          "icao": "UAL",
+          "callsign": "UNITED",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "UA",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "United Air Lines"
+        }
+      ]
+    },
+    {
+      "name": "United States Air Force",
+      "country": "US",
+      "type": "military"
+    },
+    {
+      "name": "UPS Airlines",
+      "country": "US",
+      "type": "cargo",
+      "foundedYear": 1988,
+      "designators": [
+        {
+          "icao": "UPS",
+          "callsign": "UPS",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "5X",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "name": "Vietnam Airlines",
+      "legalName": "Vietnam Airlines Joint Stock Company",
+      "country": "VN",
+      "type": "scheduled",
+      "foundedYear": 1956,
+      "designators": [
+        {
+          "icao": "HVN",
+          "callsign": "VIETNAM AIRLINES",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "VN",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Vietnam Civil Aviation",
+          "validFrom": "1956-01-15"
+        },
+        {
+          "kind": "legal",
+          "name": "Vietnam Airlines Corporation",
+          "validTo": "2010-06-01"
+        },
+        {
+          "kind": "legal",
+          "name": "Vietnam Airlines Company Limited",
+          "validFrom": "2010-06-01",
+          "validTo": "2015-01-01"
+        }
+      ]
+    },
+    {
+      "name": "Virgin Atlantic",
+      "legalName": "Virgin Atlantic Airways Limited",
+      "country": "GB",
+      "type": "scheduled",
+      "foundedYear": 1984,
+      "designators": [
+        {
+          "icao": "VIR",
+          "callsign": "VIRGIN",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "VS",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "British Atlantic Airways"
+        }
+      ]
+    },
+    {
+      "name": "Virgin Australia",
+      "legalName": "Virgin Australia Airlines Pty Ltd",
+      "country": "AU",
+      "type": "scheduled",
+      "foundedYear": 2000,
+      "designators": [
+        {
+          "icao": "VOZ",
+          "callsign": "VELOCITY",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "VA",
+          "primary": true,
+          "validFrom": "2013-01-01"
+        },
+        {
+          "iata": "DJ",
+          "validTo": "2013-01-01"
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Virgin Blue",
+          "validTo": "2011-05-04"
+        }
+      ]
+    },
+    {
+      "name": "West Atlantic UK",
+      "legalName": "West Atlantic UK Limited",
+      "country": "GB",
+      "type": "cargo",
+      "foundedYear": 1994,
+      "designators": [
+        {
+          "icao": "NPT",
+          "callsign": "NEPTUNE",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "brand",
+          "name": "Atlantic Airlines",
+          "validTo": "2017-10-31"
+        },
+        {
+          "kind": "legal",
+          "name": "Atlantic Airlines Limited",
+          "validFrom": "2001-03-01",
+          "validTo": "2017-10-31"
+        }
+      ]
+    },
+    {
+      "name": "Widerøe",
+      "legalName": "Widerøe's Flyveselskap AS",
+      "country": "NO",
       "type": "regional",
-      "parent": "BAW"
+      "foundedYear": 1934,
+      "parent": "Norwegian",
+      "designators": [
+        {
+          "icao": "WIF",
+          "callsign": "WIDEROE",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "WF",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Widerøe's Flyveselskap & Polarfly A/S",
+          "validFrom": "1948-01-01",
+          "validTo": "1958-07-01"
+        }
+      ]
     },
     {
-      "icao": "RYR",
-      "iata": "FR",
-      "callsign": "RYANAIR",
-      "name": "Ryanair"
+      "name": "Wizz Air",
+      "legalName": "Wizz Air Hungary Légiközlekedési Zrt.",
+      "country": "HU",
+      "type": "scheduled",
+      "foundedYear": 2004,
+      "designators": [
+        {
+          "icao": "WZZ",
+          "callsign": "WIZZ AIR",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "W6",
+          "primary": true
+        }
+      ],
+      "otherNames": [
+        {
+          "kind": "legal",
+          "name": "Wizz Air Hungary Kft.",
+          "validTo": "2019-03-31"
+        }
+      ]
     },
     {
-      "icao": "WZZ",
-      "iata": "W6",
-      "callsign": "WIZZ AIR",
-      "name": "Wizz Air"
-    },
-    {
-      "icao": "AFR",
-      "iata": "AF",
-      "callsign": "AIRFRANS",
-      "name": "Air France"
-    },
-    {
-      "icao": "GRL",
-      "iata": "GL",
-      "callsign": "GREENLAND",
-      "name": "Air Greenland"
-    },
-    {
-      "icao": "UAL",
-      "iata": "UA",
-      "callsign": "UNITED",
-      "name": "United Airlines"
-    },
-    {
-      "icao": "EZY",
-      "iata": "U2",
-      "callsign": "EASY",
-      "name": "easyJet"
-    },
-    {
-      "icao": "BTI",
-      "iata": "BT",
-      "callsign": "AIRBALTIC",
-      "name": "airBaltic"
-    },
-    {
-      "icao": "DLH",
-      "iata": "LH",
-      "callsign": "LUFTHANSA",
-      "name": "Lufthansa"
-    },
-    {
-      "icao": "ANA",
-      "iata": "NH",
-      "callsign": "ALL NIPPON",
-      "name": "All Nippon Airways"
-    },
-    {
-      "icao": "LOT",
-      "iata": "LO",
-      "callsign": "POLLOT",
-      "name": "LOT Polish Airlines"
-    },
-    {
-      "icao": "JAL",
-      "iata": "JL",
-      "callsign": "JAPANAIR",
-      "name": "Japan Airlines"
-    },
-    {
-      "icao": "EVA",
-      "iata": "BR",
-      "callsign": "EVA",
-      "name": "EVA Air"
-    },
-    {
-      "icao": "DAL",
-      "iata": "DL",
-      "callsign": "DELTA",
-      "name": "Delta Air Lines"
-    },
-    {
-      "icao": "AAL",
-      "iata": "AA",
-      "callsign": "AMERICAN",
-      "name": "American Airlines"
-    },
-    {
-      "icao": "ETH",
-      "iata": "ET",
-      "callsign": "ETHIOPIAN",
-      "name": "Ethiopian Airlines"
-    },
-    {
-      "icao": "GFA",
-      "iata": "GF",
-      "callsign": "GULF AIR",
-      "name": "Gulf Air"
-    },
-    {
-      "icao": "MEA",
-      "iata": "ME",
-      "callsign": "CEDAR JET",
-      "name": "Middle East Airlines"
-    },
-    {
-      "icao": "ASL",
-      "iata": "JU",
-      "callsign": "AIR SERBIA",
-      "name": "Air Serbia"
-    },
-    {
-      "icao": "CMP",
-      "iata": "CM",
-      "callsign": "COPA",
-      "name": "Copa Airlines"
-    },
-    {
-      "icao": "UIA",
-      "iata": "PS",
-      "callsign": "UKRAINE INTERNATIONAL",
-      "name": "Ukraine International Airlines"
+      "name": "Wizz Air Malta",
+      "country": "MT",
+      "type": "scheduled",
+      "foundedYear": 2022,
+      "parent": "Wizz Air",
+      "designators": [
+        {
+          "icao": "WMT",
+          "callsign": "WIZZ MALTA",
+          "primary": true
+        }
+      ],
+      "iataCodes": [
+        {
+          "iata": "W4",
+          "primary": true
+        }
+      ]
     }
   ]
 }
