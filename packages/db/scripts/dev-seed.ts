@@ -5,8 +5,8 @@
 //   pictures.json  pictures trimmed from a production export, with owner,
 //                  screening state and catalog references spelled out
 // References between the files use natural keys (usernames, flightsim short
-// names, aircraft name + main developer, addon names, airline ICAO codes, airport
-// idents) and are checked before anything is written.
+// names, addon name + main developer + labels, airline names, airport idents)
+// and are checked before anything is written.
 //
 // Images are mirrored from the production CDN into the MiniStack cdn bucket
 // and cached under data/seed-images, so re-runs do not download again.
@@ -72,7 +72,10 @@ type UsersData = {
 // Escalation is derived from screenings (see escalatedCondition in the web
 // app): either an explicit escalate or an accept and a reject on the same
 // picture. A final reject fills the rejection message from its reasons.
+// createdAt is left out on pictures still in the queue, they get the time of
+// the run.
 type ScreeningData = {
+  createdAt?: string;
   screener: string;
   action: (typeof screenerActionEnum.enumValues)[number];
   reasons?: string[];
@@ -81,13 +84,14 @@ type ScreeningData = {
   final: boolean;
 };
 
-// Accepted pictures carry their original createdAt. The others use
-// queuedHoursAgo instead, so the queue stays recent on every run.
+// Accepted pictures carry their original createdAt and acceptedAt. The others
+// use queuedHoursAgo instead, so the queue stays recent on every run.
 type PictureData = {
   previewUuid: string;
   image: string;
   storageVersion: number;
   createdAt?: string;
+  acceptedAt?: string;
   queuedHoursAgo?: number;
   owner: string;
   status: (typeof pictureStatusEnum.enumValues)[number];
@@ -99,7 +103,7 @@ type PictureData = {
   subcategory: PictureInsert['subcategory'];
   description: string;
   flightsim: string;
-  aircraft: { name: string; developer: string } | null;
+  aircraft: AddonRef | null;
   aircraftString: string | null;
   aircraftRegistration: string | null;
   airline: string | null;
@@ -112,7 +116,7 @@ type PictureData = {
   locationString: string | null;
   flightTime: number | null;
   flightDistance: number | null;
-  addons: string[];
+  addons: AddonRef[];
   aspectRatio: string | null;
   accentColor: string;
   previewHash: string | null;
@@ -148,7 +152,7 @@ function validate(
       .filter(({ types }) => types.includes('aircraft'))
       .map(addonKey),
   );
-  const airlines = new Set(catalog.airlines.map(({ icao }) => icao));
+  const airlines = new Set(catalog.airlines.map(({ name }) => name));
 
   const uniques: [string, string[]][] = [
     ['users.json: username', usersData.users.map(({ username }) => username)],
@@ -156,13 +160,7 @@ function validate(
     ['catalog.json: developer', catalog.developers.map(({ name }) => name)],
     ['catalog.json: addon', catalog.addons.map(addonKey)],
     ['catalog.json: addon group', catalog.groups.map(({ name }) => name)],
-    [
-      'catalog.json: airline designator',
-      catalog.airlines.flatMap(({ icao, designators = [] }) => [
-        icao,
-        ...designators.map((designator) => designator.icao),
-      ]),
-    ],
+    ['catalog.json: airline', catalog.airlines.map(({ name }) => name)],
     [
       'pictures.json: previewUuid',
       pictureData.map(({ previewUuid }) => previewUuid),
@@ -225,10 +223,23 @@ function validate(
     checkLinkSims(group.links, at);
   }
   for (const entry of catalog.airlines) {
+    const at = `catalog.json: ${entry.name}`;
     check(
       !entry.parent || airlines.has(entry.parent),
-      `catalog.json: ${entry.name} has unknown parent airline "${entry.parent}"`,
+      `${at} has unknown parent airline "${entry.parent}"`,
     );
+    for (const relation of entry.relations ?? []) {
+      check(
+        airlines.has(relation.airline),
+        `${at} has a relation to unknown airline "${relation.airline}"`,
+      );
+    }
+    for (const codes of [entry.designators, entry.iataCodes]) {
+      check(
+        (codes ?? []).filter(({ primary }) => primary).length <= 1,
+        `${at} has more than one primary code of a kind`,
+      );
+    }
   }
 
   for (const picture of pictureData) {
@@ -237,6 +248,10 @@ function validate(
       (picture.createdAt === undefined) !==
         (picture.queuedHoursAgo === undefined),
       `${at} needs exactly one of createdAt and queuedHoursAgo`,
+    );
+    check(
+      picture.acceptedAt === undefined || picture.status === 'accepted',
+      `${at} has acceptedAt but is not accepted`,
     );
     check(
       (pictureStatusEnum.enumValues as readonly string[]).includes(
@@ -266,12 +281,7 @@ function validate(
       !picture.airline || airlines.has(picture.airline),
       `${at} has unknown airline "${picture.airline}"`,
     );
-    for (const addon of picture.addons) {
-      check(
-        catalog.addons.filter(({ name }) => name === addon).length === 1,
-        `${at} has unknown or ambiguous addon "${addon}"`,
-      );
-    }
+    for (const addon of picture.addons) checkAddonRef(addon, at);
   }
 
   if (errors.length > 0) {
@@ -363,11 +373,6 @@ async function main() {
     );
 
     const catalog = await seedCatalog(tx, catalogData);
-    // Picture addons are referenced by name, unique as validated above.
-    const addonIdByName = (name: string) => {
-      const entry = catalogData.addons.find((addon) => addon.name === name)!;
-      return catalog.addonIds.get(addonKey(entry))!;
-    };
 
     const insertedUsers = await tx
       .insert(users)
@@ -438,6 +443,10 @@ async function main() {
         storageVersion: picture.storageVersion,
         createdAt: timestamp,
         queuedAt: timestamp,
+        acceptedAt:
+          picture.status === 'accepted'
+            ? (picture.acceptedAt ?? timestamp)
+            : null,
         lastModified: timestamp,
         userId: userId(picture.owner)!,
         status: picture.status,
@@ -490,6 +499,7 @@ async function main() {
     const screenings = pictureData.flatMap((picture) =>
       picture.screenings.map((s) => ({
         pictureId: pictureIds.get(picture.previewUuid)!,
+        createdAt: s.createdAt,
         screenerId: userId(s.screener),
         action: s.action,
         reasons: s.reasons ?? null,
@@ -505,7 +515,7 @@ async function main() {
     const addonRelations = pictureData.flatMap((picture) =>
       picture.addons.map((addon) => ({
         pictureId: pictureIds.get(picture.previewUuid)!,
-        addonId: addonIdByName(addon),
+        addonId: catalog.addonIds.get(addonKey(addon))!,
       })),
     );
     if (addonRelations.length > 0) {
