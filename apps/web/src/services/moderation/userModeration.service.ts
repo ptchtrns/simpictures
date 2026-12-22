@@ -1,6 +1,10 @@
 import 'server-only';
 
-import { USER_ROLES, type UserRole } from '@simpictures/shared';
+import {
+  USER_ROLES,
+  roleRequiresTwoFactor,
+  type UserRole,
+} from '@simpictures/shared';
 
 import { ok, err } from '@/lib/utils/result';
 import { BADGE_CONFIG } from '@/lib/badges';
@@ -26,6 +30,7 @@ import {
 import {
   deleteTwoFactorForUser,
   selectPasskeyCountForUser,
+  selectUserHasPasskeys,
 } from '@/db/queries/twoFactor';
 import { sendTwoFactorChangeEmail } from '@/services/email.service';
 
@@ -73,6 +78,10 @@ export async function updateUserRoles(
   const removed = USER_ROLES.filter(
     (role) => current.has(role) && !requested.has(role),
   );
+
+  const needTwoFactor = added.filter(roleRequiresTwoFactor);
+  if (needTwoFactor.length > 0 && !(await selectUserHasPasskeys(userId)))
+    return err({ reason: 'TwoFactorRequired' as const, roles: needTwoFactor });
 
   /*
    * Hiding a badge only makes sense for a badge-eligible role the account

@@ -16,6 +16,7 @@ import MobileNavigation from './MobileNavigation';
 import MobileNavigationSkeleton from './MobileNavigationSkeleton';
 import ChangelogModal from '../feature/changelog/ChangelogModal';
 import UnverifiedMessage from './UnverifiedMessage';
+import TwoFactorRequiredMessage from './TwoFactorRequiredMessage';
 import Footer from './Footer';
 import CookieMessage from '../feature/cookie/CookieMessage';
 
@@ -56,6 +57,7 @@ export const AppShell = ({
                     {/* Padding top is calculated from two tailwind sizes, 20 and 6. So pt-6.5rem = pt-20 + pt-6 */}
                     <div className="max-w-325 mx-auto">
                       <UnverifiedMessage />
+                      <TwoFactorRequiredMessage />
                       <Suspense fallback={null}>
                         <PictureModal />
                       </Suspense>

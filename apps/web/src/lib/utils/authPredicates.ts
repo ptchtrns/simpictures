@@ -1,4 +1,8 @@
-import { USER_ROLE, type UserRole } from '@simpictures/shared';
+import {
+  USER_ROLE,
+  roleRequiresTwoFactor,
+  type UserRole,
+} from '@simpictures/shared';
 import type { SessionUserRow } from '@/db/queries/sessions';
 
 /*
@@ -6,7 +10,8 @@ import type { SessionUserRow } from '@/db/queries/sessions';
  *
  * Roles are independent — 'admin' does not imply 'screener', so an admin who
  * also screens submissions holds both. 'banned' overrides everything: a banned
- * user holds no permission regardless of the other roles on the account.
+ * user holds no permission regardless of the other roles on the account. Roles
+ * in TWO_FACTOR_REQUIRED_ROLES grant nothing until the user adds a passkey.
  */
 
 export function hasRole(
@@ -22,15 +27,28 @@ export function sessionUserIsBanned(
   return hasRole(user, USER_ROLE.BANNED);
 }
 
+/* Roles of the user that grant nothing until they set up two-factor. */
+export function rolesMissingTwoFactor(
+  user: Pick<SessionUserRow, 'roles' | 'hasTwoFactor'> | null | undefined,
+): UserRole[] {
+  if (!user || user.hasTwoFactor) return [];
+  return user.roles.filter(roleRequiresTwoFactor);
+}
+
 /*
- * Holds the role and is not banned. Everything that grants an ability goes
- * through this rather than through hasRole directly.
+ * Holds the role, is not banned and has two-factor on if the role needs it.
+ * Everything that grants an ability goes through this rather than through
+ * hasRole directly.
  */
 function can(
   user: SessionUserRow | null | undefined,
   role: UserRole,
 ): user is SessionUserRow {
-  return !!user && !sessionUserIsBanned(user) && user.roles.includes(role);
+  return (
+    hasRole(user, role) &&
+    !sessionUserIsBanned(user) &&
+    !rolesMissingTwoFactor(user).includes(role)
+  );
 }
 
 /* Verified email and not banned — the bar for taking part at all. */

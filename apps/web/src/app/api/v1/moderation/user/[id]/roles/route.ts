@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { USER_ROLE_LABELS } from '@simpictures/shared';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -60,6 +61,17 @@ export async function PUT(
           return NextResponse.json(
             { message: 'User not found' } satisfies ApiResponse,
             { status: 404 },
+          );
+        case 'TwoFactorRequired':
+          return NextResponse.json(
+            {
+              fieldErrors: {
+                roles: `The user has to add a passkey first. Two-factor authentication is required for: ${error.roles
+                  .map((role) => USER_ROLE_LABELS[role])
+                  .join(', ')}`,
+              },
+            } satisfies ApiResponse,
+            { status: 409 },
           );
         default:
           return NextResponse.json(

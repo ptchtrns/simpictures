@@ -31,7 +31,8 @@ const VERIFIED_FOR_MS = 10 * 60 * 1000;
 /*
  * Sensitive actions need a passkey or recovery code check of the session
  * within the last minutes. Accounts without passkeys have nothing to check,
- * so their sessions always pass.
+ * so their sessions always pass. Roles that need two-factor are refused to
+ * them before this, see authPredicates.
  */
 export async function sessionNeedsIdentityCheck(
   user: SessionUserRow,

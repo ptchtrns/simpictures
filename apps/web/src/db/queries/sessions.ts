@@ -5,7 +5,7 @@ import { and, eq, ne, sql } from 'drizzle-orm';
 import type { UserRole } from '@simpictures/shared';
 
 import { db } from '../index';
-import { sessions, userRoles, users } from '../schema';
+import { sessions, userPasskeys, userRoles, users } from '../schema';
 
 export async function insertSession(
   userId: number,
@@ -119,6 +119,10 @@ export async function selectSessionWithUser(uuid: string) {
         FROM ${userRoles}
         WHERE ${userRoles.userId} = ${users.id}
       ), '{}')`,
+      hasTwoFactor: sql<boolean>`EXISTS (
+        SELECT 1 FROM ${userPasskeys}
+        WHERE ${userPasskeys.userId} = ${users.id}
+      )`,
       changelogViewed: users.changelogViewed,
       publicSessionUuid: sessions.publicUuid,
       lastActive: sessions.lastActive,
