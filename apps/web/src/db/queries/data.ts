@@ -645,6 +645,15 @@ const addonDesignators = (addonId: AnyColumn) =>
     WHERE ${addonAircraftTypes.addonId} = ${addonId}
   ), '[]'::jsonb)`;
 
+// ICAO codes of the airports an addon is linked to.
+const addonAirportCodes = (addonId: AnyColumn) =>
+  sql<string[]>`COALESCE((
+    SELECT JSONB_AGG(${airportCode} ORDER BY ${airportCode})
+    FROM ${addonsAirportsRelations}
+    JOIN ${airports} ON ${airports.id} = ${addonsAirportsRelations.airportId}
+    WHERE ${addonsAirportsRelations.addonId} = ${addonId}
+  ), '[]'::jsonb)`;
+
 const hasDesignatorLike = (pattern: string) =>
   exists(
     db
@@ -714,18 +723,20 @@ const hasAirportLike = (pattern: string) =>
       ),
   );
 
+// Link between an addon and the sim, one row at most.
+const flightsimLink = (flightsimId: number) =>
+  and(
+    eq(addonsFlightsimsRelations.addonId, addons.id),
+    eq(addonsFlightsimsRelations.flightsimId, flightsimId),
+  );
+
 // Addons linked to the sim, with any compatibility.
 const inFlightsim = (flightsimId: number) =>
   exists(
     db
       .select({ id: addonsFlightsimsRelations.id })
       .from(addonsFlightsimsRelations)
-      .where(
-        and(
-          eq(addonsFlightsimsRelations.addonId, addons.id),
-          eq(addonsFlightsimsRelations.flightsimId, flightsimId),
-        ),
-      ),
+      .where(flightsimLink(flightsimId)),
   );
 
 // Accepted pictures showing an addon, as their aircraft or as an addon.
@@ -748,12 +759,17 @@ export async function searchAircraft(q: string, flightsimId: number) {
     .select({
       id: addons.id,
       name: displayName,
+      types: addons.types,
+      pricing: addons.pricing,
+      designators: addonDesignators(addons.id),
+      compatibility: addonsFlightsimsRelations.compatibility,
+      includedWithSim: addonsFlightsimsRelations.includedWithSim,
     })
     .from(addons)
+    .innerJoin(addonsFlightsimsRelations, flightsimLink(flightsimId))
     .where(
       and(
         isAircraftAddon,
-        inFlightsim(flightsimId),
         matchesEveryWord(q, (word) =>
           or(
             ilike(addons.name, `%${word}%`),
@@ -775,12 +791,17 @@ export async function searchAddons(q: string, flightsimId: number) {
     .select({
       id: addons.id,
       name: displayName,
+      types: addons.types,
+      pricing: addons.pricing,
+      airportCodes: addonAirportCodes(addons.id),
+      compatibility: addonsFlightsimsRelations.compatibility,
+      includedWithSim: addonsFlightsimsRelations.includedWithSim,
     })
     .from(addons)
+    .innerJoin(addonsFlightsimsRelations, flightsimLink(flightsimId))
     .where(
       and(
         sql`NOT ${isAircraftAddon}`,
-        inFlightsim(flightsimId),
         matchesEveryWord(q, (word) =>
           or(
             ilike(addons.name, `%${word}%`),
@@ -1833,10 +1854,13 @@ export async function searchFlightsims(q: string) {
   return await db
     .select({
       id: flightsims.id,
+      shortName: flightsims.shortName,
       name: flightsims.name,
+      developerName: developers.name,
       pictureCount: sql<number>`COUNT(${pictures.id})`,
     })
     .from(flightsims)
+    .innerJoin(developers, eq(developers.id, flightsims.developerId))
     .leftJoin(pictures, eq(flightsims.id, pictures.flightsimId))
     .where(
       or(
@@ -1844,7 +1868,7 @@ export async function searchFlightsims(q: string) {
         ilike(flightsims.shortName, `%${q}%`),
       ),
     )
-    .groupBy(flightsims.id, flightsims.name)
+    .groupBy(flightsims.id, developers.id)
     .orderBy(sql`COUNT(${pictures.id}) DESC`)
     .limit(15);
 }
