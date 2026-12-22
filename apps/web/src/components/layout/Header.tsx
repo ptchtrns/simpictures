@@ -225,7 +225,7 @@ const Header = () => {
             <div className="max-w-62.5">
               <Suspense>
                 <SearchBar
-                  onTop={true}
+                  showCategories
                   inputValue={inputValue}
                   setInputValue={setInputValue}
                 />

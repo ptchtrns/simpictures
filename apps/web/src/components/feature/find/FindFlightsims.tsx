@@ -1,13 +1,27 @@
-'use client';
+import { EntryCard } from '@/components/feature/search/EntryCard';
+import { formatCount } from '@/lib/utils/entryFormat';
+import { FIND_LIMIT } from '@/lib/utils/findParams';
+import { findFlightsims } from '@/services/data/data.service';
+import FindResults from './FindResults';
 
-import ListFlightsims from '@/components/feature/search/ListFlightsims';
-import { useSearchParams } from 'next/navigation';
-
-const FindFlightsims = () => {
-  const searchParams = useSearchParams();
-  const q = searchParams.get('q') || '';
-
-  return <ListFlightsims q={q} />;
-};
+const FindFlightsims = ({ q }: { q: string }) => (
+  <FindResults
+    searchKey={q}
+    noun="flight simulators"
+    load={() => findFlightsims(q, FIND_LIMIT)}
+    entryKey={(flightsim) => flightsim.id}
+  >
+    {(flightsim) => (
+      <EntryCard
+        href={`/flightsim/${flightsim.shortName}`}
+        title={flightsim.name}
+        details={[
+          flightsim.developerName,
+          formatCount(flightsim.pictureCount, 'picture'),
+        ]}
+      />
+    )}
+  </FindResults>
+);
 
 export default FindFlightsims;

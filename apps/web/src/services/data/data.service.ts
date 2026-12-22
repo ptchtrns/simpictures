@@ -233,12 +233,6 @@ export async function findCountriesWithAirlines(q: string, limit: number) {
   );
 }
 
-export type FoundCountry = {
-  code: string;
-  name: string;
-  airlineCount: number;
-};
-
 export async function searchFlightsims(q: string) {
   const flightsims = await querySearchFlightsims(q);
   return ok(flightsims);

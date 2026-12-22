@@ -11,7 +11,7 @@ import {
 import { ADDON_PRICING, ADDON_TYPES } from '@/schemas/catalog.schema';
 import { createAddon, findAddons } from '@/services/moderation/catalog.service';
 
-// Addon search of the find page and the database form pickers.
+// Addon search of the database form pickers.
 export async function GET(request: NextRequest) {
   try {
     const user = await getSessionUser();

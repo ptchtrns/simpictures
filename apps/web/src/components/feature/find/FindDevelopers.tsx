@@ -1,38 +1,41 @@
-'use client';
-
-import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-
-import Select from '@/components/common/Select';
-import ListDevelopers from '@/components/feature/search/ListDevelopers';
+import { EntryCard } from '@/components/feature/search/EntryCard';
+import { formatCount, labelOf } from '@/lib/utils/entryFormat';
+import { FIND_LIMIT } from '@/lib/utils/findParams';
 import { DEVELOPER_TYPES } from '@/schemas/catalog.schema';
+import { findDevelopers } from '@/services/moderation/catalog.service';
+import DeveloperFilters from './DeveloperFilters';
+import FindResults from './FindResults';
 
-/* Developer search with a type filter. */
-const FindDevelopers = () => {
-  const searchParams = useSearchParams();
-  const q = searchParams.get('q') || '';
-  const [type, setType] = useState('');
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="sm:w-64">
-        <Select
-          label="Type"
-          id="findDevelopersType"
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-        >
-          <option value="">All</option>
-          {DEVELOPER_TYPES.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <ListDevelopers q={q} type={type} />
-    </div>
-  );
-};
+/* Developer search with a type filter, lists all without a query. */
+const FindDevelopers = ({
+  filters,
+}: {
+  filters: Parameters<typeof findDevelopers>[0];
+}) => (
+  <div className="flex flex-col gap-4">
+    <DeveloperFilters />
+    <FindResults
+      searchKey={JSON.stringify(filters)}
+      noun="developers"
+      load={() => findDevelopers(filters, FIND_LIMIT)}
+      entryKey={(developer) => developer.id}
+    >
+      {(developer) => (
+        <EntryCard
+          href={`/developer/${developer.id}`}
+          title={developer.name}
+          details={[
+            [
+              developer.type && labelOf(DEVELOPER_TYPES, developer.type),
+              formatCount(developer.addonCount, 'addon'),
+            ]
+              .filter(Boolean)
+              .join(', '),
+          ]}
+        />
+      )}
+    </FindResults>
+  </div>
+);
 
 export default FindDevelopers;

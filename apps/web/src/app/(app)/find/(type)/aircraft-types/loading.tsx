@@ -1,7 +1,5 @@
-import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+import { FindResultsSkeleton } from '@/components/feature/find/FindResults';
 
-const Loading = () => {
-  return <LoadingAnimationCircle className="my-32" />;
-};
+const Loading = () => <FindResultsSkeleton />;
 
 export default Loading;

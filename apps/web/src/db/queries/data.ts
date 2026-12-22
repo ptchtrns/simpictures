@@ -269,8 +269,6 @@ export async function findAirlines(q: string, limit: number) {
     .limit(limit);
 }
 
-export type FoundAirline = Awaited<ReturnType<typeof findAirlines>>[number];
-
 // Whether a valid_from/valid_to row of the airline_* tables applies today.
 // Ranges are half-open, valid_to is the first day no longer in use.
 export const inUseToday = (validFrom: AnyColumn, validTo: AnyColumn) =>
@@ -854,8 +852,6 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
     .limit(limit);
 }
 
-export type FoundAddon = Awaited<ReturnType<typeof findAddons>>[number];
-
 // Search results of the find page, also the developer picker of the database
 // forms. Searches every name, full or short names starting with the query
 // first.
@@ -891,8 +887,6 @@ export async function findDevelopers(
     )
     .limit(limit);
 }
-
-export type FoundDeveloper = Awaited<ReturnType<typeof findDevelopers>>[number];
 
 // Manufacturer and model names of an aircraft type, e.g. "AIRBUS A-320".
 const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
@@ -1752,8 +1746,6 @@ export async function findAirports(q: string, limit: number) {
     .limit(limit);
 }
 
-export type FoundAirport = Awaited<ReturnType<typeof findAirports>>[number];
-
 // Search results of the find page, most pictured first.
 export async function findFlightsims(q: string, limit: number) {
   const pictureCount = sql<number>`(
@@ -1783,8 +1775,6 @@ export async function findFlightsims(q: string, limit: number) {
     .orderBy(desc(pictureCount), asc(flightsims.id))
     .limit(limit);
 }
-
-export type FoundFlightsim = Awaited<ReturnType<typeof findFlightsims>>[number];
 
 // Search results of the find page by the letters and digits of a registration,
 // the ones starting with them first.
@@ -1828,8 +1818,6 @@ export async function findAirframes(
     )
     .limit(limit);
 }
-
-export type FoundAirframe = Awaited<ReturnType<typeof findAirframes>>[number];
 
 // Airlines of each of the countries that have any.
 export async function selectCountryAirlineCounts(codes: string[]) {
