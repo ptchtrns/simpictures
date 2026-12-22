@@ -9,6 +9,7 @@ import {
   addEvent,
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
+import { identityCheckResponse } from '@/lib/utils/identityCheck';
 
 const allowedFields = ['oldPassword', 'newPassword'] as const;
 
@@ -22,6 +23,9 @@ export async function POST(request: NextRequest) {
         { status: 401 },
       );
     }
+
+    const identityCheck = await identityCheckResponse(user);
+    if (identityCheck) return identityCheck;
 
     const { ip, location } = requestInfo(request.headers);
 

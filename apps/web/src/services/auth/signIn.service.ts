@@ -68,13 +68,17 @@ export async function completeSignIn(
   return 'signed_in' as const;
 }
 
-/* Creates the session and sends the sign-in notification. */
+/*
+ * Creates the session and sends the sign-in notification. Verified after
+ * the two-factor step, which counts as the session's first identity check.
+ */
 export async function signInUser(
   userId: number,
   platform: string,
   method: SignInMethod,
+  verified = false,
 ) {
-  const session = await createNewSession(userId, platform);
+  const session = await createNewSession(userId, platform, verified);
 
   await sendNotification({
     userId,

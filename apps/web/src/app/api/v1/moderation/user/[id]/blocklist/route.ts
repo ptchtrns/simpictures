@@ -5,6 +5,7 @@ import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { blocklistUserSchema } from '@/schemas/moderation.schema';
 import { blocklistUser } from '@/services/moderation/userModeration.service';
+import { identityCheckResponse } from '@/lib/utils/identityCheck';
 
 const allowedFields = ['ips', 'username', 'email', 'note'] as const;
 
@@ -22,6 +23,9 @@ export async function POST(
         { status: 403 },
       );
     }
+
+    const identityCheck = await identityCheckResponse(user);
+    if (identityCheck) return identityCheck;
 
     const userId = Number((await params).id);
     if (!Number.isSafeInteger(userId)) {

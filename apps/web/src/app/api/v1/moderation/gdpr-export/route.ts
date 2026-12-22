@@ -10,6 +10,7 @@ import {
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
+import { identityCheckResponse } from '@/lib/utils/identityCheck';
 
 const allowedFields = ['username'] as const;
 
@@ -24,6 +25,9 @@ export async function POST(req: NextRequest) {
         { status: 403 },
       );
     }
+
+    const identityCheck = await identityCheckResponse(user);
+    if (identityCheck) return identityCheck;
 
     const { ip, location } = requestInfo(req.headers);
 

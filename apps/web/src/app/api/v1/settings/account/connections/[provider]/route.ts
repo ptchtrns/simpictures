@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { deleteConnection } from '@/services/settings/connections.service';
+import { identityCheckResponse } from '@/lib/utils/identityCheck';
 
 export async function DELETE(
   _req: NextRequest,
@@ -16,6 +17,9 @@ export async function DELETE(
         { status: 401 },
       );
     }
+
+    const identityCheck = await identityCheckResponse(user);
+    if (identityCheck) return identityCheck;
 
     const { provider } = await params;
 

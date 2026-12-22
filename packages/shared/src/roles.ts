@@ -65,3 +65,13 @@ export const PATREON_TIER_ROLES = [
   USER_ROLE.PATREON_SUPER_SUPPORTER,
   USER_ROLE.PATREON_SPONSOR,
 ] as const satisfies readonly UserRole[];
+
+/*
+ * Roles that need two-factor authentication. They cannot be granted to an
+ * account without a passkey, and grant nothing while the account has none.
+ */
+export const TWO_FACTOR_REQUIRED_ROLES: readonly UserRole[] = [USER_ROLE.ADMIN];
+
+export function roleRequiresTwoFactor(role: UserRole): boolean {
+  return TWO_FACTOR_REQUIRED_ROLES.includes(role);
+}

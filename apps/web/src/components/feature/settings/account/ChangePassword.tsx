@@ -7,6 +7,7 @@ import Input from '@/components/common/Input';
 import FormMessage from '@/components/common/FormMessage';
 import { useForm } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
+import { useIdentityCheckedFetch } from '@/lib/hooks/useIdentityCheckedFetch';
 
 type ChangePasswordFormInputs = {
   oldPassword: string;
@@ -22,6 +23,7 @@ const ChangePassword = () => {
     setError,
     formState: { isSubmitting, errors },
   } = useForm<ChangePasswordFormInputs>();
+  const checkedFetch = useIdentityCheckedFetch();
 
   const onSubmit = async (data: ChangePasswordFormInputs) => {
     try {
@@ -38,7 +40,7 @@ const ChangePassword = () => {
         newPassword: data.newPassword,
       };
 
-      const res = await fetch('/api/v1/settings/account/password', {
+      const res = await checkedFetch('/api/v1/settings/account/password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

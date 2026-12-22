@@ -139,7 +139,9 @@ pictures from the JSON files in `packages/db/scripts/data/seed/`. Run
 `pnpm db:airports` before it, otherwise seeded pictures lose their airport
 links. Both are re-runnable.
 
-All seeded accounts use the password `simpictures`.
+All seeded accounts use the password `simpictures`. The admin role needs
+two-factor authentication, so add a passkey to SeedAdmin in the account settings
+before using the admin tools.
 
 | username     | email                           | roles                              |
 | ------------ | ------------------------------- | ---------------------------------- |

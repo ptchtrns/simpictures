@@ -16,6 +16,7 @@ export type AuthChallengeData = {
   two_factor: { platform: string; method: SignInMethod };
   google_sign_up: { googleId: string; email: string; platform: string };
   passkey_registration: null;
+  identity_check: null;
 };
 
 const TTL_SECONDS = 600;

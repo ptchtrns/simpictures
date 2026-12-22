@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getUserData } from '@/app/api/v1/member/getUserData';
 import { notFound, redirect } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
 import MemberPage from '@/components/feature/member/MemberPage';
 import type { PageSearchParams } from '@/components/feature/picture/PictureFeedData';
 import { USER_ROLE, generatePfpUrl } from '@simpictures/shared';
@@ -106,7 +107,7 @@ const Page = async ({
   }
   if (
     user &&
-    (userObject.username === user.username || user.roles.includes('screener'))
+    (userObject.username === user.username || sessionUserIsScreener(user))
   ) {
     // check if user is the same as the one signed in
     sameUserMode = true;
