@@ -15,6 +15,9 @@ import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import type { CountryDetails, PictureSummary } from '@/db/queries/data';
 import type { AddonIndexRow } from '@/services/data/data.service';
 
+// Rows of each table until it is expanded.
+const MAX_ROWS = 5;
+
 /*
  * Country page: header with its most liked picture, tables of its airlines,
  * airports and their addons, then the pictures taken in it.
@@ -48,10 +51,11 @@ const Country = ({
       <Fact label="Pictures">{formatNumber(summary.pictureCount)}</Fact>
     </EntryHeader>
 
-    <EntryAirlineTable airlines={country.airlines} />
+    <EntryAirlineTable airlines={country.airlines} maxRows={MAX_ROWS} />
     <EntryAirportTable
       title="Airports"
       airports={country.airports}
+      maxRows={MAX_ROWS}
       columns={[
         {
           label: 'Addons',
@@ -65,7 +69,7 @@ const Country = ({
         },
       ]}
     />
-    <EntryAddonTable addons={addons} />
+    <EntryAddonTable addons={addons} maxRows={MAX_ROWS} />
 
     <EntryPictures
       summary={summary}

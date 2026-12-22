@@ -35,6 +35,7 @@ import {
   selectAddonFlightsimLinks,
   selectAddonGroupLinks,
   selectCountryAirlineCounts,
+  MIN_AIRFRAME_PICTURES,
   findAirframes as queryFindAirframes,
   findAirports as queryFindAirports,
   findFlightsims as queryFindFlightsims,
@@ -165,10 +166,6 @@ export const getFlightsimDetails = cache(async (shortName: string) => {
 export async function getFlightsimPictureSummary(id: number) {
   return await selectFlightsimPictureSummary(id);
 }
-
-// Registrations are typed by uploaders, so a single picture is not enough to
-// tell an airframe from a typo.
-const MIN_AIRFRAME_PICTURES = 2;
 
 const normalizeRegistration = (registration: string) =>
   registration.toUpperCase().replace(/[^A-Z0-9]/g, '');

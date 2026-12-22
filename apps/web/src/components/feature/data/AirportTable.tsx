@@ -14,16 +14,19 @@ type AirportRow = {
 export const EntryAirportTable = <T extends AirportRow>({
   title,
   airports,
+  maxRows,
   columns,
 }: {
   title: string;
   airports: T[];
+  maxRows?: number;
   columns: DataColumn<T>[];
 }) => (
   <DataTable
     title={title}
     noun="airport"
     rows={airports}
+    maxRows={maxRows}
     rowKey={({ id }) => id}
     columns={[
       {
