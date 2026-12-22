@@ -33,7 +33,7 @@ import {
   showsAddon,
   showsAircraftTypes,
   showsAirframe,
-  showsAirport,
+  takenAtAirport,
   takenInCountry,
 } from './data';
 import {
@@ -190,7 +190,7 @@ function pictureFilterConditions(
   }
 
   if (filter.airportId) {
-    pageConditions.push(showsAirport(filter.airportId));
+    pageConditions.push(takenAtAirport(filter.airportId));
   }
 
   if (filter.country) {

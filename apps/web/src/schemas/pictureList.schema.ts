@@ -92,7 +92,7 @@ export type PicturesFilter = {
   addonId?: number;
   // Pictures showing any addon of the group, like addonId
   addonGroupId?: number;
-  // Pictures taken at, departing from or arriving at the airport
+  // Pictures taken at the airport
   airportId?: number;
   // Pictures taken at airports of the country, by ISO code
   country?: string;

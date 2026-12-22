@@ -8,7 +8,6 @@ import { generatePictureUrl } from '@simpictures/shared';
 
 import CatalogPictures, {
   CatalogPicturesSkeleton,
-  type SummaryShortcut,
 } from '@/components/feature/picture/CatalogPictures';
 import PictureLink from '@/components/feature/picture/PictureLink';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
@@ -71,14 +70,11 @@ export const EntryPictures = ({
   summary,
   baseFilter,
   impliedFilters,
-  shortcut,
   flightsims,
   emptyText,
 }: {
   summary: PictureSummary;
   baseFilter: PicturesFilter;
-  // Link after the totals that filters the list, e.g. to "2 taken here"
-  shortcut?: SummaryShortcut;
   impliedFilters?: readonly PictureFilterField[];
   flightsims: FlightsimOption[];
   emptyText: string;
@@ -89,13 +85,11 @@ export const EntryPictures = ({
         fallback={
           <CatalogPicturesSkeleton
             summary={pictureTotals(summary, baseFilter)}
-            shortcut={shortcut}
           />
         }
       >
         <CatalogPictures
           summary={pictureTotals(summary, baseFilter)}
-          shortcut={shortcut}
           baseFilter={baseFilter}
           impliedFilters={impliedFilters}
           flightsims={flightsims}
