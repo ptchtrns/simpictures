@@ -12,7 +12,18 @@ import {
 import type { SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import * as schema from '@simpictures/db';
-import { auditLog, comments, createDb, pictures, users } from '@simpictures/db';
+import {
+  addons,
+  addonsPicturesRelations,
+  auditLog,
+  blogPostCategories,
+  blogPostCategoriesRelations,
+  blogPosts,
+  comments,
+  createDb,
+  pictures,
+  users,
+} from '@simpictures/db';
 import { auditMetadataPlan, exportPlan } from './exportPlan';
 
 export type Db = ReturnType<typeof createDb>;
@@ -61,6 +72,42 @@ function pickColumns(
   return Object.fromEntries(
     Object.entries(getColumns(table)).filter(([name]) => plan[name]),
   );
+}
+
+/* Neither relation has a user column, rows are found through their parent. */
+function selectPictureAddons(db: Db, userId: number) {
+  return db
+    .select({
+      ...pickColumns(
+        addonsPicturesRelations,
+        exportPlan.addonsPicturesRelations.columns,
+      ),
+      addonName: addons.name,
+    })
+    .from(addonsPicturesRelations)
+    .innerJoin(pictures, eq(addonsPicturesRelations.pictureId, pictures.id))
+    .leftJoin(addons, eq(addonsPicturesRelations.addonId, addons.id))
+    .where(eq(pictures.userId, userId))
+    .orderBy(asc(addonsPicturesRelations.id));
+}
+
+function selectBlogPostCategories(db: Db, userId: number) {
+  return db
+    .select({
+      ...pickColumns(
+        blogPostCategoriesRelations,
+        exportPlan.blogPostCategoriesRelations.columns,
+      ),
+      categoryName: blogPostCategories.displayName,
+    })
+    .from(blogPostCategoriesRelations)
+    .innerJoin(blogPosts, eq(blogPostCategoriesRelations.postId, blogPosts.id))
+    .innerJoin(
+      blogPostCategories,
+      eq(blogPostCategoriesRelations.categoryId, blogPostCategories.id),
+    )
+    .where(eq(blogPosts.userId, userId))
+    .orderBy(asc(blogPostCategoriesRelations.id));
 }
 
 async function selectAuditRows(db: Db, where: SQL) {
@@ -144,6 +191,13 @@ export async function queryUserData(
   if (result.user.length === 0) {
     throw new Error(`User ${userId} not found`);
   }
+
+  result[exportPlan.addonsPicturesRelations.file] = await selectPictureAddons(
+    db,
+    userId,
+  );
+  result[exportPlan.blogPostCategoriesRelations.file] =
+    await selectBlogPostCategories(db, userId);
 
   result.auditLog = await selectAuditRows(db, eq(auditLog.actorId, userId));
   result.auditLogAboutYou = await selectAuditRows(

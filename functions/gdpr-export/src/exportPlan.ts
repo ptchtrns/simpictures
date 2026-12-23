@@ -328,6 +328,29 @@ export const exportPlan = {
       expiresAt: true,
     },
   },
+  // Addons on the subject's pictures, exported with the addon's name
+  addonsPicturesRelations: {
+    file: 'pictureAddons',
+    subject: null,
+    columns: {
+      id: true,
+      pictureId: true,
+      addonId: true,
+      // typed by the subject when the addon is not in the catalog
+      addonString: true,
+    },
+  },
+  // Categories of the subject's blog posts, exported with the category's name
+  blogPostCategoriesRelations: {
+    file: 'blogPostCategories',
+    subject: null,
+    columns: {
+      id: true,
+      createdAt: true,
+      postId: true,
+      categoryId: true,
+    },
+  },
   /*
    * The audit log is exported twice: the actions the subject took (actor_id is
    * them) and the actions taken on them by someone else. actor_id is dropped
@@ -352,11 +375,6 @@ export const exportPlan = {
   authChallenges: false,
   // Internal abuse prevention, not linked to an account
   blocklist: false,
-
-  // Known gap: addons and categories set on the subject's own pictures and blog
-  // posts. Neither table has a user column, exporting them needs a join.
-  addonsPicturesRelations: false,
-  blogPostCategoriesRelations: false,
 
   // Public catalog. added_by is not exported from here, entries a user added
   // are in their audit log.
