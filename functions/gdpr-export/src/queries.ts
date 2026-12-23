@@ -25,20 +25,24 @@ import {
   users,
 } from '@simpictures/db';
 import { auditMetadataPlan, exportPlan } from './exportPlan';
+import type { CustomQueryTable } from './exportPlan';
 
 export type Db = ReturnType<typeof createDb>;
 
-const exportedMetadataKeys = Object.entries(auditMetadataPlan)
-  .filter(([, exported]) => exported)
-  .map(([key]) => key);
-
-function pickMetadata(metadata: unknown): Record<string, unknown> | null {
+function pickMetadata(
+  metadata: unknown,
+  aboutSubject: boolean,
+): Record<string, unknown> | null {
   if (!metadata || typeof metadata !== 'object') return null;
   const source = metadata as Record<string, unknown>;
   const picked = Object.fromEntries(
-    exportedMetadataKeys
-      .filter((key) => source[key] !== undefined)
-      .map((key) => [key, source[key]]),
+    Object.entries(auditMetadataPlan)
+      .filter(
+        ([key, verdict]) =>
+          source[key] !== undefined &&
+          (verdict === 'aboutSubject' ? aboutSubject : verdict),
+      )
+      .map(([key]) => [key, source[key]]),
   );
   return Object.keys(picked).length > 0 ? picked : null;
 }
@@ -110,19 +114,28 @@ function selectBlogPostCategories(db: Db, userId: number) {
     .orderBy(asc(blogPostCategoriesRelations.id));
 }
 
-async function selectAuditRows(db: Db, where: SQL) {
+async function selectAuditRows(
+  db: Db,
+  where: SQL,
+  isAboutSubject: (row: {
+    targetType: string | null;
+    targetId: string | null;
+  }) => boolean,
+) {
   const rows = await db
     .select({
-      ...pickColumns(auditLog, exportPlan.auditLog.columns),
+      entry: pickColumns(auditLog, exportPlan.auditLog.columns),
       metadata: auditLog.metadata,
+      targetType: auditLog.targetType,
+      targetId: auditLog.targetId,
     })
     .from(auditLog)
     .where(where)
     .orderBy(asc(auditLog.id));
 
-  return rows.map((row) => ({
-    ...row,
-    metadata: pickMetadata(row.metadata),
+  return rows.map(({ entry, metadata, ...target }) => ({
+    ...entry,
+    metadata: pickMetadata(metadata, isAboutSubject(target)),
   }));
 }
 
@@ -160,6 +173,34 @@ function auditLogAboutSubject(db: Db, userId: number): SQL {
   )!;
 }
 
+const customQueries: Record<
+  CustomQueryTable,
+  (db: Db, userId: number) => Promise<Record<string, unknown[]>>
+> = {
+  addonsPicturesRelations: async (db, userId) => ({
+    [exportPlan.addonsPicturesRelations.file]: await selectPictureAddons(
+      db,
+      userId,
+    ),
+  }),
+  blogPostCategoriesRelations: async (db, userId) => ({
+    [exportPlan.blogPostCategoriesRelations.file]:
+      await selectBlogPostCategories(db, userId),
+  }),
+  auditLog: async (db, userId) => ({
+    auditLog: await selectAuditRows(
+      db,
+      eq(auditLog.actorId, userId),
+      (row) => row.targetType === 'user' && row.targetId === String(userId),
+    ),
+    auditLogAboutYou: await selectAuditRows(
+      db,
+      auditLogAboutSubject(db, userId),
+      () => true,
+    ),
+  }),
+};
+
 export interface PictureImage {
   key: string;
   storageVersion: number;
@@ -192,18 +233,9 @@ export async function queryUserData(
     throw new Error(`User ${userId} not found`);
   }
 
-  result[exportPlan.addonsPicturesRelations.file] = await selectPictureAddons(
-    db,
-    userId,
-  );
-  result[exportPlan.blogPostCategoriesRelations.file] =
-    await selectBlogPostCategories(db, userId);
-
-  result.auditLog = await selectAuditRows(db, eq(auditLog.actorId, userId));
-  result.auditLogAboutYou = await selectAuditRows(
-    db,
-    auditLogAboutSubject(db, userId),
-  );
+  for (const query of Object.values(customQueries)) {
+    Object.assign(result, await query(db, userId));
+  }
 
   const user = result.user[0] as { pfp: string | null; banner: string };
 

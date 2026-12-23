@@ -24,7 +24,7 @@ type SchemaTables = {
 interface TableExport<T extends { $inferSelect: unknown }> {
   /** File name in the archive, defaults to the table's export name. */
   file?: string;
-  /** Column holding the subject's user ID, null when queried separately. */
+  /** Column holding the subject's user ID, null needs an entry in customQueries. */
   subject: keyof T['$inferSelect'] | null;
   columns: Record<keyof T['$inferSelect'], boolean>;
 }
@@ -404,10 +404,21 @@ export const exportPlan = {
   flightsims: false,
 } satisfies { [K in keyof SchemaTables]: TableExport<SchemaTables[K]> | false };
 
+/** Tables without a usable user column, each needs its own query. */
+export type CustomQueryTable = {
+  [K in keyof typeof exportPlan]: (typeof exportPlan)[K] extends {
+    subject: null;
+  }
+    ? K
+    : never;
+}[keyof typeof exportPlan];
+
 /*
  * metadata is free-form jsonb, so it gets its own verdict per key. Anything
  * naming or numbering another account, and anything that is purely an
- * internal moderation handle, stays out.
+ * internal moderation handle, stays out. 'aboutSubject' keeps a key only in
+ * entries about the subject: in the actions staff took on other accounts, it
+ * would expose those accounts' identifiers.
  */
 export const auditMetadataPlan = {
   authorId: false,
@@ -432,9 +443,9 @@ export const auditMetadataPlan = {
   badgeHiddenAdded: false,
   badgeHiddenRemoved: false,
   // the subject's own former identifiers, which user.json no longer carries
-  previousUsername: true,
-  previousEmail: true,
-  newEmail: true,
+  previousUsername: 'aboutSubject',
+  previousEmail: 'aboutSubject',
+  newEmail: 'aboutSubject',
   // counts the subject's own sessions
   sessionsRevoked: true,
   // counts the subject's own passkeys
@@ -451,4 +462,4 @@ export const auditMetadataPlan = {
   // the subject's own reports, mirroring the exported reports rows
   reportKind: true,
   reportTargetType: true,
-} satisfies Record<keyof AuditMetadata, boolean>;
+} satisfies Record<keyof AuditMetadata, boolean | 'aboutSubject'>;
