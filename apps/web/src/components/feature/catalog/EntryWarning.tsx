@@ -3,7 +3,7 @@ import WarningBlock from '@/components/common/WarningBlock';
 
 /* Shown above entries whose information belongs to addon developers. */
 const EntryWarning = () => (
-  <WarningBlock variation="warning">
+  <WarningBlock variation="neutral">
     <p>
       Information may be incorrect; always check with official sources. If you
       noticed a mistake, please report it by choosing &quot;Request a
