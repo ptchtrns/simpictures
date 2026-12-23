@@ -18,7 +18,6 @@ import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
 import { EntryAddonTable } from '@/components/feature/data/AddonTables';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import { AIRPORT_TYPES } from '@/schemas/catalog.schema';
-import type { SummaryShortcut } from '@/components/feature/picture/CatalogPictures';
 import type { AirportDetails, PictureSummary } from '@/db/queries/data';
 import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import type { AddonIndexRow } from '@/services/data/data.service';
@@ -66,19 +65,6 @@ const AirportFacts = ({ airport }: { airport: AirportDetails }) => (
   </>
 );
 
-// Filters to the pictures taken at the airport, when they are only some.
-// The filter finds airports by their GPS code.
-const takenShortcut = (
-  { gpsCode, takenPictureCount }: AirportDetails,
-  { pictureCount }: PictureSummary,
-): SummaryShortcut | undefined =>
-  gpsCode && takenPictureCount > 0 && takenPictureCount < pictureCount
-    ? {
-        label: `${formatNumber(takenPictureCount)} taken here`,
-        filter: { locationAirportIcaos: [gpsCode] },
-      }
-    : undefined;
-
 /*
  * Airport page: header with its most liked picture, place, facts and METAR,
  * a table of its addons, then its pictures.
@@ -124,9 +110,8 @@ const Airport = ({
     <EntryPictures
       summary={summary}
       pictures={pictures}
-      shortcut={takenShortcut(airport, summary)}
       flightsims={flightsims}
-      emptyText="No pictures with this airport yet."
+      emptyText="No pictures taken at this airport yet."
     />
   </div>
 );

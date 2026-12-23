@@ -106,6 +106,7 @@ const Page = async ({ params, searchParams }: Props) => {
         pictures={loadEntryPictures({
           summary,
           baseFilter: { airportId: airport.id },
+          impliedFilters: ['locationAirportIcaos'],
           path,
           searchParams,
         })}

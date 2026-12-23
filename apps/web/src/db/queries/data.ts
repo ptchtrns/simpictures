@@ -558,13 +558,8 @@ export const showsAddon = (addonIds: number[] | SQLWrapper) =>
 export const selectAddonPictureSummary = (addonIds: number[]) =>
   selectPictureSummary(showsAddon(addonIds));
 
-// Whether a picture was taken at the airport, departs from or arrives at it.
-export const showsAirport = (airportId: number) =>
-  or(
-    eq(pictures.locationAirportId, airportId),
-    eq(pictures.departureAirportId, airportId),
-    eq(pictures.arrivalAirportId, airportId),
-  )!;
+export const takenAtAirport = (airportId: number) =>
+  eq(pictures.locationAirportId, airportId);
 
 export const takenInCountry = (country: string) =>
   inArray(
@@ -616,7 +611,7 @@ export const hasAirframePage = (registration: AnyColumn) => {
 };
 
 export const selectAirportPictureSummary = (airportId: number) =>
-  selectPictureSummary(showsAirport(airportId));
+  selectPictureSummary(takenAtAirport(airportId));
 
 export const selectCountryPictureSummary = (country: string) =>
   selectPictureSummary(takenInCountry(country));
@@ -1255,16 +1250,7 @@ export async function selectAirportDetails(code: string) {
     airport.longitudeDeg,
   );
 
-  const [[taken], addonRows, nearbyAirports] = await Promise.all([
-    db
-      .select({ count: count() })
-      .from(pictures)
-      .where(
-        and(
-          eq(pictures.locationAirportId, airport.id),
-          eq(pictures.status, 'accepted'),
-        ),
-      ),
+  const [addonRows, nearbyAirports] = await Promise.all([
     db
       .selectDistinct({ id: addonsAirportsRelations.addonId })
       .from(addonsAirportsRelations)
@@ -1291,8 +1277,6 @@ export async function selectAirportDetails(code: string) {
 
   return {
     ...airport,
-    // Pictures taken at the airport, not just flying from or to it
-    takenPictureCount: taken?.count ?? 0,
     addonIds: addonRows.map(({ id }) => id),
     nearbyAirports,
   };
@@ -1937,12 +1921,10 @@ export async function selectSiteTotals() {
  */
 export async function selectIndexableEntries() {
   const published = eq(pictures.status, 'accepted');
-  const picturedAirports = (
-    column:
-      | typeof pictures.locationAirportId
-      | typeof pictures.departureAirportId
-      | typeof pictures.arrivalAirportId,
-  ) => db.select({ id: column }).from(pictures).where(published);
+  const picturedAirports = db
+    .select({ id: pictures.locationAirportId })
+    .from(pictures)
+    .where(published);
   const addonAirports = db
     .select({ id: addonsAirportsRelations.airportId })
     .from(addonsAirportsRelations);
@@ -2005,9 +1987,7 @@ export async function selectIndexableEntries() {
       .from(airports)
       .where(
         or(
-          inArray(airports.id, picturedAirports(pictures.locationAirportId)),
-          inArray(airports.id, picturedAirports(pictures.departureAirportId)),
-          inArray(airports.id, picturedAirports(pictures.arrivalAirportId)),
+          inArray(airports.id, picturedAirports),
           inArray(airports.id, addonAirports),
         ),
       )
@@ -2023,10 +2003,7 @@ export async function selectIndexableEntries() {
           .from(airports)
           .where(
             or(
-              inArray(
-                airports.id,
-                picturedAirports(pictures.locationAirportId),
-              ),
+              inArray(airports.id, picturedAirports),
               inArray(airports.id, addonAirports),
             ),
           ),
