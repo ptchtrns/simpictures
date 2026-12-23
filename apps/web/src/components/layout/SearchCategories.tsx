@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ComboboxContent, ComboboxList } from '@/components/common/Combobox';
 import type { FindCategory } from '@/components/feature/find/findCategories';
 
-/* Categories to search in, listed under the search input while it is used. */
+/* Categories to search in, listed under the search input once it has text. */
 const SearchCategories = ({
   categories,
   inputValue,
@@ -25,7 +25,7 @@ const SearchCategories = ({
     <Autocomplete.Root
       items={categories}
       mode="none"
-      open={isOpen}
+      open={isOpen && query !== ''}
       onOpenChange={setIsOpen}
       openOnInputClick
       // Enter searches the current category unless the keyboard picked another
@@ -53,16 +53,12 @@ const SearchCategories = ({
                 icon={category.icon}
                 className="shrink-0 text-sm"
               />
-              {query ? (
-                <span className="flex min-w-0 gap-1.5">
-                  <span className="truncate text-sp-gray-700 dark:text-white">
-                    {query}
-                  </span>
-                  <span className="shrink-0">in {category.label}</span>
+              <span className="flex min-w-0 gap-1.5">
+                <span className="truncate text-sp-gray-700 dark:text-white">
+                  {query}
                 </span>
-              ) : (
-                category.label
-              )}
+                <span className="shrink-0">in {category.label}</span>
+              </span>
             </Autocomplete.Item>
           )}
         </ComboboxList>
