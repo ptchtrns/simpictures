@@ -182,7 +182,7 @@ pnpm turbo dev --filter='!@simpictures/discord-bot'
 ```bash
 pnpm local:reset       # wipe Postgres and MiniStack, then bootstrap, migrate and seed again
 pnpm ministack:reset   # recreate MiniStack resources only
-pnpm db:generate       # new migration after a schema change
+pnpm db:generate       # new migration after a schema change, new columns need a verdict in functions/gdpr-export/src/exportPlan.ts
 pnpm format            # Prettier
 ```
 
