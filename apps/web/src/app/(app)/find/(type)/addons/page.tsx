@@ -1,8 +1,5 @@
-import { notFound } from 'next/navigation';
-import { getSessionUser } from '@/services/auth/getSessionUser';
 import { getDeveloperDetails } from '@/services/data/data.service';
 import { getFlightsimOptions } from '@/services/moderation/catalog.service';
-import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import { parseIdParam, parseOptionParam } from '@/lib/utils/catalogRequest';
 import {
   type FindSearchParams,
@@ -12,15 +9,11 @@ import {
 import { ADDON_PRICING, ADDON_TYPES } from '@/schemas/catalog.schema';
 import FindAddons from '@/components/feature/find/FindAddons';
 
-// Database managers only for now.
 const Page = async ({
   searchParams,
 }: {
   searchParams: Promise<FindSearchParams>;
 }) => {
-  const user = await getSessionUser();
-  if (!sessionUserIsDatabaseManager(user)) notFound();
-
   const params = await searchParams;
   const developerId = parseIdParam(firstParam(params.developer_id));
   const [[, flightsims], [, developer]] = await Promise.all([

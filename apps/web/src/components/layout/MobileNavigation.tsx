@@ -29,10 +29,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
-import {
-  sessionUserCanOpenModeration,
-  sessionUserIsDatabaseManager,
-} from '@/lib/utils/authPredicates';
+import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from './Logo';
 import BlockElement from '@/components/common/BlockElement';
@@ -224,19 +221,17 @@ const MobileNavigation = () => {
                   <span>Moderation</span>
                 </Link>
               )}
-              {sessionUserIsDatabaseManager(user) && (
-                <button
-                  onClick={() => setMenuLevel('data')}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-                >
-                  <FontAwesomeIcon
-                    aria-hidden="true"
-                    icon={faDatabase}
-                    className="mx-3 w-6"
-                  />
-                  <span>Data</span>
-                </button>
-              )}
+              <button
+                onClick={() => setMenuLevel('data')}
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
+              >
+                <FontAwesomeIcon
+                  aria-hidden="true"
+                  icon={faDatabase}
+                  className="mx-3 w-6"
+                />
+                <span>Data</span>
+              </button>
               <Link
                 href="/blog/"
                 onClick={() => setMobileMenu(false)}

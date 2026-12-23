@@ -11,6 +11,7 @@ import {
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 
 import BlockElement from '@/components/common/BlockElement';
+import { Button } from '@/components/common/Button';
 import { RoundedButtonDiv } from '@/components/common/RoundedButton';
 import CountryLink from '@/components/feature/catalog/CountryLink';
 import {
@@ -52,12 +53,15 @@ const border =
 const TableShell = ({
   columns,
   caption,
+  footer,
   compact,
   children,
 }: {
   columns: { label: string; numeric?: boolean; action?: boolean }[];
   // Content of the title row
   caption?: ReactNode;
+  // Below the rows
+  footer?: ReactNode;
   // Column titles for screen readers only, columns as narrow as their content
   compact?: boolean;
   children: ReactNode;
@@ -99,6 +103,11 @@ const TableShell = ({
         </thead>
         {children}
       </table>
+      {footer && (
+        <div className="px-4 @3xl:px-6 py-3 border-t border-sp-gray-200 dark:border-sp-gray-600">
+          {footer}
+        </div>
+      )}
     </BlockElement>
   );
 };
@@ -177,6 +186,7 @@ export const DataTable = <T,>({
   noun,
   rows,
   rowKey,
+  maxRows,
   compact,
   columns: [entry, ...columns],
 }: TableProps<T> & {
@@ -184,10 +194,14 @@ export const DataTable = <T,>({
   // Singular name of an entry, e.g. "addon", shows their count
   noun?: string;
   rows: T[];
+  // Rows shown until the table is expanded, all without it
+  maxRows?: number;
   // For short tables on entry pages, whose columns need no titles
   compact?: boolean;
 }) => {
+  const [expanded, setExpanded] = useState(false);
   if (rows.length === 0) return null;
+  const collapsible = maxRows !== undefined && rows.length > maxRows;
   const shown = [
     entry,
     ...columns.filter(({ cell }) => rows.some((row) => !isBlank(cell(row)))),
@@ -205,9 +219,23 @@ export const DataTable = <T,>({
           )}
         </div>
       }
+      footer={
+        collapsible && (
+          <Button
+            icon={expanded ? faChevronUp : faChevronDown}
+            text={expanded ? 'Show less' : `Show all ${rows.length}`}
+            onClick={() => setExpanded(!expanded)}
+          />
+        )
+      }
     >
       <tbody className="group/body block @3xl:table-row-group">
-        <Rows rows={rows} columns={shown} rowKey={rowKey} compact={compact} />
+        <Rows
+          rows={collapsible && !expanded ? rows.slice(0, maxRows) : rows}
+          columns={shown}
+          rowKey={rowKey}
+          compact={compact}
+        />
       </tbody>
     </TableShell>
   );

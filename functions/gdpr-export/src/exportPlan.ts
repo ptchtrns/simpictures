@@ -285,6 +285,7 @@ export const exportPlan = {
       userId: true,
       addonId: true,
       airlineId: true,
+      developerId: true,
       message: true,
       status: true,
       resolvedBy: false,

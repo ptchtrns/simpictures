@@ -153,6 +153,10 @@ function describeReport(report: ReportForResolution) {
       return report.airlineName
         ? `${noun} on the airline ${report.airlineName}`
         : `${noun} on an airline`;
+    case 'developer':
+      return report.developerName
+        ? `${noun} on the developer ${report.developerName}`
+        : `${noun} on a developer`;
   }
 }
 
@@ -172,6 +176,8 @@ function reportLink(report: ReportForResolution) {
       return report.addonId ? `/addon/${report.addonId}` : fallback;
     case 'airline':
       return report.airlineId ? `/airline/${report.airlineId}` : fallback;
+    case 'developer':
+      return report.developerId ? `/developer/${report.developerId}` : fallback;
   }
 }
 

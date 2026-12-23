@@ -24,11 +24,16 @@ import {
   DropdownMenu,
   DropdownMenuButtonOption,
   DropdownMenuContent,
+  DropdownMenuLinkOption,
   DropdownMenuTrigger,
 } from '@/components/common/Dropdown';
 import { AuthContext } from '@/components/layout/AuthWrapper';
-import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsActive,
+  sessionUserIsDatabaseManager,
+} from '@/lib/utils/authPredicates';
 import ReportModal from '@/components/feature/report/ReportModal';
+import type { ReportTargetType } from '@/schemas/report.schema';
 
 /*
  * Building blocks of the catalog entry pages (airline, addon, airport, etc.):
@@ -122,7 +127,7 @@ export const OpenLinkButton = ({ url }: { url: string }) => (
   />
 );
 
-/* More menu of an entry page header, with Copy ID and Edit where possible. */
+/* More menu of an entry page header: Edit, Copy ID and reports. */
 export const EntryMoreMenu = ({
   entryLabel,
   entryId,
@@ -132,9 +137,10 @@ export const EntryMoreMenu = ({
   // Lowercase entry kind, e.g. "airline"
   entryLabel: string;
   entryId: number;
+  // Offered to database managers
   onEdit?: () => void;
   // Offers Report and Request a change for entries that take reports
-  reportTarget?: 'addon' | 'airline';
+  reportTarget?: Extract<ReportTargetType, 'addon' | 'airline' | 'developer'>;
 }) => {
   const { user } = useContext(AuthContext);
   const [reportMode, setReportMode] = useState<'report' | 'request' | null>(
@@ -166,7 +172,7 @@ export const EntryMoreMenu = ({
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          {onEdit && (
+          {onEdit && sessionUserIsDatabaseManager(user) && (
             <DropdownMenuButtonOption
               icon={faPen}
               text={`Edit ${entryLabel}`}
@@ -193,6 +199,13 @@ export const EntryMoreMenu = ({
                 onClick={() => setReportMode('report')}
               />
             </>
+          )}
+          {reportTarget && !user && (
+            <DropdownMenuLinkOption
+              icon={faPenToSquare}
+              text="Sign in to request a change"
+              href="/auth/"
+            />
           )}
         </DropdownMenuContent>
       </DropdownMenu>

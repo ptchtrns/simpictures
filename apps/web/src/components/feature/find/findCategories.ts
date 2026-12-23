@@ -17,12 +17,8 @@ export type FindCategory = {
   icon: IconDefinition;
 };
 
-const memberCategories: FindCategory[] = [
+export const findCategories: FindCategory[] = [
   { href: '/find/members', label: 'Members', icon: faUser },
-];
-
-const databaseCategories: FindCategory[] = [
-  ...memberCategories,
   { href: '/find/addons', label: 'Addons', icon: faPuzzlePiece },
   { href: '/find/airlines', label: 'Airlines', icon: faBuilding },
   { href: '/find/developers', label: 'Developers', icon: faCode },
@@ -32,10 +28,6 @@ const databaseCategories: FindCategory[] = [
   { href: '/find/flightsims', label: 'Flight simulators', icon: faDesktop },
   { href: '/find/countries', label: 'Countries', icon: faGlobe },
 ];
-
-// Database managers only for now, others search members.
-export const findCategoriesOf = (isDatabaseManager: boolean) =>
-  isDatabaseManager ? databaseCategories : memberCategories;
 
 // Find page of a category, for a query if there is one.
 export const findHref = (href: string, q: string | null) =>

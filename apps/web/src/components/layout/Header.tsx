@@ -62,10 +62,7 @@ import { displayDate } from '@/lib/utils/displayDate';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
 import { cn } from '@/lib/utils/cn';
-import {
-  sessionUserCanOpenModeration,
-  sessionUserIsDatabaseManager,
-} from '@/lib/utils/authPredicates';
+import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
 import { Notification } from '@/types/Notification';
@@ -247,37 +244,35 @@ const Header = () => {
             >
               Blog
             </Link>
-            {sessionUserIsDatabaseManager(user) && (
-              <DropdownMenu open={showDataMenu} onOpenChange={setShowDataMenu}>
-                <DropdownMenuTrigger
-                  ref={dataMenuButtonRef}
+            <DropdownMenu open={showDataMenu} onOpenChange={setShowDataMenu}>
+              <DropdownMenuTrigger
+                ref={dataMenuButtonRef}
+                className={cn(
+                  navLinkClassName,
+                  'flex items-center gap-1.5',
+                  isActive('/data') && navLinkActiveClassName,
+                )}
+              >
+                Data
+                <FontAwesomeIcon
+                  aria-hidden="true"
+                  icon={faChevronDown}
                   className={cn(
-                    navLinkClassName,
-                    'flex items-center gap-1.5',
-                    isActive('/data') && navLinkActiveClassName,
+                    'text-xs transition-transform',
+                    showDataMenu && 'rotate-180',
                   )}
-                >
-                  Data
-                  <FontAwesomeIcon
-                    aria-hidden="true"
-                    icon={faChevronDown}
-                    className={cn(
-                      'text-xs transition-transform',
-                      showDataMenu && 'rotate-180',
-                    )}
-                  />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  sideOffset={() => navMenuOffset(dataMenuButtonRef)}
-                  positionMethod="fixed"
-                >
-                  {dataMenuLinks.map((link) => (
-                    <DropdownMenuLinkOption key={link.href} {...link} />
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+                />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                sideOffset={() => navMenuOffset(dataMenuButtonRef)}
+                positionMethod="fixed"
+              >
+                {dataMenuLinks.map((link) => (
+                  <DropdownMenuLinkOption key={link.href} {...link} />
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <DropdownMenu open={showAboutMenu} onOpenChange={setShowAboutMenu}>
               <DropdownMenuTrigger
                 ref={aboutMenuButtonRef}
