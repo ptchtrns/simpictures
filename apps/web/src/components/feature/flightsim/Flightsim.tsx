@@ -13,6 +13,7 @@ import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import { flightsimAnchor } from '@/lib/utils/flightsimAnchor';
 import type { FlightsimDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 
 /*
  * Flight simulator page: header with its most liked picture and a link to its
@@ -21,10 +22,12 @@ import type { FlightsimDetails, PictureSummary } from '@/db/queries/data';
 const Flightsim = ({
   flightsim,
   summary,
+  pictures,
   flightsims,
 }: {
   flightsim: FlightsimDetails;
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => (
   <div className="flex flex-col gap-4">
@@ -60,7 +63,7 @@ const Flightsim = ({
 
     <EntryPictures
       summary={summary}
-      baseFilter={{ flightsimIds: [flightsim.id] }}
+      pictures={pictures}
       flightsims={flightsims}
       emptyText="No pictures with this flight simulator yet."
     />

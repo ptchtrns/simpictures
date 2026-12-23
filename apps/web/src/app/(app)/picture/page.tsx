@@ -1,7 +1,7 @@
-import NotFound from '../not-found';
+import { notFound } from 'next/navigation';
 
 const Page = () => {
-  return <NotFound />;
+  notFound();
 };
 
 export default Page;

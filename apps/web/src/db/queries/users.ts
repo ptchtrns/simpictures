@@ -5,6 +5,7 @@ import {
   asc,
   eq,
   exists,
+  gt,
   ilike,
   inArray,
   not,
@@ -563,9 +564,15 @@ export type PatreonSupporterRow = Awaited<
 
 /*
  * Sitemap sources. Banned members 404 on their profile, so listing them would
- * be submitted to crawlers as a soft 404.
+ * be submitted to crawlers as a soft 404. Profiles without published pictures
+ * are left out of search results.
  */
-export async function selectUnbannedUsersInRange(
+const hasIndexableProfile = and(
+  not(isBanned),
+  gt(users.acceptedPhotosCount, 0),
+);
+
+export async function selectIndexableMembersInRange(
   offset: number,
   limit: number,
 ) {
@@ -575,10 +582,14 @@ export async function selectUnbannedUsersInRange(
       lastModified: users.lastModified,
     })
     .from(users)
-    .where(not(isBanned))
+    .where(hasIndexableProfile)
     .orderBy(asc(users.id))
     .limit(limit)
     .offset(offset);
+}
+
+export async function selectIndexableMemberCount(): Promise<number> {
+  return await db.$count(users, hasIndexableProfile);
 }
 
 export async function selectUnbannedUserCount(): Promise<number> {

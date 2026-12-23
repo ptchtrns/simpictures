@@ -16,6 +16,8 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import PictureCard from './PictureCard';
 import PictureListSkeleton from './PictureListSkeleton';
 import { use, useRef } from 'react';
+import Link from 'next/link';
+import { pagePath as pagePathOf } from '@/lib/utils/pageMetadata';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import type { PicturesFilter } from '@/schemas/pictureList.schema';
 import { cn } from '@/lib/utils/cn';
@@ -28,6 +30,7 @@ const PictureList = ({
   overrideListStyle,
   disableNavigationInModal = false,
   initialData,
+  pagePath,
   emptyMessage,
   keepPreviousWhileLoading = false,
   anonymous = false,
@@ -37,6 +40,8 @@ const PictureList = ({
   disableNavigationInModal?: boolean;
   /** Server-fetched first page for this filter, streamed in as a promise. */
   initialData?: Promise<PictureListResponse>;
+  /** URL whose pages the list continues on, links to them when set. */
+  pagePath?: string;
   /** Shown instead of an empty list. */
   emptyMessage?: string;
   /**
@@ -58,14 +63,16 @@ const PictureList = ({
     isPending,
     isPlaceholderData,
   } = useInfiniteQuery({
-    ...picturesQueryOptions(filter),
+    ...picturesQueryOptions(filter, initialPage?.startCursor),
     initialData: initialPage && {
       pages: [initialPage],
-      pageParams: [undefined],
+      pageParams: [initialPage.startCursor],
     },
     placeholderData: keepPreviousWhileLoading ? keepPreviousData : undefined,
   });
   const pictures = data?.pages.flatMap((page) => page.data) ?? [];
+
+  const firstPage = initialPage?.page ?? 1;
 
   // The previous filter's pages are not this query's to continue.
   const canFetchMore = hasNextPage && !isPlaceholderData;
@@ -156,6 +163,14 @@ const PictureList = ({
 
   return (
     <ModalListContext value={modalList}>
+      {pagePath && firstPage > 1 && (
+        <Link
+          href={pagePathOf(pagePath, firstPage - 1)}
+          className="link-underline block w-fit mb-3"
+        >
+          Previous page
+        </Link>
+      )}
       {listStyle == 'grid' ? (
         <ul
           ref={listRef}
@@ -210,6 +225,10 @@ const PictureList = ({
           isFetching={isFetchingNextPage}
           isPaused={isPaused}
           onFetchMore={handleFetchMore}
+          nextPageHref={
+            pagePath &&
+            pagePathOf(pagePath, firstPage + (data?.pages.length ?? 1))
+          }
           className="h-48"
         />
       )}

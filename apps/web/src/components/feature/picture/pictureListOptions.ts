@@ -7,6 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import {
   picturesFilterDefaults,
+  picturesFilterId,
   type PictureLicenseFilter,
   type PictureRatio,
   type PicturesFilter,
@@ -171,6 +172,10 @@ export const listFilter = (
   base: PicturesFilter,
   config: PictureListConfig,
 ) => withOfferedSort({ ...urlFilter, ...base }, config.sortOptions);
+
+/** Whether the viewer left the page's list as it is, unfiltered and unsorted. */
+export const isDefaultList = (filter: PicturesFilter, base: PicturesFilter) =>
+  picturesFilterId(filter) === picturesFilterId(base);
 
 /** How many values the viewer's filters hold, for the filter button. */
 export const activeFilterCount = (

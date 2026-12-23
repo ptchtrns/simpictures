@@ -26,6 +26,7 @@ import {
   selectAddonDetails,
   selectAddonGroupDetails,
   selectAddonIdByLegacyAircraftId,
+  selectIndexableEntries,
   selectDeveloperDetails,
   selectAirlineIndex,
   selectAddonIndex,
@@ -86,13 +87,16 @@ export const getAirlineDetails = cache(async (id: number) => {
   return ok(airline);
 });
 
-export async function getAirlinePictureSummary(id: number) {
-  return await selectAirlinePictureSummary(id);
-}
+// The picture summaries are cached per request too, for the same reason.
+export const getAirlinePictureSummary = cache(selectAirlinePictureSummary);
 
-export async function getAddonPictureSummary(addonIds: number[]) {
-  return await selectAddonPictureSummary(addonIds);
-}
+// Keyed by a string, as the cache compares arrays by reference.
+const addonPictureSummary = cache((addonIds: string) =>
+  selectAddonPictureSummary(addonIds.split(',').filter(Boolean).map(Number)),
+);
+
+export const getAddonPictureSummary = (addonIds: number[]) =>
+  addonPictureSummary(addonIds.join(','));
 
 export async function searchAircraft(q: string, flightsimId: number) {
   const aircraft = await querySearchAircraft(q, flightsimId);
@@ -138,9 +142,7 @@ export const getAirportDetails = cache(async (code: string) => {
   return ok(airport);
 });
 
-export async function getAirportPictureSummary(id: number) {
-  return await selectAirportPictureSummary(id);
-}
+export const getAirportPictureSummary = cache(selectAirportPictureSummary);
 
 export const getAircraftTypeDetails = cache(async (designator: string) => {
   const type = /^[A-Z0-9]+$/i.test(designator)
@@ -150,9 +152,9 @@ export const getAircraftTypeDetails = cache(async (designator: string) => {
   return ok(type);
 });
 
-export async function getAircraftTypePictureSummary(designator: string) {
-  return await selectAircraftTypePictureSummary(designator);
-}
+export const getAircraftTypePictureSummary = cache(
+  selectAircraftTypePictureSummary,
+);
 
 // Short names are stored in lower case.
 export const getFlightsimDetails = cache(async (shortName: string) => {
@@ -163,9 +165,7 @@ export const getFlightsimDetails = cache(async (shortName: string) => {
   return ok(flightsim);
 });
 
-export async function getFlightsimPictureSummary(id: number) {
-  return await selectFlightsimPictureSummary(id);
-}
+export const getFlightsimPictureSummary = cache(selectFlightsimPictureSummary);
 
 const normalizeRegistration = (registration: string) =>
   registration.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -183,9 +183,7 @@ export const getAirframeDetails = cache(async (registration: string) => {
   return ok({ ...airframe, key });
 });
 
-export async function getAirframePictureSummary(registration: string) {
-  return await selectAirframePictureSummary(registration);
-}
+export const getAirframePictureSummary = cache(selectAirframePictureSummary);
 
 export const getCountryDetails = cache(async (code: string) => {
   const country = code.toUpperCase();
@@ -196,9 +194,7 @@ export const getCountryDetails = cache(async (code: string) => {
   return ok({ code: country, name, ...(await selectCountryDetails(country)) });
 });
 
-export async function getCountryPictureSummary(code: string) {
-  return await selectCountryPictureSummary(code);
-}
+export const getCountryPictureSummary = cache(selectCountryPictureSummary);
 
 // Search results of the find page.
 export async function findAirports(q: string, limit: number) {
@@ -424,6 +420,7 @@ export async function getAddonIndexByAircraftType(): Promise<
       ].map(([designator, ofType]) => ({
         key: designator,
         title: designator,
+        href: `/aircraft-type/${designator}`,
         note: ofType[0].models?.slice(0, 3).join(', '),
         rows: addonsOf(ofType, () => ({})),
       })),
@@ -490,4 +487,22 @@ export async function getAddonIndexByGroup(): Promise<
       rows: addonsOf(links, () => ({})),
     }))
     .sort(byTitle);
+}
+
+/* Paths of the entry pages listed in the sitemap. */
+export async function getIndexablePaths(): Promise<string[]> {
+  const entries = await selectIndexableEntries();
+  return Object.entries({
+    addon: entries.addonIds,
+    'addon-group': entries.addonGroupIds,
+    developer: entries.developerIds,
+    flightsim: entries.flightsimShortNames,
+    airline: entries.airlineIds,
+    airframe: entries.airframeKeys,
+    'aircraft-type': entries.aircraftTypeDesignators,
+    airport: entries.airportCodes,
+    country: entries.countryCodes,
+  }).flatMap(([type, keys]) =>
+    keys.map((key) => `/${type}/${encodeURIComponent(key)}`),
+  );
 }

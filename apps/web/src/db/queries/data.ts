@@ -479,6 +479,8 @@ export type AirlineDetails = NonNullable<
   Awaited<ReturnType<typeof selectAirlineDetails>>
 >;
 
+const aircraftAddons = alias(addons, 'aircraft_addon');
+
 // What an entry page shows of its published pictures: the most liked one, how
 // many there are and how many members and simulators they come from.
 async function selectPictureSummary(ofEntry: SQL | undefined) {
@@ -491,11 +493,24 @@ async function selectPictureSummary(ofEntry: SQL | undefined) {
         image: pictures.image,
         storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
         previewHash: pictures.previewHash,
+        aspectRatio: pictures.aspectRatio,
         likeCount: pictures.likeCount,
         username: users.username,
+        // For its title
+        category: pictures.category,
+        subcategory: pictures.subcategory,
+        aircraftName: sql<
+          string | null
+        >`COALESCE(${addonDisplayName(aircraftAddons.id, aircraftAddons.name)}, ${pictures.aircraftString})`,
+        locationAirportIcao: airports.gpsCode,
+        locationString: pictures.locationString,
+        flightsimName: flightsims.name,
       })
       .from(pictures)
       .innerJoin(users, eq(users.id, pictures.userId))
+      .leftJoin(aircraftAddons, eq(aircraftAddons.id, pictures.aircraftAddonId))
+      .leftJoin(airports, eq(airports.id, pictures.locationAirportId))
+      .leftJoin(flightsims, eq(flightsims.id, pictures.flightsimId))
       .where(published)
       .orderBy(desc(pictures.likeCount), desc(pictures.id))
       .limit(1),
@@ -1207,7 +1222,7 @@ const NEARBY_AIRPORT_LIMIT = 6;
 const NEARBY_AIRPORT_NM = 100;
 
 // Everything the airport page shows. Found by ICAO code first, as some airports
-// without one have an ident that is the code of another.
+// without one have an ident that is the code of another. IATA codes come last.
 export async function selectAirportDetails(code: string) {
   const findBy = async (column: AnyColumn) => {
     const [airport] = await db
@@ -1230,7 +1245,9 @@ export async function selectAirportDetails(code: string) {
     return airport;
   };
   const airport =
-    (await findBy(airports.gpsCode)) ?? (await findBy(airports.ident));
+    (await findBy(airports.gpsCode)) ??
+    (await findBy(airports.ident)) ??
+    (await findBy(airports.iataCode));
   if (!airport) return null;
 
   const distanceNm = airportDistanceNm(
@@ -1910,5 +1927,123 @@ export async function selectSiteTotals() {
     pictures: pictureRow?.count ?? 0,
     addons: addonRow?.count ?? 0,
     airlines: airlineRow?.count ?? 0,
+  };
+}
+
+/*
+ * Entries with enough to show for search engines, by the last part of their
+ * URL. The entry pages leave the others out of search results, see their
+ * metadata.
+ */
+export async function selectIndexableEntries() {
+  const published = eq(pictures.status, 'accepted');
+  const picturedAirports = (
+    column:
+      | typeof pictures.locationAirportId
+      | typeof pictures.departureAirportId
+      | typeof pictures.arrivalAirportId,
+  ) => db.select({ id: column }).from(pictures).where(published);
+  const addonAirports = db
+    .select({ id: addonsAirportsRelations.airportId })
+    .from(addonsAirportsRelations);
+  const [
+    addonRows,
+    groupRows,
+    developerRows,
+    flightsimRows,
+    airlineRows,
+    airframeRows,
+    aircraftTypeRows,
+    airportRows,
+    countryRows,
+  ] = await Promise.all([
+    db.select({ id: addons.id }).from(addons).orderBy(asc(addons.id)),
+    db
+      .selectDistinct({ id: addonGroupsAddonsRelations.addonGroupId })
+      .from(addonGroupsAddonsRelations)
+      .orderBy(asc(addonGroupsAddonsRelations.addonGroupId)),
+    db
+      .select({ id: developers.id })
+      .from(developers)
+      .where(
+        or(
+          exists(
+            db
+              .select({ id: addonDevelopers.id })
+              .from(addonDevelopers)
+              .where(eq(addonDevelopers.developerId, developers.id)),
+          ),
+          exists(
+            db
+              .select({ id: flightsims.id })
+              .from(flightsims)
+              .where(eq(flightsims.developerId, developers.id)),
+          ),
+        ),
+      )
+      .orderBy(asc(developers.id)),
+    db
+      .select({ shortName: flightsims.shortName })
+      .from(flightsims)
+      .orderBy(asc(flightsims.id)),
+    db
+      .selectDistinct({ id: airlines.id })
+      .from(airlines)
+      .innerJoin(pictures, and(eq(pictures.airlineId, airlines.id), published))
+      .orderBy(asc(airlines.id)),
+    selectAirframes(MIN_AIRFRAME_PICTURES).orderBy(sql`key`),
+    db
+      .selectDistinct({ designator: aircraftTypes.designator })
+      .from(aircraftTypes)
+      .innerJoin(
+        addonAircraftTypes,
+        eq(addonAircraftTypes.aircraftTypeId, aircraftTypes.id),
+      )
+      .orderBy(asc(aircraftTypes.designator)),
+    db
+      .select({ code: airportCode })
+      .from(airports)
+      .where(
+        or(
+          inArray(airports.id, picturedAirports(pictures.locationAirportId)),
+          inArray(airports.id, picturedAirports(pictures.departureAirportId)),
+          inArray(airports.id, picturedAirports(pictures.arrivalAirportId)),
+          inArray(airports.id, addonAirports),
+        ),
+      )
+      .orderBy(asc(airportCode)),
+    // Of airlines, and of the airports their pages list
+    db
+      .select({ code: airlines.country })
+      .from(airlines)
+      .where(isNotNull(airlines.country))
+      .union(
+        db
+          .select({ code: airports.isoCountry })
+          .from(airports)
+          .where(
+            or(
+              inArray(
+                airports.id,
+                picturedAirports(pictures.locationAirportId),
+              ),
+              inArray(airports.id, addonAirports),
+            ),
+          ),
+      ),
+  ]);
+
+  return {
+    addonIds: addonRows.map(({ id }) => id),
+    addonGroupIds: groupRows.map(({ id }) => id),
+    developerIds: developerRows.map(({ id }) => id),
+    flightsimShortNames: flightsimRows.map(({ shortName }) => shortName),
+    airlineIds: airlineRows.map(({ id }) => id),
+    airframeKeys: airframeRows.map(({ key }) => key),
+    aircraftTypeDesignators: aircraftTypeRows.map(
+      ({ designator }) => designator,
+    ),
+    airportCodes: airportRows.map(({ code }) => code),
+    countryCodes: countryRows.flatMap(({ code }) => code ?? []).sort(),
   };
 }

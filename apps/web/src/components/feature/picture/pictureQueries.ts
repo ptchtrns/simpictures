@@ -19,6 +19,9 @@ export type PictureKey = number | string;
 export type PictureListResponse = {
   data: PictureEntryData[];
   cursor: string | null;
+  /** Set when the list starts at a later page, see `picturesQueryOptions`. */
+  page?: number;
+  startCursor?: string;
 };
 
 export type PictureListData = InfiniteData<PictureListResponse, unknown>;
@@ -70,13 +73,21 @@ const fetchPictureList = async ({
 /**
  * Shared by every observer of a feed, so lists and the modal read one cache
  * entry. Keyed by the normalized filter, so a filter spelling out a default
- * shares the entry of one leaving it out.
+ * shares the entry of one leaving it out. A list starting at a later page has
+ * an entry of its own.
  */
-export const picturesQueryOptions = (filter: PicturesFilter) =>
+export const picturesQueryOptions = (
+  filter: PicturesFilter,
+  startCursor?: string,
+) =>
   infiniteQueryOptions({
-    queryKey: ['pictures', normalizePicturesFilter(filter)],
+    queryKey: [
+      'pictures',
+      normalizePicturesFilter(filter),
+      ...(startCursor ? [startCursor] : []),
+    ],
     queryFn: ({ pageParam }) => fetchPictureList({ cursor: pageParam, filter }),
-    initialPageParam: undefined as string | undefined,
+    initialPageParam: startCursor,
     getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
     staleTime: STALE_TIME,
   });

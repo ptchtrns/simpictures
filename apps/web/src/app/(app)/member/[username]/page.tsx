@@ -6,13 +6,24 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
 import MemberPage from '@/components/feature/member/MemberPage';
 import type { PageSearchParams } from '@/components/feature/picture/PictureFeedData';
+import JsonLd from '@/components/common/JsonLd';
+import { formatCount } from '@/lib/utils/entryFormat';
+import { pageMetadata } from '@/lib/utils/pageMetadata';
+import { parsePageParam } from '@/lib/utils/pageParam';
+import { breadcrumbData, memberData } from '@/lib/utils/structuredData';
+import { existingPage } from '@/services/pictures/getPictures.service';
 import { USER_ROLE, generatePfpUrl } from '@simpictures/shared';
+
+const memberPath = (username: string) =>
+  `/member/${encodeURIComponent(username)}`;
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ username: string }>;
-}): Promise<Metadata | null> {
+  searchParams: Promise<PageSearchParams>;
+}): Promise<Metadata> {
   const username: string = (await params).username;
 
   let userObject;
@@ -38,42 +49,34 @@ export async function generateMetadata({
     };
   }
 
-  return {
-    title: userObject.username,
-    description: userObject.quickBio,
-    keywords: [
-      userObject.username,
-      'profile',
+  const pictureCount = userObject.acceptedPhotosCount;
+  return pageMetadata({
+    title: `${userObject.username}, Flight Simulator Screenshots`,
+    description: [
+      pictureCount > 0
+        ? `${formatCount(pictureCount, 'flight simulator screenshot')} by ${userObject.username}.`
+        : `${userObject.username} on SimPictures.`,
       userObject.quickBio,
-      userObject.homeAirportIcao ?? '',
-    ],
-    openGraph: {
-      type: 'profile',
-      images: [
-        ...(userObject.pfp
-          ? [
-              {
-                url: generatePfpUrl(
-                  userObject.pfp,
-                  userObject.pfpStorageVersion,
-                  'full',
-                ),
-                type: 'image/jpeg',
-                width: 300,
-                height: 300,
-                alt: `${userObject.username} profile picture`,
-              },
-            ]
-          : []),
-      ],
-      username: userObject.username,
-      title: userObject.username,
-      description: userObject.quickBio,
-      url: 'https://simpictures.com/member/' + userObject.username, // Replace with the actual URL
-      siteName: 'SimPictures',
-      locale: 'en_US',
-    },
-  };
+    ]
+      .filter(Boolean)
+      .join(' '),
+    path: memberPath(userObject.username),
+    page: existingPage(parsePageParam(await searchParams), pictureCount),
+    image: userObject.pfp
+      ? {
+          url: generatePfpUrl(
+            userObject.pfp,
+            userObject.pfpStorageVersion,
+            'full',
+          ),
+          width: 300,
+          height: 300,
+          alt: `${userObject.username} profile picture`,
+        }
+      : undefined,
+    index: pictureCount > 0,
+    openGraph: { type: 'profile', username: userObject.username },
+  });
 }
 
 const Page = async ({
@@ -116,11 +119,22 @@ const Page = async ({
   }
 
   return (
-    <MemberPage
-      userObject={userObject}
-      sameUserMode={sameUserMode}
-      searchParams={searchParams}
-    />
+    <>
+      <JsonLd data={memberData(userObject)} />
+      <JsonLd
+        data={breadcrumbData([
+          {
+            name: userObject.username,
+            path: memberPath(userObject.username),
+          },
+        ])}
+      />
+      <MemberPage
+        userObject={userObject}
+        sameUserMode={sameUserMode}
+        searchParams={searchParams}
+      />
+    </>
   );
 };
 

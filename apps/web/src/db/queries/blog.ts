@@ -33,6 +33,7 @@ export async function selectBlogPost(slug: string) {
       imageUrl: sql<string>`CONCAT(${BLOG_CDN_BASE}, ${blogPosts.imageUrl})`,
       summary: blogPosts.summary,
       content: blogPosts.content,
+      visibility: blogPosts.visibility,
       authorUsername: users.username,
       authorPfp: users.pfp,
       authorPfpPreviewHash: users.pfpPreviewHash,

@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import Link from 'next/link';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
@@ -10,12 +11,15 @@ const InfiniteScrollSentinel = ({
   isFetching,
   isPaused,
   onFetchMore,
+  nextPageHref,
   className,
 }: {
   sentinelRef: RefObject<HTMLDivElement | null>;
   isFetching: boolean;
   isPaused: boolean;
   onFetchMore: () => void;
+  // Next page for crawlers and visitors without JavaScript
+  nextPageHref?: string;
   className?: string;
 }) => (
   <div
@@ -23,6 +27,11 @@ const InfiniteScrollSentinel = ({
     className={cn('flex items-center justify-center', className)}
   >
     {isFetching && <LoadingAnimationCircle />}
+    {nextPageHref && !isPaused && !isFetching && (
+      <Link href={nextPageHref} prefetch={false} className="link-underline">
+        Next page
+      </Link>
+    )}
     {isPaused && !isFetching && (
       <Button
         icon={faPlay}

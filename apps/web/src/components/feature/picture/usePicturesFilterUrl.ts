@@ -40,6 +40,8 @@ export function usePicturesFilterUrl(
     (next: PicturesFilter) => {
       const params = new URLSearchParams(window.location.search);
       for (const key of keys) params.delete(picturesFilterParamNames[key]);
+      // The changed list starts from its first page
+      params.delete('page');
       const picked = Object.fromEntries(
         keys.map((key) => [key, next[key]]),
       ) as PicturesFilter;

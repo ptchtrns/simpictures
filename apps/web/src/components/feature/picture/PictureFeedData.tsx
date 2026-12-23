@@ -6,6 +6,7 @@ import {
   parsePicturesFilter,
   type PicturesFilter,
 } from '@/schemas/pictureList.schema';
+import { parsePageParam } from '@/lib/utils/pageParam';
 import PictureFeed, { PictureFeedSkeleton } from './PictureFeed';
 import { feedListConfig, listFilter } from './pictureListOptions';
 
@@ -19,11 +20,14 @@ const PictureFeedData = ({
   variant,
   sameUserMode = false,
   baseFilter = {},
+  pagePath,
   searchParams,
 }: {
   variant: 'home' | 'member';
   sameUserMode?: boolean;
   baseFilter?: PicturesFilter;
+  /** URL whose pages the feed continues on, links to them when set. */
+  pagePath?: string;
   searchParams: Promise<PageSearchParams>;
 }) => {
   const config = feedListConfig(sameUserMode);
@@ -31,7 +35,10 @@ const PictureFeedData = ({
   const filter = searchParams.then((params) =>
     listFilter(parsePicturesFilter(params, config.urlKeys), baseFilter, config),
   );
-  const initialData = filter.then(fetchPictureListPage);
+  const initialData = Promise.all([filter, searchParams]).then(
+    ([listed, params]) =>
+      fetchPictureListPage(listed, pagePath ? parsePageParam(params) : 1),
+  );
   const flightsims = searchParams
     .then(() => getFlightsimOptions())
     .then(([, sims]) => sims ?? []);
@@ -51,6 +58,7 @@ const PictureFeedData = ({
         variant={variant}
         sameUserMode={sameUserMode}
         baseFilter={baseFilter}
+        pagePath={pagePath}
         initialData={initialData}
         flightsims={flightsims}
         airlineNames={airlineNames}

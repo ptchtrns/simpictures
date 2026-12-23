@@ -19,6 +19,7 @@ import AddonGroupForm from '@/components/feature/moderation/database/AddonGroupF
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import { ADDON_GROUP_KINDS, ADDON_PRICING } from '@/schemas/catalog.schema';
 import type { AddonGroupDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import type { AddonIndexRow } from '@/services/data/data.service';
 
 /*
@@ -29,11 +30,13 @@ const AddonGroup = ({
   group,
   addons,
   summary,
+  pictures,
   flightsims,
 }: {
   group: AddonGroupDetails;
   addons: AddonIndexRow[];
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => {
   const router = useRouter();
@@ -73,7 +76,7 @@ const AddonGroup = ({
 
       <EntryPictures
         summary={summary}
-        baseFilter={{ addonGroupId: group.id }}
+        pictures={pictures}
         flightsims={flightsims}
         emptyText="No pictures with addons of this group yet."
       />

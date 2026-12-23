@@ -31,6 +31,7 @@ import {
   ADDON_TYPES,
 } from '@/schemas/catalog.schema';
 import type { AddonDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 
 type RelationKind = (typeof ADDON_RELATION_KINDS)[number]['value'];
 
@@ -207,10 +208,12 @@ const RelatedTable = ({ addon }: { addon: AddonDetails }) => (
 const Addon = ({
   addon,
   summary,
+  pictures,
   flightsims,
 }: {
   addon: AddonDetails;
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => {
   const router = useRouter();
@@ -258,9 +261,7 @@ const Addon = ({
 
       <EntryPictures
         summary={summary}
-        baseFilter={{ addonId: addon.id }}
-        // The addon fixes its aircraft types.
-        impliedFilters={['aircraftTypeDesignators']}
+        pictures={pictures}
         flightsims={flightsims}
         emptyText="No pictures with this addon yet."
       />

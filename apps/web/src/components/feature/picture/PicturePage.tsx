@@ -17,7 +17,7 @@ const PicturePage = ({ initialData }: { initialData: PictureEntryData }) => {
     initialDataUpdatedAt: undefined,
   });
 
-  return <PictureCard data={data ?? initialData} />;
+  return <PictureCard data={data ?? initialData} eagerImage />;
 };
 
 export default PicturePage;

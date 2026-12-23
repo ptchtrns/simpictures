@@ -10,9 +10,11 @@ import ActiveFilterChips from './ActiveFilterChips';
 import {
   activeFilterCount,
   catalogListConfig,
-  type PictureFilterField,
+  isDefaultList,
 } from './pictureListOptions';
+import { useInitialPage } from './useInitialPage';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 
 /** A part of the pictures that a link in the summary filters the list to. */
 export type SummaryShortcut = {
@@ -62,17 +64,13 @@ export const CatalogPicturesSkeleton = ({
 const CatalogPictures = ({
   summary,
   shortcut,
-  baseFilter,
-  impliedFilters,
+  pictures: { baseFilter, impliedFilters, path, initialData },
   flightsims,
 }: {
   /** Totals shown under the heading, regardless of the filters. */
   summary?: string;
   shortcut?: SummaryShortcut;
-  /** The entry the pictures belong to, e.g. the airline. */
-  baseFilter: PicturesFilter;
-  /** Filters the entry fixes without one in `baseFilter`, not offered. */
-  impliedFilters?: readonly PictureFilterField[];
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -84,6 +82,7 @@ const CatalogPictures = ({
     { ...baseFilter, status: 'published' },
     config,
   );
+  const initialPage = useInitialPage(filter, initialData);
 
   return (
     <>
@@ -120,6 +119,8 @@ const CatalogPictures = ({
         <PictureList
           filter={filter}
           keepPreviousWhileLoading
+          initialData={initialPage}
+          pagePath={isDefaultList(filter, baseFilter) ? path : undefined}
           emptyMessage={
             activeFilterCount(filter, config.fields) > 0
               ? 'No pictures match these filters.'

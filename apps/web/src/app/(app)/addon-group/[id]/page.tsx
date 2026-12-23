@@ -7,20 +7,53 @@ import {
 } from '@/services/data/data.service';
 import { getFlightsimOptions } from '@/services/moderation/catalog.service';
 import AddonGroup from '@/components/feature/addonGroup/AddonGroup';
+import JsonLd from '@/components/common/JsonLd';
+import type { PageSearchParams } from '@/components/feature/picture/PictureFeedData';
+import { entryDescription } from '@/lib/utils/entryDescription';
+import { labelOf } from '@/lib/utils/entryFormat';
+import { ADDON_GROUP_KINDS } from '@/schemas/catalog.schema';
+import { featuredImage } from '@/lib/utils/featuredImage';
+import { pageMetadata } from '@/lib/utils/pageMetadata';
+import { parsePageParam } from '@/lib/utils/pageParam';
+import { breadcrumbData } from '@/lib/utils/structuredData';
+import { existingPage } from '@/services/pictures/getPictures.service';
+import { loadEntryPictures } from '@/services/pictures/entryPictures.service';
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<PageSearchParams>;
+};
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+  searchParams,
+}: Props): Promise<Metadata> {
   const id = Number((await params).id);
   if (!Number.isSafeInteger(id)) return { title: 'Group not found' };
 
   const [error, group] = await getAddonGroupDetails(id);
-  return { title: error ? 'Group not found' : group.name };
+  if (error) return { title: 'Group not found' };
+
+  const addonIds = group.addons.map((addon) => addon.id);
+  const summary = await getAddonPictureSummary(addonIds);
+  const kind = labelOf(ADDON_GROUP_KINDS, group.kind).toLowerCase();
+  return pageMetadata({
+    title: `${group.name}, Flight Simulator Addons`,
+    description: entryDescription(`${group.name}, addon ${kind}`, {
+      summary,
+      addonCount: addonIds.length,
+    }),
+    path: `/addon-group/${id}`,
+    page: existingPage(
+      parsePageParam(await searchParams),
+      summary.pictureCount,
+    ),
+    image: featuredImage(summary),
+    index: addonIds.length > 0,
+  });
 }
 
-const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
+const Page = async ({ params, searchParams }: Props) => {
   const id = Number((await params).id);
   if (!Number.isSafeInteger(id)) notFound();
 
@@ -36,13 +69,28 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     getAddonRows(addonIds),
   ]);
 
+  const path = `/addon-group/${id}`;
   return (
-    <AddonGroup
-      group={group}
-      addons={addons}
-      summary={summary}
-      flightsims={flightsims ?? []}
-    />
+    <>
+      <JsonLd
+        data={breadcrumbData([
+          { name: 'Addons by group', path: '/data/addons/groups' },
+          { name: group.name, path },
+        ])}
+      />
+      <AddonGroup
+        group={group}
+        addons={addons}
+        summary={summary}
+        pictures={loadEntryPictures({
+          summary,
+          baseFilter: { addonGroupId: id },
+          path,
+          searchParams,
+        })}
+        flightsims={flightsims ?? []}
+      />
+    </>
   );
 };
 

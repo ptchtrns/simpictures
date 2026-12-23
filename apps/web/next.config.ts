@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
             value: 'app.simpictures.com',
           },
         ],
-        destination: 'https://simpictures.com/:path*',
+        destination: 'https://www.simpictures.com/:path*',
         permanent: true,
       },
     ];

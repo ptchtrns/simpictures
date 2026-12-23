@@ -7,7 +7,12 @@ import {
 } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { PicturesFilter, selectPictures } from '@/db/queries/pictures';
+import {
+  PICTURE_PAGE_SIZE,
+  PicturesFilter,
+  selectPageCursor,
+  selectPictures,
+} from '@/db/queries/pictures';
 
 export { PICTURE_PAGE_SIZE } from '@/db/queries/pictures';
 export type { PictureStatus, PicturesFilter } from '@/db/queries/pictures';
@@ -61,12 +66,28 @@ export const fetchPictureById = cache(
   },
 );
 
-/** First page of a feed, in the same shape as the list API response. */
-export async function fetchPictureListPage(filter: PicturesFilter) {
-  const user = await getSessionUser();
-  const { rows, nextCursor, hasMore } = await fetchPictures({ filter, user });
+/**
+ * A page of a feed, in the same shape as the list API response. Pages after
+ * the first only exist for published pictures.
+ */
+export async function fetchPictureListPage(filter: PicturesFilter, page = 1) {
+  const isPublished = (filter.status ?? 'published') === 'published';
+  const [user, startCursor] = await Promise.all([
+    getSessionUser(),
+    page > 1 && isPublished ? selectPageCursor(filter, page) : null,
+  ]);
+  const { rows, nextCursor, hasMore } = await fetchPictures({
+    filter,
+    cursor: startCursor,
+    user,
+  });
   return {
+    ...(startCursor !== null && { page, startCursor: String(startCursor) }),
     data: rows,
     cursor: hasMore && nextCursor != null ? String(nextCursor) : null,
   };
 }
+
+/** Page a list shows, the first one when the requested one does not exist. */
+export const existingPage = (page: number, pictureCount: number) =>
+  page <= Math.ceil(pictureCount / PICTURE_PAGE_SIZE) ? page : 1;

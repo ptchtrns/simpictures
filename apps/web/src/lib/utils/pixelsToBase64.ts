@@ -1,5 +1,9 @@
 import { decode } from 'blurhash';
 
+// The PNGs are not compressed and end up in the HTML of every page. A blur has
+// no more detail to show at a larger size.
+const PREVIEW_SIZE = 16;
+
 /**
  * copied from
  * https://gist.github.com/mattiaz9/53cb67040fa135cb395b1d015a200aff#file-blurhashdataurl-ts
@@ -15,8 +19,8 @@ export function blurHashToDataURL(
 ): string | undefined {
   if (!hash) return undefined;
 
-  const pixels = decode(hash, 32, 32);
-  const dataURL = parsePixels(pixels, 32, 32);
+  const pixels = decode(hash, PREVIEW_SIZE, PREVIEW_SIZE);
+  const dataURL = parsePixels(pixels, PREVIEW_SIZE, PREVIEW_SIZE);
   return dataURL;
 }
 

@@ -6,20 +6,44 @@ import {
   getDeveloperDetails,
 } from '@/services/data/data.service';
 import Developer from '@/components/feature/developer/Developer';
+import JsonLd from '@/components/common/JsonLd';
+import { entryDescription } from '@/lib/utils/entryDescription';
+import { featuredImage } from '@/lib/utils/featuredImage';
+import { pageMetadata } from '@/lib/utils/pageMetadata';
+import { breadcrumbData } from '@/lib/utils/structuredData';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = Number((await params).id);
   if (!Number.isSafeInteger(id)) return { title: 'Developer not found' };
 
   const [error, developer] = await getDeveloperDetails(id);
-  return { title: error ? 'Developer not found' : developer.name };
+  if (error) return { title: 'Developer not found' };
+
+  const summary = await getAddonPictureSummary(
+    developer.addons.map((addon) => addon.id),
+  );
+  const addonCount = developer.addons.length;
+  const makesFlightsims = developer.flightsims.length > 0;
+  return pageMetadata({
+    title:
+      addonCount === 0 && makesFlightsims
+        ? `${developer.name}, Flight Simulator Developer`
+        : `${developer.name} Flight Simulator Addons`,
+    description: entryDescription(
+      makesFlightsims
+        ? `${developer.name}, developer of ${developer.flightsims.map(({ name }) => name).join(', ')}`
+        : `${developer.name}, developer of flight simulator addons`,
+      { summary, addonCount },
+    ),
+    path: `/developer/${id}`,
+    image: featuredImage(summary),
+    index: addonCount > 0 || makesFlightsims,
+  });
 }
 
-const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
+const Page = async ({ params }: Props) => {
   const id = Number((await params).id);
   if (!Number.isSafeInteger(id)) notFound();
 
@@ -31,7 +55,17 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     getDeveloperAddonRows(developer.addons),
   ]);
 
-  return <Developer developer={developer} addons={addons} summary={summary} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbData([
+          { name: 'Addons by developer', path: '/data/addons/developers' },
+          { name: developer.name, path: `/developer/${id}` },
+        ])}
+      />
+      <Developer developer={developer} addons={addons} summary={summary} />
+    </>
+  );
 };
 
 export default Page;

@@ -19,7 +19,9 @@ import {
   FIXED_WING_TYPES,
   WAKE_TURBULENCE_CATEGORIES,
 } from '@/schemas/catalog.schema';
+import { aircraftTypeName } from '@/lib/utils/aircraftTypeName';
 import type { AircraftTypeDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import type { AddonIndexRow } from '@/services/data/data.service';
 
 // Model names by manufacturer.
@@ -88,16 +90,19 @@ const AircraftType = ({
   type,
   addons,
   summary,
+  pictures,
   flightsims,
 }: {
   type: AircraftTypeDetails;
   addons: AddonIndexRow[];
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => (
   <div className="flex flex-col gap-4">
     <EntryHeader
       title={type.designator}
+      subtitle={aircraftTypeName(type.designator, type.models)}
       labels={type.withdrawnAt && <GrayLabel text="Withdrawn" />}
       featured={summary.featured}
       menu={<EntryMoreMenu entryLabel="aircraft type" entryId={type.id} />}
@@ -112,7 +117,7 @@ const AircraftType = ({
 
     <EntryPictures
       summary={summary}
-      baseFilter={{ aircraftTypeDesignators: [type.designator] }}
+      pictures={pictures}
       flightsims={flightsims}
       emptyText="No pictures with this aircraft type yet."
     />

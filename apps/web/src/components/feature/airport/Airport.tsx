@@ -20,6 +20,7 @@ import type { FlightsimOption } from '@/components/feature/moderation/database/A
 import { AIRPORT_TYPES } from '@/schemas/catalog.schema';
 import type { SummaryShortcut } from '@/components/feature/picture/CatalogPictures';
 import type { AirportDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import type { AddonIndexRow } from '@/services/data/data.service';
 import type { Metar } from '@/services/data/metar.service';
 
@@ -87,6 +88,7 @@ const Airport = ({
   addons,
   metar,
   summary,
+  pictures,
   flightsims,
 }: {
   airport: AirportDetails;
@@ -94,6 +96,7 @@ const Airport = ({
   // Left out when the airport has none or it can't be fetched
   metar: Metar | null;
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => (
   <div className="flex flex-col gap-4">
@@ -120,7 +123,7 @@ const Airport = ({
 
     <EntryPictures
       summary={summary}
-      baseFilter={{ airportId: airport.id }}
+      pictures={pictures}
       shortcut={takenShortcut(airport, summary)}
       flightsims={flightsims}
       emptyText="No pictures with this airport yet."
