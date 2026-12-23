@@ -16,6 +16,7 @@ import type {
   PicturedEntry,
   PictureSummary,
 } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 
 /* Entries of a kind the airframe was pictured with. */
 const PicturedTable = ({
@@ -57,10 +58,12 @@ const PicturedTable = ({
 const Airframe = ({
   airframe,
   summary,
+  pictures,
   flightsims,
 }: {
   airframe: AirframeDetails;
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => (
   <div className="flex flex-col gap-4">
@@ -105,7 +108,7 @@ const Airframe = ({
 
     <EntryPictures
       summary={summary}
-      baseFilter={{ aircraftRegistration: airframe.key }}
+      pictures={pictures}
       flightsims={flightsims}
       emptyText="No pictures with this airframe yet."
     />

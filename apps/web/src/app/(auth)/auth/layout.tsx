@@ -14,14 +14,11 @@ import CookieMessage from '@/components/feature/cookie/CookieMessage';
 import TopLoadingBar from '@/components/layout/TopLoadingBar';
 import { mulish } from '@/app/fonts';
 import BlockElement from '@/components/common/BlockElement';
+import { NO_INDEX, rootMetadata } from '@/lib/utils/pageMetadata';
 
 export const metadata: Metadata = {
-  title: {
-    template: '%s - SimPictures',
-    default: 'Authenticate - SimPictures',
-  },
-  description:
-    'The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.',
+  ...rootMetadata('Authenticate - SimPictures'),
+  robots: NO_INDEX,
 };
 
 export const viewport: Viewport = {

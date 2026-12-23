@@ -10,7 +10,7 @@ const HomePage = ({
 }) => {
   return (
     <div>
-      <h1 className="sr-only">SimPictures</h1>
+      <h1 className="sr-only">Flight simulator screenshots</h1>
       <HomePageOverview />
       <div className="mt-4">
         <PictureFeedData variant="home" searchParams={searchParams} />

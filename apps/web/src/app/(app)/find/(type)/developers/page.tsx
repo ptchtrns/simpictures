@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { parseOptionParam } from '@/lib/utils/catalogRequest';
 import {
   type FindSearchParams,
@@ -6,6 +7,8 @@ import {
 } from '@/lib/utils/findParams';
 import { DEVELOPER_TYPES } from '@/schemas/catalog.schema';
 import FindDevelopers from '@/components/feature/find/FindDevelopers';
+
+export const metadata: Metadata = { title: 'Find developers' };
 
 const Page = async ({
   searchParams,

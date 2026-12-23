@@ -13,6 +13,7 @@ import { EntryAirportTable } from '@/components/feature/data/AirportTable';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import type { CountryDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import type { AddonIndexRow } from '@/services/data/data.service';
 
 // Rows of each table until it is expanded.
@@ -26,11 +27,13 @@ const Country = ({
   country,
   addons,
   summary,
+  pictures,
   flightsims,
 }: {
   country: CountryDetails;
   addons: AddonIndexRow[];
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => (
   <div className="flex flex-col gap-4">
@@ -73,7 +76,7 @@ const Country = ({
 
     <EntryPictures
       summary={summary}
-      baseFilter={{ country: country.code }}
+      pictures={pictures}
       flightsims={flightsims}
       emptyText="No pictures taken in this country yet."
     />

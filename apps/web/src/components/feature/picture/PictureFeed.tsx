@@ -10,7 +10,11 @@ import PictureListSkeleton from './PictureListSkeleton';
 import PictureListControls from './PictureListControls';
 import ActiveFilterChips from './ActiveFilterChips';
 import type { PictureListResponse } from './pictureQueries';
-import { activeFilterCount, feedListConfig } from './pictureListOptions';
+import {
+  activeFilterCount,
+  feedListConfig,
+  isDefaultList,
+} from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
 import { useInitialPage } from './useInitialPage';
 import type { AirlineName } from './usePublishedAirlineNames';
@@ -47,6 +51,7 @@ const PictureFeed = ({
   variant,
   sameUserMode = false,
   baseFilter,
+  pagePath,
   initialData,
   flightsims,
   airlineNames,
@@ -55,6 +60,8 @@ const PictureFeed = ({
   sameUserMode?: boolean;
   /** Fields the page fixes, e.g. the member whose pictures these are. */
   baseFilter: PicturesFilter;
+  /** URL whose pages the feed continues on, links to them when set. */
+  pagePath?: string;
   /** First page for the URL's filter, left unawaited so it streams in. */
   initialData: Promise<PictureListResponse>;
   flightsims: Promise<FlightsimOption[]>;
@@ -119,6 +126,7 @@ const PictureFeed = ({
           filter={filter}
           keepPreviousWhileLoading
           initialData={initialPage}
+          pagePath={isDefaultList(filter, baseFilter) ? pagePath : undefined}
           emptyMessage={
             activeFilterCount(filter, config.fields) > 0
               ? 'No pictures match these filters.'

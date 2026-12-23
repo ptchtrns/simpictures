@@ -1,31 +1,32 @@
 import { MetadataRoute } from 'next';
+import { cacheLife } from 'next/cache';
+import { generatePictureUrl } from '@simpictures/shared';
 import {
   selectAcceptedPictureCount,
   selectAcceptedPicturesInRange,
 } from '@/db/queries/pictures';
-import { getConfig } from '@/lib/config';
-
-const BATCH_SIZE = 50000;
+import { absoluteUrl } from '@/lib/utils/pageMetadata';
+import { SITEMAP_SIZE, sitemapIds } from '@/lib/utils/sitemapBatches';
 
 export async function generateSitemaps() {
-  const totalPictures = await selectAcceptedPictureCount();
-  const numSitemaps = Math.ceil(totalPictures / BATCH_SIZE);
-  return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
+  return sitemapIds(await selectAcceptedPictureCount());
 }
 
-export default async function sitemap(props: {
-  id: Promise<string>;
-}): Promise<MetadataRoute.Sitemap> {
-  const id = await props.id;
-  const offset = Number(id) * BATCH_SIZE;
+const pictureEntries = async (id: number): Promise<MetadataRoute.Sitemap> => {
+  'use cache';
+  cacheLife('hours');
 
-  const [configError, config] = getConfig();
-  if (configError) throw new Error('Missing config');
-
-  const pictures = await selectAcceptedPicturesInRange(offset, BATCH_SIZE);
-
+  const pictures = await selectAcceptedPicturesInRange(
+    id * SITEMAP_SIZE,
+    SITEMAP_SIZE,
+  );
   return pictures.map((picture) => ({
-    url: `${config.NEXT_PUBLIC_BASE_URL}/picture/${picture.id}`,
+    url: absoluteUrl(`/picture/${picture.id}`),
     lastModified: new Date(picture.lastModified),
+    images: [generatePictureUrl(picture.storageVersion, picture.image, 'full')],
   }));
+};
+
+export default async function sitemap(props: { id: Promise<string> }) {
+  return await pictureEntries(Number(await props.id));
 }

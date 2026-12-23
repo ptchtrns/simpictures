@@ -1,20 +1,17 @@
-import {
-  generatePictureUrl,
-  getPictureTitle,
-  getRatioInfo,
-  RatioString,
-} from '@simpictures/shared';
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { fetchPictureByPreviewUuid } from '@/services/pictures/getPictures.service';
 import PicturePage from '@/components/feature/picture/PicturePage';
+import { pageMetadata } from '@/lib/utils/pageMetadata';
+import { pictureDescription, pictureImage } from '@/lib/utils/pictureText';
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ key: string }>;
-}) {
+}): Promise<Metadata> {
   const key = (await params).key;
   if (!isValidUUID(key))
     return {
@@ -28,40 +25,13 @@ export async function generateMetadata({
     };
   if (pictureRes.status === 'accepted') redirect('/picture/' + pictureRes.id);
 
-  return {
+  return pageMetadata({
     title: `Picture by ${pictureRes.userUsername} (Preview)`,
-    description: pictureRes.description,
-    openGraph: {
-      title: `Picture by ${pictureRes.userUsername} (Preview)`,
-      description: pictureRes.description,
-      url: `https://simpictures.com/picture/${pictureRes.id}`,
-      images: [
-        {
-          url: generatePictureUrl(
-            pictureRes.storageVersion,
-            pictureRes.image,
-            'full',
-          ),
-          type: 'image/jpeg',
-          width: getRatioInfo(pictureRes.aspectRatio as RatioString).sizes.full
-            .width,
-          height: getRatioInfo(pictureRes.aspectRatio as RatioString).sizes.full
-            .height,
-          title: getPictureTitle(
-            { ...pictureRes, username: pictureRes.userUsername },
-            { seo: true },
-          ),
-        },
-      ],
-      siteName: 'SimPictures',
-      locale: 'en_US',
-      license: pictureRes.license,
-    },
-    article: {
-      publishedTime: pictureRes.createdAt,
-      author: pictureRes.userUsername,
-    },
-  };
+    description: pictureDescription(pictureRes),
+    path: `/picture/preview/${key}`,
+    image: pictureImage(pictureRes),
+    index: false,
+  });
 }
 
 const Page = async ({ params }: { params: Promise<{ key: string }> }) => {

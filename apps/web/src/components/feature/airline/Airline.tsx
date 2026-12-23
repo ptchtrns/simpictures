@@ -19,6 +19,7 @@ import AirlineFormModal from '@/components/feature/moderation/database/AirlineFo
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import { AIRLINE_TYPES } from '@/schemas/catalog.schema';
 import type { AirlineDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import AirlineHistory from './AirlineHistory';
 import AirlineLink from './AirlineLink';
 import { airlineCodes, type AirlineCode } from './airlineCodes';
@@ -131,10 +132,12 @@ const AirlineFacts = ({ airline }: { airline: AirlineDetails }) => {
 const Airline = ({
   airline,
   summary,
+  pictures,
   flightsims,
 }: {
   airline: AirlineDetails;
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => {
   const router = useRouter();
@@ -163,7 +166,7 @@ const Airline = ({
 
       <EntryPictures
         summary={summary}
-        baseFilter={{ airlineIds: [airline.id] }}
+        pictures={pictures}
         flightsims={flightsims}
         emptyText="No pictures with this airline yet."
       />

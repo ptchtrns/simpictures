@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import ModerationLayout from '@/components/feature/moderation/ModerationLayout';
 import { getSessionUser } from '@/services/auth/getSessionUser';
@@ -8,6 +9,11 @@ import {
 import { selectHasUnvotedHighlights } from '@/db/queries/highlightVotes';
 import { selectHasOpenReports } from '@/db/queries/reports';
 import { Suspense } from 'react';
+import { NO_INDEX } from '@/lib/utils/pageMetadata';
+
+export const metadata: Metadata = {
+  robots: NO_INDEX,
+};
 
 const ModerationShell = async ({ children }: { children: React.ReactNode }) => {
   const user = await getSessionUser();

@@ -1,31 +1,30 @@
 import { MetadataRoute } from 'next';
+import { cacheLife } from 'next/cache';
 import {
-  selectUnbannedUserCount,
-  selectUnbannedUsersInRange,
+  selectIndexableMemberCount,
+  selectIndexableMembersInRange,
 } from '@/db/queries/users';
-import { getConfig } from '@/lib/config';
-
-const BATCH_SIZE = 50000;
+import { absoluteUrl } from '@/lib/utils/pageMetadata';
+import { SITEMAP_SIZE, sitemapIds } from '@/lib/utils/sitemapBatches';
 
 export async function generateSitemaps() {
-  const totalUsers = await selectUnbannedUserCount();
-  const numSitemaps = Math.ceil(totalUsers / BATCH_SIZE);
-  return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
+  return sitemapIds(await selectIndexableMemberCount());
 }
 
-export default async function sitemap(props: {
-  id: Promise<string>;
-}): Promise<MetadataRoute.Sitemap> {
-  const id = await props.id;
-  const offset = Number(id) * BATCH_SIZE;
+const memberEntries = async (id: number): Promise<MetadataRoute.Sitemap> => {
+  'use cache';
+  cacheLife('hours');
 
-  const [configError, config] = getConfig();
-  if (configError) throw new Error('Missing config');
-
-  const users = await selectUnbannedUsersInRange(offset, BATCH_SIZE);
-
-  return users.map((user) => ({
-    url: `${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}`,
-    lastModified: new Date(user.lastModified),
+  const members = await selectIndexableMembersInRange(
+    id * SITEMAP_SIZE,
+    SITEMAP_SIZE,
+  );
+  return members.map((member) => ({
+    url: absoluteUrl(`/member/${encodeURIComponent(member.username)}`),
+    lastModified: new Date(member.lastModified),
   }));
+};
+
+export default async function sitemap(props: { id: Promise<string> }) {
+  return await memberEntries(Number(await props.id));
 }

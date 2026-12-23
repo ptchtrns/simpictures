@@ -17,6 +17,7 @@ const MemberPictures = ({
       variant="member"
       sameUserMode={sameUserMode}
       baseFilter={{ userId: userObject.id }}
+      pagePath={`/member/${userObject.username}`}
       searchParams={searchParams}
     />
   );

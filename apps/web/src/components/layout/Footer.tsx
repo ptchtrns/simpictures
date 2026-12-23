@@ -51,6 +51,18 @@ const Footer = () => {
             <Link href="/" className="py-0.75 hover:text-sp-blue-400">
               Home page
             </Link>
+            <Link
+              href="/data/addons"
+              className="py-0.75 hover:text-sp-blue-400"
+            >
+              Addons
+            </Link>
+            <Link
+              href="/data/airlines"
+              className="py-0.75 hover:text-sp-blue-400"
+            >
+              Airlines
+            </Link>
             <Link href="/blog" className="py-0.75 hover:text-sp-blue-400">
               Blog
             </Link>

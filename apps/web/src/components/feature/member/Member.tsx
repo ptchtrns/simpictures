@@ -98,6 +98,7 @@ const Member = ({
           userId={userObject.id}
         />
       )}
+      <h1 className="sr-only">{userObject.username}</h1>
       <BlockElement className="mb-2">
         <div className="relative z-0">
           <div className="relative">
@@ -147,7 +148,9 @@ const Member = ({
                 />
               </div>
               <div className="lg:flex hidden flex-col gap-1">
-                <h1 className="text-3xl font-bold">{userObject.username}</h1>
+                <div aria-hidden className="text-3xl font-bold">
+                  {userObject.username}
+                </div>
                 <span className="block">{userObject.quickBio}</span>
               </div>
             </div>
@@ -274,9 +277,9 @@ const Member = ({
             <div className="inline-block align-top w-full">
               {/* Mobile version divs */}
               <div className="flex flex-col items-center lg:hidden pb-3">
-                <h1 className="text-3xl font-bold mb-1">
+                <div aria-hidden className="text-3xl font-bold mb-1">
                   {userObject.username}
-                </h1>
+                </div>
                 <span className="block">{userObject.quickBio}</span>
               </div>
               {/* Mobile version divs END */}

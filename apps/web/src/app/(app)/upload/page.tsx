@@ -4,8 +4,10 @@ import { Metadata } from 'next';
 import UploadPage from '@/components/feature/upload/UploadPage';
 import uploadLimit from '@/services/pictures/uploadLimit.service';
 import { fetchPictures } from '@/services/pictures/getPictures.service';
+import { NO_INDEX } from '@/lib/utils/pageMetadata';
 
 export const metadata: Metadata = {
+  robots: NO_INDEX,
   title: 'Upload',
 };
 

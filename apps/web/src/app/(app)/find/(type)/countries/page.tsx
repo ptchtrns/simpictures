@@ -1,5 +1,8 @@
+import type { Metadata } from 'next';
 import { type FindSearchParams, parseFindQuery } from '@/lib/utils/findParams';
 import FindCountries from '@/components/feature/find/FindCountries';
+
+export const metadata: Metadata = { title: 'Find countries' };
 
 const Page = async ({
   searchParams,

@@ -11,16 +11,10 @@ import ThemeWrapper from '../../components/layout/ThemeWrapper';
 import QueryClientWrapper from '@/components/layout/QueryClientWrapper';
 import { AppShell } from '@/components/layout/AppShell';
 import { getSessionUser } from '@/services/auth/getSessionUser';
+import { rootMetadata } from '@/lib/utils/pageMetadata';
 import { getListStyle } from '@/services/pictures/listStyle.service';
 
-export const metadata: Metadata = {
-  title: {
-    template: '%s - SimPictures',
-    default: 'SimPictures',
-  },
-  description:
-    'The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.',
-};
+export const metadata: Metadata = rootMetadata('SimPictures');
 
 export const viewport: Viewport = {
   themeColor: '#1DA4DE',

@@ -19,6 +19,7 @@ import { EntryAddonTable } from '@/components/feature/data/AddonTables';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import { AIRPORT_TYPES } from '@/schemas/catalog.schema';
 import type { AirportDetails, PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import type { AddonIndexRow } from '@/services/data/data.service';
 import type { Metar } from '@/services/data/metar.service';
 
@@ -73,6 +74,7 @@ const Airport = ({
   addons,
   metar,
   summary,
+  pictures,
   flightsims,
 }: {
   airport: AirportDetails;
@@ -80,6 +82,7 @@ const Airport = ({
   // Left out when the airport has none or it can't be fetched
   metar: Metar | null;
   summary: PictureSummary;
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
 }) => (
   <div className="flex flex-col gap-4">
@@ -106,8 +109,7 @@ const Airport = ({
 
     <EntryPictures
       summary={summary}
-      baseFilter={{ airportId: airport.id }}
-      impliedFilters={['locationAirportIcaos']}
+      pictures={pictures}
       flightsims={flightsims}
       emptyText="No pictures taken at this airport yet."
     />

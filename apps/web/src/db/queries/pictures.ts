@@ -775,6 +775,23 @@ export async function selectPictures(params: SelectPicturesParams): Promise<{
 }
 
 /*
+ * Cursor a page of a published list starts after, for the page links of
+ * crawlers and visitors without JavaScript. Null past the last page.
+ */
+export async function selectPageCursor(filter: PicturesFilter, page: number) {
+  const sortKey = allowedSorts[filter.sortBy ?? 'acceptedAt'](pictures);
+  const order = filter.order === 'asc' ? asc : desc;
+  const [row] = await db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(and(...pictureFilterConditions(filter, false)))
+    .orderBy(order(sortKey), order(pictures.id))
+    .limit(1)
+    .offset((page - 1) * PICTURE_PAGE_SIZE - 1);
+  return row?.id ?? null;
+}
+
+/*
  * Where a picture sits in the screening queue, 1-based, or null when it is
  * not queued. Counts the queued pictures ahead of it in the same order the
  * pull claims them (see queueOrder), itself included, so the picture a
@@ -1556,7 +1573,12 @@ export async function selectAcceptedPicturesInRange(
   limit: number,
 ) {
   return await db
-    .select({ id: pictures.id, lastModified: pictures.lastModified })
+    .select({
+      id: pictures.id,
+      image: pictures.image,
+      storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
+      lastModified: pictures.lastModified,
+    })
     .from(pictures)
     .where(eq(pictures.status, 'accepted'))
     .orderBy(asc(pictures.id))

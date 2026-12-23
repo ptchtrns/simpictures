@@ -11,10 +11,11 @@ import CatalogPictures, {
 } from '@/components/feature/picture/CatalogPictures';
 import PictureLink from '@/components/feature/picture/PictureLink';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import type { PictureFilterField } from '@/components/feature/picture/pictureListOptions';
+import { featuredPictureTitle } from '@/lib/utils/featuredImage';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import type { PicturesFilter } from '@/schemas/pictureList.schema';
 import type { PictureSummary } from '@/db/queries/data';
+import type { EntryPicturesData } from '@/services/pictures/entryPictures.service';
 import { formatCount, formatNumber, mutedText } from './EntryBlocks';
 
 /* The entry's most liked picture across the top of its header. */
@@ -29,7 +30,7 @@ export const FeaturedPicture = ({
       unoptimized
       priority
       src={generatePictureUrl(picture.storageVersion, picture.image, 'full')}
-      alt={`Picture by ${picture.username}`}
+      alt={featuredPictureTitle(picture)}
       className="object-cover"
       {...(picture.previewHash && {
         placeholder: 'blur',
@@ -68,14 +69,12 @@ const pictureTotals = (summary: PictureSummary, filter: PicturesFilter) =>
 /* Pictures of an entry with their totals, or a note when there are none. */
 export const EntryPictures = ({
   summary,
-  baseFilter,
-  impliedFilters,
+  pictures,
   flightsims,
   emptyText,
 }: {
   summary: PictureSummary;
-  baseFilter: PicturesFilter;
-  impliedFilters?: readonly PictureFilterField[];
+  pictures: EntryPicturesData;
   flightsims: FlightsimOption[];
   emptyText: string;
 }) => (
@@ -84,14 +83,13 @@ export const EntryPictures = ({
       <Suspense
         fallback={
           <CatalogPicturesSkeleton
-            summary={pictureTotals(summary, baseFilter)}
+            summary={pictureTotals(summary, pictures.baseFilter)}
           />
         }
       >
         <CatalogPictures
-          summary={pictureTotals(summary, baseFilter)}
-          baseFilter={baseFilter}
-          impliedFilters={impliedFilters}
+          summary={pictureTotals(summary, pictures.baseFilter)}
+          pictures={pictures}
           flightsims={flightsims}
         />
       </Suspense>

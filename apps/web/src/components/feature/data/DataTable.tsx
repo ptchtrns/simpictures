@@ -178,6 +178,24 @@ const Rows = <T,>({
 };
 
 /*
+ * Titles of rows that are not shown, so that crawlers find the links in them
+ * before the table is expanded.
+ */
+const HiddenTitles = ({ children }: { children: ReactNode }) => (
+  <tr hidden>
+    <td>{children}</td>
+  </tr>
+);
+
+const rowTitles = <T,>(
+  rows: T[],
+  { columns: [title], rowKey }: TableProps<T>,
+) =>
+  rows.map((row, index) => (
+    <Fragment key={rowKey(row, index)}>{title.cell(row)}</Fragment>
+  ));
+
+/*
  * Entries as table rows under a title. Left out when there are none, as are
  * columns that are blank in every row.
  */
@@ -236,6 +254,11 @@ export const DataTable = <T,>({
           rowKey={rowKey}
           compact={compact}
         />
+        {collapsible && !expanded && (
+          <HiddenTitles>
+            {rowTitles(rows.slice(maxRows), { columns: shown, rowKey })}
+          </HiddenTitles>
+        )}
       </tbody>
     </TableShell>
   );
@@ -358,6 +381,17 @@ const CollapsibleGroup = <T,>({
           </div>
         </th>
       </tr>
+      {!open && rowCount > 0 && (
+        <HiddenTitles>
+          {rowTitles(group.rows, table)}
+          {group.groups?.map((subgroup) => (
+            <Fragment key={subgroup.key}>
+              <GroupTitle group={subgroup} />
+              {rowTitles(subgroup.rows, table)}
+            </Fragment>
+          ))}
+        </HiddenTitles>
+      )}
       {open && (
         <>
           <Rows rows={group.rows} {...table} />

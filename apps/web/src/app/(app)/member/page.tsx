@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import NotFound from '../not-found';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -15,7 +14,7 @@ const Page = async () => {
     // if there is user and no username in url, redirect the user
     redirect('/member/' + user.username);
   } else {
-    return <NotFound />;
+    notFound();
   }
 };
 

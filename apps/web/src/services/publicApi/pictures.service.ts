@@ -3,6 +3,7 @@ import 'server-only';
 import { generatePictureUrl, getPictureTitle } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
+import { pictureLicense } from '@/lib/utils/pictureLicense';
 import {
   fetchPictures,
   type PicturesFilter,
@@ -11,9 +12,6 @@ import {
   PUBLIC_API_PICTURE_COUNT,
   type PublicPicture,
 } from '@/schemas/publicApi.schema';
-
-const CC_BY_ND = 'CC BY-ND 4.0' as const;
-const CC_BY_ND_URL = 'https://creativecommons.org/licenses/by-nd/4.0/';
 
 /*
  * Latest published pictures of an airframe. Only the Aircraft category,
@@ -55,9 +53,7 @@ async function getPublicPictures(filter: Omit<PicturesFilter, 'status'>) {
     const username = row.userUsername;
     if (!row.image || !username) return [];
 
-    // Accepted pictures always have a license, older rows without one are
-    // treated as the more restrictive choice.
-    const isCcByNd = row.license === CC_BY_ND;
+    const license = pictureLicense(row.license);
 
     return {
       id: row.id,
@@ -82,12 +78,9 @@ async function getPublicPictures(filter: Omit<PicturesFilter, 'status'>) {
         username,
         url: `${baseUrl}/member/${username}`,
       },
-      license: {
-        name: isCcByNd ? CC_BY_ND : ('All Rights Reserved' as const),
-        url: isCcByNd ? CC_BY_ND_URL : null,
-      },
-      attribution: isCcByNd
-        ? `Picture by ${username} on SimPictures, licensed under ${CC_BY_ND}`
+      license,
+      attribution: license.url
+        ? `Picture by ${username} on SimPictures, licensed under ${license.name}`
         : `Picture by ${username} on SimPictures, all rights reserved`,
       publishedAt: new Date(row.acceptedAt ?? row.createdAt).toISOString(),
     } satisfies PublicPicture;
