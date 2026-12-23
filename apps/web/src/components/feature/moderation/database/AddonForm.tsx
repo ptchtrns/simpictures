@@ -37,7 +37,9 @@ import {
   ADDON_DEVELOPER_ROLES,
   ADDON_PRICING,
   ADDON_RELATION_KINDS,
+  ADDON_SIM_LABELS,
   ADDON_TYPES,
+  ADDON_VERSION_LABELS,
 } from '@/schemas/catalog.schema';
 import DatabaseForm, {
   CreatedEntry,
@@ -78,6 +80,8 @@ type AddonFormInputs = {
   types: SelectOption[];
   pricing: string;
   releaseDate: string;
+  simLabel: string;
+  versionLabel: string;
   developers: DeveloperInputs[];
   flightsims: FlightsimInputs[];
   aircraftTypeIds: SelectOption[];
@@ -103,6 +107,8 @@ const defaultValues: AddonFormInputs = {
   types: [],
   pricing: '',
   releaseDate: '',
+  simLabel: '',
+  versionLabel: '',
   developers: [emptyDeveloper],
   flightsims: [emptyFlightsim],
   aircraftTypeIds: [],
@@ -125,6 +131,8 @@ const toFormValues = (addon: AddonDetails): AddonFormInputs => ({
   ),
   pricing: addon.pricing ?? '',
   releaseDate: isoToDateInput(addon.releaseDate),
+  simLabel: addon.simLabel ?? '',
+  versionLabel: addon.versionLabel ?? '',
   developers: addon.developers.map((developer) => ({
     developer: { value: String(developer.developerId), label: developer.name },
     role: developer.role,
@@ -253,6 +261,8 @@ const AddonForm = ({
         types: data.types.map((option) => option.value),
         pricing: data.pricing || null,
         releaseDate: dateInputToIso(data.releaseDate),
+        simLabel: data.simLabel || null,
+        versionLabel: data.versionLabel || null,
         developers: data.developers.map((row) => ({
           developerId: Number(row.developer?.value),
           role: row.role,
@@ -367,6 +377,40 @@ const AddonForm = ({
               {...register('releaseDate', { validate: validDateInput })}
               message={errors.releaseDate?.message}
             />
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex-1 min-w-0">
+            <Select
+              label="Sim label"
+              id="addonSimLabel"
+              hint="Shown after the name, tells apart addons of the same name"
+              {...register('simLabel')}
+              message={errors.simLabel?.message}
+            >
+              <option value="">None</option>
+              {ADDON_SIM_LABELS.map((label) => (
+                <option key={label} value={label}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="flex-1 min-w-0">
+            <Select
+              label="Version label"
+              id="addonVersionLabel"
+              hint="Shown after the name, tells apart addons of the same name"
+              {...register('versionLabel')}
+              message={errors.versionLabel?.message}
+            >
+              <option value="">None</option>
+              {ADDON_VERSION_LABELS.map((label) => (
+                <option key={label} value={label}>
+                  {label}
+                </option>
+              ))}
+            </Select>
           </div>
         </div>
       </FormGroup>

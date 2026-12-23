@@ -478,6 +478,34 @@ export const addonPricingEnum = pgEnum('addon_pricing', [
 // row per sim linked by a version_of relation, one product covering several
 // sims stays one row. Aircraft variants (A319, A320, A321) get a row each,
 // grouped as a family in addon_groups.
+// Optional labels telling apart addons of the same name, shown after it.
+export const addonSimLabelEnum = pgEnum('addon_sim_label', [
+  'XP11',
+  'XP12',
+  'XP',
+  'MSFS2020',
+  'MSFS2024',
+  'MSFS',
+  'P3Dv4',
+  'P3Dv5',
+  'P3D',
+  'DCS',
+  'IF',
+]);
+
+export const addonVersionLabelEnum = pgEnum('addon_version_label', [
+  'V1',
+  'V2',
+  'V3',
+  'V4',
+  'V5',
+  'V6',
+  'V7',
+  'V8',
+  'V9',
+  'V10',
+]);
+
 export const addons = pgTable.withRLS(
   'addons',
   {
@@ -497,6 +525,8 @@ export const addons = pgTable.withRLS(
     types: addonTypeEnum().array().notNull(),
     pricing: addonPricingEnum(),
     releaseDate: date('release_date', { mode: 'string' }),
+    simLabel: addonSimLabelEnum('sim_label'),
+    versionLabel: addonVersionLabelEnum('version_label'),
     // Row of the retired aircraft table this addon was copied from, keeps
     // 'aircraft' audit_log targets resolvable.
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -873,6 +903,11 @@ export const sessions = pgTable.withRLS(
       withTimezone: true,
       mode: 'string',
     }).defaultNow(),
+    // Last passkey or recovery code check, sensitive actions need a recent one
+    verifiedAt: timestamp('verified_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
   },
   (table) => [
     foreignKey({
@@ -2130,6 +2165,8 @@ export const authChallengeKindEnum = pgEnum('auth_challenge_kind', [
   // Google account waiting for the user to confirm the new account
   'google_sign_up',
   'passkey_registration',
+  // Signed-in user confirming it is them before a sensitive action
+  'identity_check',
 ]);
 
 /*
@@ -2196,6 +2233,7 @@ export const reportTargetTypeEnum = pgEnum('report_target_type', [
   'user',
   'addon',
   'airline',
+  'developer',
 ]);
 
 export const reportStatusEnum = pgEnum('report_status', [
@@ -2237,6 +2275,8 @@ export const reports = pgTable.withRLS(
     addonId: bigint('addon_id', { mode: 'number' }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     airlineId: bigint('airline_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    developerId: bigint('developer_id', { mode: 'number' }),
     message: text().notNull(),
     status: reportStatusEnum().default('open').notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -2292,6 +2332,13 @@ export const reports = pgTable.withRLS(
       .onUpdate('cascade')
       .onDelete('set null'),
     foreignKey({
+      columns: [table.developerId],
+      foreignColumns: [developers.id],
+      name: 'reports_developer_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
       columns: [table.resolvedBy],
       foreignColumns: [users.id],
       name: 'reports_resolved_by_fkey',
@@ -2299,20 +2346,23 @@ export const reports = pgTable.withRLS(
       .onUpdate('cascade')
       .onDelete('set null'),
     // Only the column of target_type may hold a value, and it may be null
-    // once the target is deleted
+    // once the target is deleted. Developers are told by the other types, so
+    // the new enum value is not used in the transaction that adds it.
     check(
       'reports_target_matches_type',
       sql`(${table.pictureId} IS NULL OR ${table.targetType} = 'picture')
         AND (${table.commentId} IS NULL OR ${table.targetType} = 'comment')
         AND (${table.userId} IS NULL OR ${table.targetType} = 'user')
         AND (${table.addonId} IS NULL OR ${table.targetType} = 'addon')
-        AND (${table.airlineId} IS NULL OR ${table.targetType} = 'airline')`,
+        AND (${table.airlineId} IS NULL OR ${table.targetType} = 'airline')
+        AND (${table.developerId} IS NULL OR ${table.targetType} NOT IN ('picture', 'comment', 'user', 'addon', 'airline'))`,
     ),
     check(
       'reports_kind_allowed_for_target',
       // Lists the kinds allowed off pictures rather than the picture-only ones,
-      // so a new enum value is not used in the transaction that adds it
-      sql`(${table.kind} <> 'edit_request' OR ${table.targetType} IN ('picture', 'addon', 'airline'))
+      // and the targets without edit requests, so a new enum value is not used
+      // in the transaction that adds it
+      sql`(${table.kind} <> 'edit_request' OR ${table.targetType} NOT IN ('comment', 'user'))
         AND (${table.targetType} = 'picture' OR ${table.kind} IN ('guidelines_violation', 'edit_request'))`,
     ),
     check(
@@ -2325,7 +2375,7 @@ export const reports = pgTable.withRLS(
         table.reporterId,
         table.kind,
         table.targetType,
-        sql`coalesce(${table.pictureId}, ${table.commentId}, ${table.userId}, ${table.addonId}, ${table.airlineId})`,
+        sql`coalesce(${table.pictureId}, ${table.commentId}, ${table.userId}, ${table.addonId}, ${table.airlineId}, ${table.developerId})`,
       )
       .where(sql`${table.status} = 'open'`),
     index('reports_status_created_at_idx').on(

@@ -18,6 +18,7 @@ import { useContext, useState } from 'react';
 import { usePictureCache } from '@/components/feature/picture/usePictureCache';
 import PictureSubmitHighlightModal from '@/components/feature/moderation/PictureSubmitHighlightModal';
 import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
+import { decisionTint } from './decisionTint';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { cn } from '@/lib/utils/cn';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -47,7 +48,8 @@ const HighlightSubmission = ({
   const againstPercent =
     totalStaff === 0 ? 0 : (votesAgainst / totalStaff) * 100;
   const votesAbsent = totalStaff - votesFor - votesAgainst;
-  const thresholdMet = forPercent > 50;
+  // Turnout, not the votes in favour, see decideHighlight
+  const thresholdMet = forPercent + againstPercent > 50;
   const isAuthor = user?.id === data.userId;
 
   const pictureHref =
@@ -86,10 +88,8 @@ const HighlightSubmission = ({
       />
       <BlockElement
         className={cn('flex flex-col sm:flex-row gap-4 p-4', {
-          'border border-sp-green-300! bg-linear-to-br from-sp-green-400/20 via-transparent to-transparent':
-            data.highlightStatus === 'highlighted',
-          'border border-sp-red-300! bg-linear-to-br from-sp-red-400/20 via-transparent to-transparent':
-            data.highlightStatus === 'declined',
+          [decisionTint.positive]: data.highlightStatus === 'highlighted',
+          [decisionTint.negative]: data.highlightStatus === 'declined',
         })}
       >
         {showPicture && (
@@ -224,8 +224,8 @@ const HighlightSubmission = ({
                 </div>
                 {!thresholdMet && (
                   <p>
-                    More than 50% of staff must vote in favour before this can
-                    be highlighted.
+                    More than 50% of staff must vote, for or against, before
+                    this can be highlighted.
                   </p>
                 )}
               </div>

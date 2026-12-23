@@ -14,16 +14,19 @@ const WarningBlock = ({
 }: {
   children: ReactNode;
   className?: string;
-  variation?: 'info' | 'warning' | 'error';
+  variation?: 'neutral' | 'info' | 'warning' | 'error';
 }) => {
   return (
     <div
-      role={variation === 'info' ? 'status' : 'alert'}
+      role={
+        variation === 'warning' || variation === 'error' ? 'alert' : 'status'
+      }
       className={cn(
         'border px-4 py-2.5 rounded-xl flex gap-4 items-center',
         variation === 'error' && 'bg-sp-red-400/20 border-sp-red-400/60',
         variation === 'warning' && 'bg-sp-gold-600/20 border-sp-gold-600/60',
         variation === 'info' && 'bg-sp-blue-400/20 border-sp-blue-400/60',
+        variation === 'neutral' && 'bg-sp-gray-400/20 border-sp-gray-400/60',
         className,
       )}
     >

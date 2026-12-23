@@ -1,5 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import countryFlag from '@/lib/utils/countryFlag';
+import { labelOf } from '@/lib/utils/entryFormat';
+import {
+  ADDON_COMPATIBILITY,
+  ADDON_PRICING,
+  ADDON_TYPES,
+} from '@/schemas/catalog.schema';
 
 type SelectOption = { value: string; label: string; details?: string[] };
 type LoadOptionsCallback = (options: SelectOption[]) => void;
@@ -26,6 +32,59 @@ type AddonOption = { id: number; name: string };
 const toAddonOption = ({ id, name }: AddonOption) => ({
   value: String(id),
   label: name,
+});
+
+type FlightsimAddonResult = AddonOption & {
+  types: string[];
+  pricing: string | null;
+  compatibility: string;
+  includedWithSim: boolean;
+};
+
+type AircraftResult = FlightsimAddonResult & { designators: string[] };
+type AddonResult = FlightsimAddonResult & { airportCodes: string[] };
+
+const MAX_CODES = 5;
+
+// E.g. "EVRA / EYVI", long lists are cut short
+const joinCodes = (codes: string[]) => {
+  const hidden = codes.length - MAX_CODES;
+  const shown = codes.slice(0, MAX_CODES).join(' / ');
+  return hidden > 0 ? `${shown} and ${hidden} more` : shown;
+};
+
+// How the addon is obtained, and its compatibility with the sim if limited
+const flightsimAddonDetails = (addon: FlightsimAddonResult) => [
+  addon.includedWithSim
+    ? 'Included with sim'
+    : addon.pricing && labelOf(ADDON_PRICING, addon.pricing),
+  ['native', 'compatible'].includes(addon.compatibility)
+    ? undefined
+    : labelOf(ADDON_COMPATIBILITY, addon.compatibility),
+];
+
+const typeLabels = (types: string[]) =>
+  types.map((type) => labelOf(ADDON_TYPES, type));
+
+const presentDetails = (details: (string | null | undefined)[]) =>
+  details.filter((detail): detail is string => !!detail);
+
+const toAircraftOption = (aircraft: AircraftResult) => ({
+  ...toAddonOption(aircraft),
+  details: presentDetails([
+    joinCodes(aircraft.designators),
+    ...typeLabels(aircraft.types.filter((type) => type !== 'aircraft')),
+    ...flightsimAddonDetails(aircraft),
+  ]),
+});
+
+const toFlightsimAddonOption = (addon: AddonResult) => ({
+  ...toAddonOption(addon),
+  details: presentDetails([
+    ...typeLabels(addon.types),
+    joinCodes(addon.airportCodes),
+    ...flightsimAddonDetails(addon),
+  ]),
 });
 
 type AirportResult = {
@@ -108,10 +167,10 @@ const fetchAircraft = async (
   const params = new URLSearchParams({ q });
   if (flightsimId !== undefined)
     params.set('flightsim_id', String(flightsimId));
-  const data: AddonOption[] = await fetch(`/api/v1/data/aircraft?${params}`)
+  const data: AircraftResult[] = await fetch(`/api/v1/data/aircraft?${params}`)
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(toAddonOption);
+  return data.map(toAircraftOption);
 };
 
 const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
@@ -130,10 +189,10 @@ const fetchAddons = async (
   const params = new URLSearchParams({ q });
   if (flightsimId !== undefined)
     params.set('flightsim_id', String(flightsimId));
-  const data: AddonOption[] = await fetch(`/api/v1/data/addons?${params}`)
+  const data: AddonResult[] = await fetch(`/api/v1/data/addons?${params}`)
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(toAddonOption);
+  return data.map(toFlightsimAddonOption);
 };
 
 // Database managers only, used by the moderation panel's database forms

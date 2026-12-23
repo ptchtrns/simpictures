@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Controller,
   useForm,
@@ -37,6 +37,7 @@ import { Button } from '@/components/common/Button';
 import SearchableSelect from '@/components/common/SearchableSelect';
 import { displayDate } from '@/lib/utils/displayDate';
 import { BADGE_CONFIG } from '@/lib/badges';
+import { useIdentityCheckedFetch } from '@/lib/hooks/useIdentityCheckedFetch';
 
 type ModeratedUser = {
   id: number;
@@ -126,6 +127,8 @@ const Section = ({
   </form>
 );
 
+class IdentityCheckDismissed extends Error {}
+
 const UserModerationModal = ({
   isOpen,
   onClose,
@@ -135,16 +138,33 @@ const UserModerationModal = ({
   onClose: () => void;
   userId: number;
 }) => {
+  const checkedFetch = useIdentityCheckedFetch();
+  const queryClient = useQueryClient();
+
+  // Opening the panel needs a passkey check like its actions, see
+  // identityCheckResponse. A dismissed check closes the panel.
   const { data, isError, refetch } = useQuery<ModeratedUser>({
     queryKey: ['moderatedUser', userId],
     enabled: isOpen,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/moderation/user/${userId}`);
+      const res = await checkedFetch(`/api/v1/moderation/user/${userId}`);
       const body = await res.json();
+      if (body.identityCheckRequired) {
+        onClose();
+        throw new IdentityCheckDismissed();
+      }
       if (!res.ok) throw new Error(messageOf(body, 'Could not load this user'));
       return body.data;
     },
+    retry: (failureCount, error) =>
+      !(error instanceof IdentityCheckDismissed) && failureCount < 3,
   });
+
+  // Nothing stays cached once closed, reopening loads through the check again
+  useEffect(() => {
+    if (!isOpen)
+      queryClient.removeQueries({ queryKey: ['moderatedUser', userId] });
+  }, [isOpen, userId, queryClient]);
 
   /*
    * The loaded row feeds the forms through `values`, so a refetch flows
@@ -187,7 +207,7 @@ const UserModerationModal = ({
 
   const saveRoles = async ({ roles, hiddenBadgeRoles }: RolesFormInputs) => {
     setRolesSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/roles`, {
+    const res = await checkedFetch(`/api/v1/moderation/user/${userId}/roles`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -218,7 +238,7 @@ const UserModerationModal = ({
 
   const saveIdentity = async (values: IdentityFormInputs) => {
     setIdentitySuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}`, {
+    const res = await checkedFetch(`/api/v1/moderation/user/${userId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(values),
@@ -241,9 +261,12 @@ const UserModerationModal = ({
 
   const revokeSessions = async () => {
     setSessionsSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/sessions`, {
-      method: 'DELETE',
-    });
+    const res = await checkedFetch(
+      `/api/v1/moderation/user/${userId}/sessions`,
+      {
+        method: 'DELETE',
+      },
+    );
     const body = await res.json();
     if (!res.ok) {
       applyServerErrors(
@@ -261,9 +284,12 @@ const UserModerationModal = ({
 
   const resetTwoFactor = async () => {
     setTwoFactorSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/two-factor`, {
-      method: 'DELETE',
-    });
+    const res = await checkedFetch(
+      `/api/v1/moderation/user/${userId}/two-factor`,
+      {
+        method: 'DELETE',
+      },
+    );
     const body = await res.json();
     if (!res.ok) {
       applyServerErrors(
@@ -281,14 +307,17 @@ const UserModerationModal = ({
 
   const addToBlocklist = async ({ note, ...values }: BlocklistFormInputs) => {
     setBlockSuccess(null);
-    const res = await fetch(`/api/v1/moderation/user/${userId}/blocklist`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...values,
-        ...(note.trim() && { note: note.trim() }),
-      }),
-    });
+    const res = await checkedFetch(
+      `/api/v1/moderation/user/${userId}/blocklist`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...values,
+          ...(note.trim() && { note: note.trim() }),
+        }),
+      },
+    );
     const body = await res.json();
     if (!res.ok) {
       applyServerErrors(
@@ -309,7 +338,7 @@ const UserModerationModal = ({
   const requestGdprExport = async () => {
     if (!data) return;
     setGdprSuccess(null);
-    const res = await fetch('/api/v1/moderation/gdpr-export', {
+    const res = await checkedFetch('/api/v1/moderation/gdpr-export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: data.username }),

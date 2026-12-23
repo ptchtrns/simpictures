@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "d510a4f1-0dc8-441e-ace2-dda29e4969f2",
   "prevIds": ["70d650df-e373-461b-b249-d74ef2cbeb92"],
@@ -112,7 +112,6 @@
         "where": "\"status\" = 'accepted'",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -150,7 +149,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -188,7 +186,6 @@
         "where": "\"status\" = 'accepted'",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -226,7 +223,6 @@
         "where": "\"status\" = 'accepted'",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     }

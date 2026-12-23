@@ -12,6 +12,7 @@ import {
   OpenLinkButton,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
+import EntryWarning from '@/components/feature/catalog/EntryWarning';
 import { EntryDeveloperAddonTable } from '@/components/feature/data/AddonTables';
 import { DataTable, DataTableGrid } from '@/components/feature/data/DataTable';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
@@ -80,6 +81,7 @@ const Developer = ({
 
   return (
     <div className="flex flex-col gap-4">
+      <EntryWarning />
       <EntryHeader
         title={developer.name}
         subtitle={developer.legalName !== developer.name && developer.legalName}
@@ -87,6 +89,7 @@ const Developer = ({
         menu={
           <EntryMoreMenu
             entryLabel="developer"
+            reportTarget="developer"
             entryId={developer.id}
             onEdit={() => setEditing(true)}
           />

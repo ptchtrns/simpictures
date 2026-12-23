@@ -13,7 +13,7 @@ import {
   findDevelopers,
 } from '@/services/moderation/catalog.service';
 
-// Developer search of the find page and the database form pickers.
+// Developer search of the database form pickers.
 export async function GET(request: NextRequest) {
   try {
     const user = await getSessionUser();

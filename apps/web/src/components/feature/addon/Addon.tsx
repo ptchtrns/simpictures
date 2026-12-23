@@ -9,12 +9,14 @@ import {
   EntryLink,
   EntryMoreMenu,
   Fact,
+  GrayLabel,
   formatDay,
   labelOf,
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
 import EntryHeader from '@/components/feature/catalog/EntryHeader';
 import { EntryPictures } from '@/components/feature/catalog/EntryPictures';
+import EntryWarning from '@/components/feature/catalog/EntryWarning';
 import { AddonLinkTable } from '@/components/feature/data/AddonLinkTable';
 import { DataTable, DataTableGrid } from '@/components/feature/data/DataTable';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
@@ -217,8 +219,17 @@ const Addon = ({
 
   return (
     <div className="flex flex-col gap-4">
+      <EntryWarning />
       <EntryHeader
         title={addon.displayName}
+        labels={
+          (addon.simLabel || addon.versionLabel) && (
+            <div className="flex">
+              {addon.simLabel && <GrayLabel text={addon.simLabel} />}
+              {addon.versionLabel && <GrayLabel text={addon.versionLabel} />}
+            </div>
+          )
+        }
         subtitle={
           mainDevelopers.length > 0 && (
             <>

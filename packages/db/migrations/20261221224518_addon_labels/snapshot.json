@@ -1,0 +1,123 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c9713937-6fb8-44af-a278-09ca78c74e44",
+  "prevIds": ["2c5a84d3-98bc-484b-b42c-5a5dab9f56db"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_sim_label"],
+      "writes": [
+        "s|enum|public.addon_sim_label",
+        "n|enum|public.addon_sim_label",
+        "e|enum|public.addon_sim_label",
+        "n|type|public.addon_sim_label"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_version_label"],
+      "writes": [
+        "s|enum|public.addon_version_label",
+        "n|enum|public.addon_version_label",
+        "e|enum|public.addon_version_label",
+        "n|type|public.addon_version_label"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "addons", "sim_label"],
+      "writes": [
+        "s|col|public.addons.sim_label",
+        "n|col|public.addons.sim_label",
+        "e|col|public.addons.sim_label"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|enum|public.addon_sim_label"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "addons", "version_label"],
+      "writes": [
+        "s|col|public.addons.version_label",
+        "n|col|public.addons.version_label",
+        "e|col|public.addons.version_label"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|enum|public.addon_version_label"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_sim_label",
+        "values": [
+          "XP11",
+          "XP12",
+          "XP",
+          "MSFS2020",
+          "MSFS2024",
+          "MSFS",
+          "P3Dv4",
+          "P3Dv5",
+          "P3D",
+          "DCS",
+          "IF"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_version_label",
+        "values": ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "sim_label",
+        "type": "addon_sim_label",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "version_label",
+        "type": "addon_version_label",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

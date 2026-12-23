@@ -3,6 +3,7 @@ import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { revokeUserSessions } from '@/services/moderation/userModeration.service';
+import { identityCheckResponse } from '@/lib/utils/identityCheck';
 
 export async function DELETE(
   _request: NextRequest,
@@ -18,6 +19,9 @@ export async function DELETE(
         { status: 403 },
       );
     }
+
+    const identityCheck = await identityCheckResponse(user);
+    if (identityCheck) return identityCheck;
 
     const userId = Number((await params).id);
     if (!Number.isSafeInteger(userId)) {

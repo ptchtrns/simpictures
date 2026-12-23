@@ -67,13 +67,16 @@ const countryAirlineColumns = [name, iata, icao, callsign, type, pictures];
 /* Airlines of a country. */
 export const EntryAirlineTable = ({
   airlines,
+  maxRows,
 }: {
   airlines: AirlineIndexRow[];
+  maxRows?: number;
 }) => (
   <DataTable
     title="Airlines"
     noun="airline"
     rows={airlines}
+    maxRows={maxRows}
     rowKey={({ id }) => id}
     columns={countryAirlineColumns}
   />

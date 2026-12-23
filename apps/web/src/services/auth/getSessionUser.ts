@@ -24,6 +24,7 @@ function filterAuthCheck<T extends SessionUserRow>(obj: T): SessionUserRow {
     bannerPreviewHash: obj.bannerPreviewHash,
     bannerStorageVersion: obj.bannerStorageVersion,
     roles: obj.roles,
+    hasTwoFactor: obj.hasTwoFactor,
     changelogViewed: obj.changelogViewed,
     publicSessionUuid: obj.publicSessionUuid,
   };

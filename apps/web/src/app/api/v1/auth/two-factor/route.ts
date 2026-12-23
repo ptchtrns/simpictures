@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await signInUser(userId, platform, method);
+    await signInUser(userId, platform, method, true);
 
     await addEvent({
       type: 'two_factor',

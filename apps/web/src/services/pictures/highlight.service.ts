@@ -9,7 +9,7 @@ import {
   selectPictureById,
   updatePictureHighlightStatus,
 } from '@/db/queries/pictures';
-import { selectHighlightVoteForCount } from '@/db/queries/highlightVotes';
+import { selectHighlightVoteCount } from '@/db/queries/highlightVotes';
 import { selectStaffCount } from '@/db/queries/users';
 
 export async function decideHighlight(
@@ -20,10 +20,12 @@ export async function decideHighlight(
   const info = await selectPictureById(id);
   if (!info) return err({ reason: 'PictureNotFound' as const });
 
+  // More than half of staff must have voted, for or against. The admin
+  // decides once the turnout is met.
   if (decision === 'highlighted') {
-    const votesFor = await selectHighlightVoteForCount(id);
+    const votes = await selectHighlightVoteCount(id);
     const totalStaff = await selectStaffCount();
-    if (totalStaff === 0 || votesFor / totalStaff <= 0.5) {
+    if (totalStaff === 0 || votes / totalStaff <= 0.5) {
       return err({ reason: 'ThresholdNotMet' as const });
     }
   }

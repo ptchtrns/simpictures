@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import {
   getAirframeDetails,
   getAirframePictureSummary,
@@ -15,11 +13,6 @@ export async function generateMetadata({
   params: Promise<{ registration: string }>;
 }): Promise<Metadata> {
   const { registration } = await params;
-  // Database managers only for now
-  const user = await getSessionUser();
-  if (!sessionUserIsDatabaseManager(user))
-    return { title: 'Airframe not found' };
-
   const [error, airframe] = await getAirframeDetails(registration);
   return { title: error ? 'Airframe not found' : airframe.registration };
 }
@@ -30,10 +23,6 @@ const Page = async ({
   params: Promise<{ registration: string }>;
 }) => {
   const { registration } = await params;
-  // Database managers only for now, others get a 404
-  const user = await getSessionUser();
-  if (!sessionUserIsDatabaseManager(user)) notFound();
-
   const [error, airframe] = await getAirframeDetails(registration);
   if (error) notFound();
 

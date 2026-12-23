@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import PictureDisplay from './PictureDisplay';
+import MetadataLink from './MetadataLink';
 import PictureInformationTiles from './PictureInformationTiles';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -61,7 +62,7 @@ import {
 import { usePictureCache } from './usePictureCache';
 import BlockElement from '@/components/common/BlockElement';
 import { Button } from '@/components/common/Button';
-import { LabelDiv } from '@/components/common/Label';
+import { LabelDiv, LabelLink } from '@/components/common/Label';
 import { usePictureLikes } from './usePictureLikes';
 import PictureFullscreen from './PictureFullscreen';
 import { useInView } from '@/lib/hooks/useInView';
@@ -451,19 +452,36 @@ const PictureCard = ({
                         const location =
                           data.locationAirportIcao || data.locationString;
                         // Split into segments (rather than using the plain
-                        // getPictureTitle() string) since aircraft, location,
-                        // flight sim are expected to become individual links.
+                        // getPictureTitle() string) since aircraft, location
+                        // and flight sim are individual links.
                         const segments = template
                           .split(/(\{aircraft\}|\{location\})/)
                           .map((segment, i) => {
                             if (segment === '{aircraft}') {
                               return data.aircraftName ? (
-                                <span key={i}>{data.aircraftName}</span>
+                                <MetadataLink
+                                  key={i}
+                                  href={
+                                    data.aircraftId &&
+                                    `/addon/${data.aircraftId}`
+                                  }
+                                >
+                                  {data.aircraftName}
+                                </MetadataLink>
                               ) : null;
                             }
                             if (segment === '{location}') {
                               return location ? (
-                                <span key={i}>{location}</span>
+                                <MetadataLink
+                                  key={i}
+                                  href={
+                                    data.locationAirportIcao &&
+                                    `/airport/${data.locationAirportIcao}`
+                                  }
+                                  title={data.locationAirportName}
+                                >
+                                  {location}
+                                </MetadataLink>
                               ) : null;
                             }
                             return <span key={i}>{segment}</span>;
@@ -471,7 +489,19 @@ const PictureCard = ({
                         return (
                           <>
                             {segments}
-                            {data.flightsimName && <> - {data.flightsimName}</>}
+                            {data.flightsimName && (
+                              <>
+                                {' - '}
+                                <MetadataLink
+                                  href={
+                                    data.flightsimShortName &&
+                                    `/flightsim/${data.flightsimShortName}`
+                                  }
+                                >
+                                  {data.flightsimName}
+                                </MetadataLink>
+                              </>
+                            )}
                           </>
                         );
                       })()}
@@ -489,12 +519,19 @@ const PictureCard = ({
                   </div>
                   {data.addons && data.addons.length > 0 && (
                     <div className="mt-3">
-                      {data.addons.map((addon) => (
-                        <LabelDiv
-                          key={`${data.id}-${addon.id}-${addon.name}`}
-                          text={addon.name}
-                        />
-                      ))}
+                      {data.addons.map((addon) => {
+                        const key = `${data.id}-${addon.id}-${addon.name}`;
+                        return addon.id ? (
+                          <LabelLink
+                            key={key}
+                            href={`/addon/${addon.id}`}
+                            text={addon.name}
+                            className="hover:bg-sp-blue-500"
+                          />
+                        ) : (
+                          <LabelDiv key={key} text={addon.name} />
+                        );
+                      })}
                     </div>
                   )}
                 </div>

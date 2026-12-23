@@ -38,6 +38,10 @@ jobs:
       - name: Lint (web)
         run: pnpm --filter web lint
 
+      # Fails when a new table or column is missing from the export plan
+      - name: Typecheck (gdpr-export)
+        run: pnpm --filter @simpictures/gdpr-export typecheck
+
   terraform:
     if: github.event_name == 'push' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest

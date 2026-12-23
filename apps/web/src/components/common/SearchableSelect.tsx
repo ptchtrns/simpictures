@@ -29,7 +29,7 @@ import { cn } from '@/lib/utils/cn';
 interface OptionType {
   value: string;
   label: string;
-  // Secondary lines under the label in the list, e.g. airline codes
+  // Listed under the label, separated by commas, e.g. airline codes
   details?: string[];
 }
 
@@ -64,10 +64,13 @@ const normalize = (text: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLocaleLowerCase();
 
+const optionText = ({ label, details = [] }: OptionType) =>
+  [label, ...details].join(' ');
+
 /**
  * Searchable select with static `options` or async `loadOptions`. Static
  * options may be grouped and match when every typed word is found in the
- * label or group label, in any order. Passing
+ * label, details or group label, in any order. Passing
  * `onCreateOption` offers the typed text as a new option. `onChange` receives
  * the selected option, an array of them with `isMulti`, or null once cleared.
  */
@@ -129,7 +132,8 @@ const SearchableSelect = ({
     });
   };
 
-  // Text the static options are searched by, with their group label.
+  // Text the static options are searched by, with their details and group
+  // label.
   const searchTexts = useMemo(
     () =>
       new Map<OptionType, string>(
@@ -137,9 +141,12 @@ const SearchableSelect = ({
           isOptionGroup(entry)
             ? entry.items.map(
                 (item) =>
-                  [item, normalize(`${entry.label} ${item.label}`)] as const,
+                  [
+                    item,
+                    normalize(`${entry.label} ${optionText(item)}`),
+                  ] as const,
               )
-            : [[entry, normalize(entry.label)] as const],
+            : [[entry, normalize(optionText(entry))] as const],
         ),
       ),
     [options],
@@ -212,10 +219,8 @@ const SearchableSelect = ({
     <ComboboxItem key={item.value} value={item} className="group">
       {item.label}
       {!!item.details?.length && (
-        <span className="flex flex-wrap gap-x-3 text-sp-gray-500 dark:text-sp-gray-400 dark:group-data-highlighted:text-sp-gray-200">
-          {item.details.map((detail) => (
-            <span key={detail}>{detail}</span>
-          ))}
+        <span className="block text-sp-gray-500 dark:text-sp-gray-400 dark:group-data-highlighted:text-sp-gray-200">
+          {item.details.join(', ')}
         </span>
       )}
     </ComboboxItem>

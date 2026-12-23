@@ -380,9 +380,20 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
         .then((r) => r.json())
         .then((res) => res.data);
       return data.map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
+        ({
+          id: value,
+          name: label,
+          shortName,
+          developerName,
+        }: {
+          id: string;
+          name: string;
+          shortName: string;
+          developerName: string;
+        }) => ({
           value,
           label,
+          details: [developerName, shortName.toUpperCase()],
         }),
       );
     },
@@ -746,7 +757,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     icon={faPuzzlePiece}
                     name="addons"
                     isMulti={true}
-                    placeholder="Addons"
+                    placeholder="List only visible addons"
                     message={errors?.addons?.message}
                     value={field.value}
                     onChange={(options) => field.onChange(options)}

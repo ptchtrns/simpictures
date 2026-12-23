@@ -24,6 +24,7 @@ import type {
   AddonType,
   DEVELOPER_TYPES,
 } from '@/schemas/catalog.schema';
+import { MAX_REGISTRATION_LENGTH } from '@/schemas/pictureList.schema';
 import { db } from '../index';
 import {
   addonAircraftTypes,
@@ -268,8 +269,6 @@ export async function findAirlines(q: string, limit: number) {
     )
     .limit(limit);
 }
-
-export type FoundAirline = Awaited<ReturnType<typeof findAirlines>>[number];
 
 // Whether a valid_from/valid_to row of the airline_* tables applies today.
 // Ranges are half-open, valid_to is the first day no longer in use.
@@ -576,6 +575,26 @@ export const showsAirframe = (registration: string) =>
     normalizedRegistration(registration),
   );
 
+// Registrations are typed by uploaders, so a single picture is not enough to
+// tell an airframe from a typo.
+export const MIN_AIRFRAME_PICTURES = 2;
+
+// Whether enough published pictures show the airframe for it to have a page.
+export const hasAirframePage = (registration: AnyColumn) => {
+  const airframePictures = alias(pictures, 'airframe_pictures');
+  const key = normalizedRegistration(registration);
+  return sql<
+    boolean | null
+  >`(${key} <> '' AND length(${key}) <= ${MAX_REGISTRATION_LENGTH} AND (
+    SELECT COUNT(*) FROM (
+      SELECT 1 FROM ${pictures} AS ${sql.identifier('airframe_pictures')}
+      WHERE ${normalizedRegistration(airframePictures.aircraftRegistration)} = ${key}
+        AND ${airframePictures.status} = 'accepted'
+      LIMIT ${MIN_AIRFRAME_PICTURES}
+    ) AS found
+  ) = ${MIN_AIRFRAME_PICTURES})`;
+};
+
 export const selectAirportPictureSummary = (airportId: number) =>
   selectPictureSummary(takenAtAirport(airportId));
 
@@ -596,9 +615,14 @@ const isAircraftAddon = sql<boolean>`'aircraft' = ANY(${addons.types})`;
 // Name shown for an addon outside its edit form: the short names of the main
 // developers followed by the name, e.g. "PMDG 737-800", so addons sharing a
 // name stay apart. A name already starting with the developer's short or full
-// name is shown as is. Null for a null name, so it works on left joins.
-export const addonDisplayName = (addonId: AnyColumn, name: AnyColumn) =>
-  sql<string>`(
+// name is shown as is. Sim and version labels follow in parentheses, e.g.
+// "Fenix A320 (MSFS2020, V2)". Null for a null name, so it works on left joins.
+export const addonDisplayName = (
+  addonId: AnyColumn,
+  name: AnyColumn,
+  withLabels = true,
+) => {
+  const developerAndName = sql<string>`(
     SELECT CASE
       WHEN main.short_names IS NULL
         OR STARTS_WITH(LOWER(${name}), LOWER(main.short_names))
@@ -616,6 +640,17 @@ export const addonDisplayName = (addonId: AnyColumn, name: AnyColumn) =>
         AND ${addonDevelopers.role} = 'main'
     ) AS main
   )`;
+  if (!withLabels) return developerAndName;
+  // Aliased, so addonId still points to the outer query's row. Nested, as
+  // Drizzle leaves out table names at the top level of single-table selects.
+  const labels = sql`(
+    SELECT ' (' || CONCAT_WS(', ', labelled.sim_label, labelled.version_label) || ')'
+    FROM ${addons} AS labelled
+    WHERE labelled.id = ${addonId}
+      AND (labelled.sim_label IS NOT NULL OR labelled.version_label IS NOT NULL)
+  )`;
+  return sql<string>`(${developerAndName} || COALESCE(${labels}, ''))`;
+};
 
 const displayName = addonDisplayName(addons.id, addons.name);
 
@@ -626,6 +661,15 @@ const addonDesignators = (addonId: AnyColumn) =>
     FROM ${addonAircraftTypes}
     JOIN ${aircraftTypes} ON ${aircraftTypes.id} = ${addonAircraftTypes.aircraftTypeId}
     WHERE ${addonAircraftTypes.addonId} = ${addonId}
+  ), '[]'::jsonb)`;
+
+// ICAO codes of the airports an addon is linked to.
+const addonAirportCodes = (addonId: AnyColumn) =>
+  sql<string[]>`COALESCE((
+    SELECT JSONB_AGG(${airportCode} ORDER BY ${airportCode})
+    FROM ${addonsAirportsRelations}
+    JOIN ${airports} ON ${airports.id} = ${addonsAirportsRelations.airportId}
+    WHERE ${addonsAirportsRelations.addonId} = ${addonId}
   ), '[]'::jsonb)`;
 
 const hasDesignatorLike = (pattern: string) =>
@@ -679,6 +723,10 @@ const hasMainDeveloperLike = (pattern: string) =>
       ),
   );
 
+// Whole sim or version label, so "v2" finds addons labelled V2.
+const hasLabel = (word: string) =>
+  sql<boolean>`LOWER(${word}) IN (LOWER(${addons.simLabel}::text), LOWER(${addons.versionLabel}::text))`;
+
 const hasAirportLike = (pattern: string) =>
   exists(
     db
@@ -693,18 +741,20 @@ const hasAirportLike = (pattern: string) =>
       ),
   );
 
+// Link between an addon and the sim, one row at most.
+const flightsimLink = (flightsimId: number) =>
+  and(
+    eq(addonsFlightsimsRelations.addonId, addons.id),
+    eq(addonsFlightsimsRelations.flightsimId, flightsimId),
+  );
+
 // Addons linked to the sim, with any compatibility.
 const inFlightsim = (flightsimId: number) =>
   exists(
     db
       .select({ id: addonsFlightsimsRelations.id })
       .from(addonsFlightsimsRelations)
-      .where(
-        and(
-          eq(addonsFlightsimsRelations.addonId, addons.id),
-          eq(addonsFlightsimsRelations.flightsimId, flightsimId),
-        ),
-      ),
+      .where(flightsimLink(flightsimId)),
   );
 
 // Accepted pictures showing an addon, as their aircraft or as an addon.
@@ -727,16 +777,22 @@ export async function searchAircraft(q: string, flightsimId: number) {
     .select({
       id: addons.id,
       name: displayName,
+      types: addons.types,
+      pricing: addons.pricing,
+      designators: addonDesignators(addons.id),
+      compatibility: addonsFlightsimsRelations.compatibility,
+      includedWithSim: addonsFlightsimsRelations.includedWithSim,
     })
     .from(addons)
+    .innerJoin(addonsFlightsimsRelations, flightsimLink(flightsimId))
     .where(
       and(
         isAircraftAddon,
-        inFlightsim(flightsimId),
         matchesEveryWord(q, (word) =>
           or(
             ilike(addons.name, `%${word}%`),
             hasMainDeveloperLike(`%${word}%`),
+            hasLabel(word),
             hasDesignatorLike(`${word}%`),
           ),
         ),
@@ -753,16 +809,22 @@ export async function searchAddons(q: string, flightsimId: number) {
     .select({
       id: addons.id,
       name: displayName,
+      types: addons.types,
+      pricing: addons.pricing,
+      airportCodes: addonAirportCodes(addons.id),
+      compatibility: addonsFlightsimsRelations.compatibility,
+      includedWithSim: addonsFlightsimsRelations.includedWithSim,
     })
     .from(addons)
+    .innerJoin(addonsFlightsimsRelations, flightsimLink(flightsimId))
     .where(
       and(
         sql`NOT ${isAircraftAddon}`,
-        inFlightsim(flightsimId),
         matchesEveryWord(q, (word) =>
           or(
             ilike(addons.name, `%${word}%`),
             hasMainDeveloperLike(`%${word}%`),
+            hasLabel(word),
             hasAirportLike(`%${word}%`),
           ),
         ),
@@ -802,6 +864,7 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
           or(
             ilike(addons.name, `%${word}%`),
             hasMainDeveloperLike(`%${word}%`),
+            hasLabel(word),
             hasAirportLike(word),
             hasDesignatorLike(word),
           ),
@@ -827,8 +890,6 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
     .orderBy(desc(pictureCount), asc(displayName), asc(addons.id))
     .limit(limit);
 }
-
-export type FoundAddon = Awaited<ReturnType<typeof findAddons>>[number];
 
 // Search results of the find page, also the developer picker of the database
 // forms. Searches every name, full or short names starting with the query
@@ -865,8 +926,6 @@ export async function findDevelopers(
     )
     .limit(limit);
 }
-
-export type FoundDeveloper = Awaited<ReturnType<typeof findDevelopers>>[number];
 
 // Manufacturer and model names of an aircraft type, e.g. "AIRBUS A-320".
 const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
@@ -905,10 +964,13 @@ export async function selectAddonDetails(id: number) {
     .select({
       id: addons.id,
       name: addons.name,
-      displayName,
+      // Labels are shown apart on the addon page
+      displayName: addonDisplayName(addons.id, addons.name, false),
       types: addons.types,
       pricing: addons.pricing,
       releaseDate: addons.releaseDate,
+      simLabel: addons.simLabel,
+      versionLabel: addons.versionLabel,
     })
     .from(addons)
     .where(eq(addons.id, id))
@@ -1712,8 +1774,6 @@ export async function findAirports(q: string, limit: number) {
     .limit(limit);
 }
 
-export type FoundAirport = Awaited<ReturnType<typeof findAirports>>[number];
-
 // Search results of the find page, most pictured first.
 export async function findFlightsims(q: string, limit: number) {
   const pictureCount = sql<number>`(
@@ -1743,8 +1803,6 @@ export async function findFlightsims(q: string, limit: number) {
     .orderBy(desc(pictureCount), asc(flightsims.id))
     .limit(limit);
 }
-
-export type FoundFlightsim = Awaited<ReturnType<typeof findFlightsims>>[number];
 
 // Search results of the find page by the letters and digits of a registration,
 // the ones starting with them first.
@@ -1789,8 +1847,6 @@ export async function findAirframes(
     .limit(limit);
 }
 
-export type FoundAirframe = Awaited<ReturnType<typeof findAirframes>>[number];
-
 // Airlines of each of the countries that have any.
 export async function selectCountryAirlineCounts(codes: string[]) {
   if (codes.length === 0) return [];
@@ -1805,10 +1861,13 @@ export async function searchFlightsims(q: string) {
   return await db
     .select({
       id: flightsims.id,
+      shortName: flightsims.shortName,
       name: flightsims.name,
+      developerName: developers.name,
       pictureCount: sql<number>`COUNT(${pictures.id})`,
     })
     .from(flightsims)
+    .innerJoin(developers, eq(developers.id, flightsims.developerId))
     .leftJoin(pictures, eq(flightsims.id, pictures.flightsimId))
     .where(
       or(
@@ -1816,7 +1875,7 @@ export async function searchFlightsims(q: string) {
         ilike(flightsims.shortName, `%${q}%`),
       ),
     )
-    .groupBy(flightsims.id, flightsims.name)
+    .groupBy(flightsims.id, developers.id)
     .orderBy(sql`COUNT(${pictures.id}) DESC`)
     .limit(15);
 }

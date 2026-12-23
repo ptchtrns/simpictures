@@ -66,7 +66,7 @@ export const fromAddonLinkValues = (
     url: link.url ?? '',
   }));
 
-/* Store, download and official links of an addon or bundle, per sim. */
+/* Store, download and official links of an addon or group, per sim. */
 const AddonLinkFields = ({
   id,
   value,

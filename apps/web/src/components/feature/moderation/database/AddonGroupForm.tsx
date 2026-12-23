@@ -78,6 +78,12 @@ const kindHints: Record<AddonGroupFormInputs['kind'], string> = {
   bundle: 'Addons sold together, with their own price and store links',
 };
 
+const linkHints: Record<AddonGroupFormInputs['kind'], string> = {
+  family: 'Where to get the family as a whole, per sim when they differ',
+  series: 'Where to get the series as a whole, per sim when they differ',
+  bundle: 'Where to buy the bundle, per sim when they differ',
+};
+
 /*
  * Adds an addon group, or edits the one given. Pages navigate after saving,
  * a form in a modal passes onSaved and is embedded instead.
@@ -127,7 +133,7 @@ const AddonGroupForm = ({
         // Bundles only, the server drops them for other kinds
         pricing: bundle ? data.pricing || null : null,
         releaseDate: bundle ? dateInputToIso(data.releaseDate) : null,
-        links: bundle ? toAddonLinkValues(data.links) : [],
+        links: toAddonLinkValues(data.links),
       },
       setError,
       group ? 'PUT' : 'POST',
@@ -224,60 +230,59 @@ const AddonGroupForm = ({
       </FormGroup>
 
       {isBundle && (
-        <>
-          <FormGroup title="Bundle" className="flex flex-col gap-4 p-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 min-w-0">
-                <Select
-                  label="Pricing"
-                  id="addonGroupPricing"
-                  {...register('pricing')}
-                  message={errors.pricing?.message}
-                >
-                  <option value="">Unknown</option>
-                  {ADDON_PRICING.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <div className="flex-1 min-w-0">
-                <Input
-                  icon={faCalendar}
-                  type="text"
-                  placeholder={DATE_INPUT_PLACEHOLDER}
-                  maxLength={10}
-                  id="addonGroupReleaseDate"
-                  label="Release date"
-                  {...register('releaseDate', { validate: validDateInput })}
-                  message={errors.releaseDate?.message}
-                />
-              </div>
+        <FormGroup title="Bundle" className="flex flex-col gap-4 p-4">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1 min-w-0">
+              <Select
+                label="Pricing"
+                id="addonGroupPricing"
+                {...register('pricing')}
+                message={errors.pricing?.message}
+              >
+                <option value="">Unknown</option>
+                {ADDON_PRICING.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
             </div>
-          </FormGroup>
-          <FormGroup
-            title="Links"
-            hint="Where to buy the bundle, per sim when they differ"
-            className="flex flex-col gap-4 p-4"
-          >
-            <Controller
-              name="links"
-              control={control}
-              rules={{ validate: validateAddonLinks }}
-              render={({ field }) => (
-                <AddonLinkFields
-                  id="addonGroupLink"
-                  value={field.value}
-                  onChange={field.onChange}
-                  flightsims={flightsims}
-                  message={errors.links?.message}
-                />
-              )}
-            />
-          </FormGroup>
-        </>
+            <div className="flex-1 min-w-0">
+              <Input
+                icon={faCalendar}
+                type="text"
+                placeholder={DATE_INPUT_PLACEHOLDER}
+                maxLength={10}
+                id="addonGroupReleaseDate"
+                label="Release date"
+                {...register('releaseDate', { validate: validDateInput })}
+                message={errors.releaseDate?.message}
+              />
+            </div>
+          </div>
+        </FormGroup>
       )}
+
+      <FormGroup
+        title="Links"
+        hint={linkHints[kind]}
+        className="flex flex-col gap-4 p-4"
+      >
+        <Controller
+          name="links"
+          control={control}
+          rules={{ validate: validateAddonLinks }}
+          render={({ field }) => (
+            <AddonLinkFields
+              id="addonGroupLink"
+              value={field.value}
+              onChange={field.onChange}
+              flightsims={flightsims}
+              message={errors.links?.message}
+            />
+          )}
+        />
+      </FormGroup>
     </DatabaseForm>
   );
 };

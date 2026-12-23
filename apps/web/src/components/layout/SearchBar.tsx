@@ -4,15 +4,21 @@ import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Dispatch, forwardRef, Ref, SetStateAction, useCallback } from 'react';
+import {
+  findCategories,
+  findHref,
+} from '@/components/feature/find/findCategories';
+import SearchCategories from './SearchCategories';
 
 const SearchBar = forwardRef(
   (
     {
-      onTop, // eslint-disable-line @typescript-eslint/no-unused-vars
+      showCategories = false,
       inputValue,
       setInputValue,
     }: {
-      onTop: boolean;
+      // Lists the categories to search in
+      showCategories?: boolean;
       inputValue: string;
       setInputValue: Dispatch<SetStateAction<string>>;
     },
@@ -36,42 +42,50 @@ const SearchBar = forwardRef(
       setInputValue(newValue);
 
       if (!pathname.startsWith('/find') && newValue !== '') {
-        router.push(`/find/members?${new URLSearchParams({ q: newValue })}`);
+        router.push(findHref('/find/members', newValue));
       } else if (newValue !== '') {
         // Handle case where there are other parameters in the URL
         router.push(pathname + createQueryString('q', newValue));
       }
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === 'Enter') {
-        find(inputValue);
-      }
-    };
+    const input = (
+      <input
+        className="px-3 py-1.75 dark:text-sp-gray-200 w-full rounded-xl bg-white dark:bg-sp-gray-700 outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400"
+        type="text"
+        aria-label="Search"
+        placeholder="Start search here..."
+        maxLength={100}
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        ref={ref}
+      />
+    );
 
     return (
       <>
-        <div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            find(inputValue);
+          }}
+        >
           <div className="block relative">
-            <input
-              className={`px-3 py-1.75 dark:text-sp-gray-200 w-full rounded-xl bg-white dark:bg-sp-gray-700 outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400`}
-              type="text"
-              aria-label="Search"
-              placeholder="Start search here..."
-              maxLength={100}
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-              ref={ref}
-            />
+            {showCategories ? (
+              <SearchCategories
+                categories={findCategories}
+                inputValue={inputValue}
+                onPick={({ href }) => router.push(findHref(href, inputValue))}
+              >
+                {input}
+              </SearchCategories>
+            ) : (
+              input
+            )}
             <button
+              type="submit"
               aria-label="Search"
               className="absolute block right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer p-2 text-xs"
-              onClick={(e: React.MouseEvent) => {
-                // Prevent the default behavior that would cause input to lose focus
-                e.preventDefault();
-                find(inputValue);
-              }}
             >
               <FontAwesomeIcon
                 aria-hidden="true"
@@ -80,7 +94,7 @@ const SearchBar = forwardRef(
               />
             </button>
           </div>
-        </div>
+        </form>
       </>
     );
   },

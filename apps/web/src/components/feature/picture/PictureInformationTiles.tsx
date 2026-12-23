@@ -4,6 +4,7 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import BlockElement from '@/components/common/BlockElement';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import type { PictureRow } from '@/db/queries/pictures';
+import MetadataLink from './MetadataLink';
 
 const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
   const hasAircraftTile = Boolean(
@@ -40,20 +41,33 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
           className="p-4 flex flex-col gap-3 overflow-hidden"
         >
           {data.aircraftName && (
-            <span className="text-lg font-bold leading-snug block truncate">
-              {data.aircraftName}
+            <span className="text-lg font-bold leading-snug block truncate pb-1 -mb-1">
+              <MetadataLink
+                href={data.aircraftId && `/addon/${data.aircraftId}`}
+              >
+                {data.aircraftName}
+              </MetadataLink>
             </span>
           )}
           {(data.aircraftRegistration || data.aircraftCode) && (
             <div className="flex flex-col gap-0.5">
               {data.aircraftRegistration && (
-                <span className="block text-base font-semibold truncate">
-                  {data.aircraftRegistration}
+                <span className="block text-base font-semibold truncate pb-1 -mb-1">
+                  <MetadataLink
+                    href={
+                      data.hasAirframePage &&
+                      `/airframe/${encodeURIComponent(data.aircraftRegistration)}`
+                    }
+                  >
+                    {data.aircraftRegistration}
+                  </MetadataLink>
                 </span>
               )}
               {data.aircraftCode && (
-                <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                  {data.aircraftCode}
+                <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate pb-1 -mb-1">
+                  <MetadataLink href={`/aircraft-type/${data.aircraftCode}`}>
+                    {data.aircraftCode}
+                  </MetadataLink>
                 </span>
               )}
             </div>
@@ -68,8 +82,16 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
           {departure && arrival && (
             <div className="flex items-center gap-2">
               <div className="max-w-[40%] overflow-hidden inline-block">
-                <span className="block text-2xl font-bold leading-snug truncate">
-                  {departure}
+                <span className="block text-2xl font-bold leading-snug truncate pb-1 -mb-1">
+                  <MetadataLink
+                    href={
+                      data.departureAirportIcao &&
+                      `/airport/${data.departureAirportIcao}`
+                    }
+                    title={data.departureAirportName}
+                  >
+                    {departure}
+                  </MetadataLink>
                 </span>
                 {departureCity && (
                   <span className="block text-sm text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
@@ -83,8 +105,16 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
                 className="text-sp-gray-500 dark:text-sp-gray-400 px-1"
               />
               <div className="max-w-[40%] overflow-hidden inline-block">
-                <span className="block text-2xl font-bold leading-snug truncate">
-                  {arrival}
+                <span className="block text-2xl font-bold leading-snug truncate pb-1 -mb-1">
+                  <MetadataLink
+                    href={
+                      data.arrivalAirportIcao &&
+                      `/airport/${data.arrivalAirportIcao}`
+                    }
+                    title={data.arrivalAirportName}
+                  >
+                    {arrival}
+                  </MetadataLink>
                 </span>
                 {arrivalCity && (
                   <span className="block text-sm text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
@@ -116,8 +146,13 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
                 </span>
               )}
               {data.airlineName && (
-                <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                  Operated by {data.airlineName}
+                <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate pb-1 -mb-1">
+                  Operated by{' '}
+                  <MetadataLink
+                    href={data.airlineId && `/airline/${data.airlineId}`}
+                  >
+                    {data.airlineName}
+                  </MetadataLink>
                 </span>
               )}
             </div>

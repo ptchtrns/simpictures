@@ -1,4 +1,6 @@
-﻿import BlockElement from '@/components/common/BlockElement';
+﻿'use client';
+
+import BlockElement from '@/components/common/BlockElement';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
@@ -19,11 +21,11 @@ export const UserCard = ({
   className,
 }: {
   username: string;
-  pfp: string;
-  previewHash: string;
+  pfp: string | null;
+  previewHash: string | null;
   storageVersion: 1 | 2;
   shortBio: string;
-  joined: Date;
+  joined: string;
   roles: UserRoleObject[];
   className?: string;
 }) => {

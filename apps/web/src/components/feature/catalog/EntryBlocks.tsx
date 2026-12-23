@@ -24,37 +24,31 @@ import {
   DropdownMenu,
   DropdownMenuButtonOption,
   DropdownMenuContent,
+  DropdownMenuLinkOption,
   DropdownMenuTrigger,
 } from '@/components/common/Dropdown';
 import { AuthContext } from '@/components/layout/AuthWrapper';
-import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsActive,
+  sessionUserIsDatabaseManager,
+} from '@/lib/utils/authPredicates';
 import ReportModal from '@/components/feature/report/ReportModal';
+import type { ReportTargetType } from '@/schemas/report.schema';
 
 /*
  * Building blocks of the catalog entry pages (airline, addon, airport, etc.):
  * facts under the header, links and the More menu.
  */
 
+export { formatCount, formatNumber, labelOf } from '@/lib/utils/entryFormat';
+
 export const mutedText = 'text-sp-gray-500 dark:text-sp-gray-400';
 
 export const grayLabel =
   'bg-sp-gray-100 dark:bg-sp-gray-800 text-sp-gray-500 dark:text-sp-gray-400 border border-sp-gray-200 dark:border-sp-gray-600';
 
-export const labelOf = <T extends string>(
-  options: readonly { value: T; label: string }[],
-  value: T,
-) => options.find((option) => option.value === value)?.label ?? value;
-
 // Dates are stored as YYYY-MM-DD, shown as DD.MM.YYYY.
 export const formatDay = (date: string) => date.split('-').reverse().join('.');
-
-const numberFormat = new Intl.NumberFormat('en-US');
-
-export const formatNumber = (value: number) => numberFormat.format(value);
-
-// A count with its noun, e.g. "1 picture" or "1,480 pictures".
-export const formatCount = (count: number, noun: string) =>
-  `${formatNumber(count)} ${count === 1 ? noun : `${noun}s`}`;
 
 export const Fact = ({
   label,
@@ -133,7 +127,7 @@ export const OpenLinkButton = ({ url }: { url: string }) => (
   />
 );
 
-/* More menu of an entry page header, with Copy ID and Edit where possible. */
+/* More menu of an entry page header: Edit, Copy ID and reports. */
 export const EntryMoreMenu = ({
   entryLabel,
   entryId,
@@ -143,9 +137,10 @@ export const EntryMoreMenu = ({
   // Lowercase entry kind, e.g. "airline"
   entryLabel: string;
   entryId: number;
+  // Offered to database managers
   onEdit?: () => void;
   // Offers Report and Request a change for entries that take reports
-  reportTarget?: 'addon' | 'airline';
+  reportTarget?: Extract<ReportTargetType, 'addon' | 'airline' | 'developer'>;
 }) => {
   const { user } = useContext(AuthContext);
   const [reportMode, setReportMode] = useState<'report' | 'request' | null>(
@@ -177,7 +172,7 @@ export const EntryMoreMenu = ({
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          {onEdit && (
+          {onEdit && sessionUserIsDatabaseManager(user) && (
             <DropdownMenuButtonOption
               icon={faPen}
               text={`Edit ${entryLabel}`}
@@ -204,6 +199,13 @@ export const EntryMoreMenu = ({
                 onClick={() => setReportMode('report')}
               />
             </>
+          )}
+          {reportTarget && !user && (
+            <DropdownMenuLinkOption
+              icon={faPenToSquare}
+              text="Sign in to request a change"
+              href="/auth/"
+            />
           )}
         </DropdownMenuContent>
       </DropdownMenu>
