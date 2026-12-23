@@ -10,6 +10,7 @@ import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectIsEscalated,
   selectHasUnresolvedCustomFields,
+  type PriorVote,
 } from '@/db/queries/pictures';
 
 /*
@@ -36,4 +37,26 @@ export async function checkQueueAccess(
     return err({ reason: 'ScreenerOnly' as const });
 
   return ok({ isEscalated, hasCustomFields });
+}
+
+/*
+ * A decision rests on independent opinions, so nobody votes on their own
+ * picture or twice on the same one. Saving custom fields and skipping are not
+ * opinions and stay open. Takes the votes the decision itself is based on,
+ * read after checkQueueAccess, so that a parallel request of the same screener
+ * can never pass for the second opinion.
+ */
+export function checkVoteAccess(
+  picture: { userId: number },
+  priorVotes: PriorVote[],
+  user: SessionUserRow,
+) {
+  const isDevelopment = process.env.APP_ENV === 'development';
+
+  if (!isDevelopment && picture.userId === user.id)
+    return err({ reason: 'OwnPicture' as const });
+  if (priorVotes.some((vote) => vote.screenerId === user.id))
+    return err({ reason: 'AlreadyVoted' as const });
+
+  return ok(undefined);
 }

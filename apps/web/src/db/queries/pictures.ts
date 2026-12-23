@@ -1030,6 +1030,8 @@ export async function selectClaimedEscalatedPictureForScreener(userId: number) {
 }
 
 export async function selectAndClaimOldestEscalatedPicture(userId: number) {
+  const isDevelopment = process.env.APP_ENV === 'development';
+
   const oldestUnclaimed = db
     .select({ id: pictures.id })
     .from(pictures)
@@ -1038,6 +1040,7 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
         eq(pictures.status, 'queued'),
         escalatedCondition(),
         isNull(pictures.screeningResponsible),
+        isDevelopment ? undefined : ne(pictures.userId, userId),
         // 'skip' and 'edit' are not opinions on the picture, so neither
         // should block the escalated decision.
         sql`NOT EXISTS (
@@ -1660,10 +1663,11 @@ export async function insertPictureScreening(
  * into the author-facing reasons at the moment the rejection becomes final, so
  * it never reaches a screener who is still forming an opinion.
  */
-export async function selectPriorAcceptRejectScreenings(pictureId: number) {
+export async function selectPriorVotes(pictureId: number) {
   return await db
     .select({
       id: pictureScreenings.id,
+      screenerId: pictureScreenings.screenerId,
       action: pictureScreenings.action,
       reasons: pictureScreenings.reasons,
       customReason: pictureScreenings.customReason,
@@ -1673,11 +1677,13 @@ export async function selectPriorAcceptRejectScreenings(pictureId: number) {
     .where(
       and(
         eq(pictureScreenings.pictureId, pictureId),
-        inArray(pictureScreenings.action, ['accept', 'reject']),
+        inArray(pictureScreenings.action, ['accept', 'reject', 'escalate']),
       ),
     )
     .orderBy(asc(pictureScreenings.createdAt));
 }
+
+export type PriorVote = Awaited<ReturnType<typeof selectPriorVotes>>[number];
 
 export async function deletePictureLike(
   pictureId: number,

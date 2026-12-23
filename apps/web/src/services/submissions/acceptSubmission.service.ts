@@ -4,7 +4,10 @@ import sendNotification from '@/services/notification.service';
 import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { ok, err } from '@/lib/utils/result';
-import { checkQueueAccess } from '@/services/submissions/screeningAccess';
+import {
+  checkQueueAccess,
+  checkVoteAccess,
+} from '@/services/submissions/screeningAccess';
 import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
 import { getConfig } from '@/lib/config';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -15,7 +18,7 @@ import {
   updatePictureAccepted,
   updatePictureSkipped,
   insertPictureScreening,
-  selectPriorAcceptRejectScreenings,
+  selectPriorVotes,
 } from '@/db/queries/pictures';
 import {
   selectMember,
@@ -58,6 +61,12 @@ export default async function acceptSubmission(
       return err({ reason: 'CustomFieldsUnresolved' as const });
   }
 
+  const priorVotes = await selectPriorVotes(picture);
+  if (!forced) {
+    const [voteError] = checkVoteAccess(pictureObject, priorVotes, user);
+    if (voteError) return err(voteError);
+  }
+
   const authorObject = await selectMember({ id: pictureObject.userId });
 
   await saveScreeningMetadata(payload);
@@ -65,8 +74,7 @@ export default async function acceptSubmission(
   // Escalated pictures already went through a disagreement — a single
   // decision on them is final, no second opinion required.
   if (!isEscalated && !forced) {
-    const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
-    const lastDecision = priorDecisions[priorDecisions.length - 1];
+    const lastDecision = priorVotes[priorVotes.length - 1];
 
     if (!lastDecision) {
       await insertPictureScreening(

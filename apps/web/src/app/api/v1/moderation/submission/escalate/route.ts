@@ -69,6 +69,20 @@ export async function POST(req: NextRequest) {
             } satisfies ApiResponse,
             { status: 403 },
           );
+        case 'OwnPicture':
+          return NextResponse.json(
+            {
+              message: "You can't vote on your own picture",
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
+        case 'AlreadyVoted':
+          return NextResponse.json(
+            {
+              message: 'You have already voted on this picture',
+            } satisfies ApiResponse,
+            { status: 409 },
+          );
         case 'CustomFieldsUnresolved':
           return NextResponse.json(
             {
