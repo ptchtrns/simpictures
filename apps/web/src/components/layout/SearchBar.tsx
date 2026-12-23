@@ -3,20 +3,11 @@
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { Dispatch, forwardRef, Ref, SetStateAction, useCallback } from 'react';
 import {
-  Dispatch,
-  forwardRef,
-  Ref,
-  SetStateAction,
-  useCallback,
-  useContext,
-} from 'react';
-import {
-  findCategoriesOf,
+  findCategories,
   findHref,
 } from '@/components/feature/find/findCategories';
-import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
-import { AuthContext } from './AuthWrapper';
 import SearchCategories from './SearchCategories';
 
 const SearchBar = forwardRef(
@@ -26,7 +17,7 @@ const SearchBar = forwardRef(
       inputValue,
       setInputValue,
     }: {
-      // Lists the categories to search in, for users with more than one
+      // Lists the categories to search in
       showCategories?: boolean;
       inputValue: string;
       setInputValue: Dispatch<SetStateAction<string>>;
@@ -36,8 +27,6 @@ const SearchBar = forwardRef(
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const { user } = useContext(AuthContext);
-    const categories = findCategoriesOf(sessionUserIsDatabaseManager(user));
 
     const createQueryString = useCallback(
       (name: string, value: string) => {
@@ -82,9 +71,9 @@ const SearchBar = forwardRef(
           }}
         >
           <div className="block relative">
-            {showCategories && categories.length > 1 ? (
+            {showCategories ? (
               <SearchCategories
-                categories={categories}
+                categories={findCategories}
                 inputValue={inputValue}
                 onPick={({ href }) => router.push(findHref(href, inputValue))}
               >

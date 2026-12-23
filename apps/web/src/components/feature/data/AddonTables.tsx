@@ -99,11 +99,18 @@ const addonColumns = [name, type, developer, flightsims, pricing, pictures];
 const developerAddonColumns = [name, type, role, flightsims, pricing, pictures];
 
 /* Addons of an entry. */
-export const EntryAddonTable = ({ addons }: { addons: AddonIndexRow[] }) => (
+export const EntryAddonTable = ({
+  addons,
+  maxRows,
+}: {
+  addons: AddonIndexRow[];
+  maxRows?: number;
+}) => (
   <DataTable
     title="Addons"
     noun="addon"
     rows={addons}
+    maxRows={maxRows}
     rowKey={rowKey}
     columns={addonColumns}
   />

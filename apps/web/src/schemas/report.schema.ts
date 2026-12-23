@@ -6,6 +6,7 @@ export const REPORT_TARGET_TYPES = [
   'user',
   'addon',
   'airline',
+  'developer',
 ] as const;
 
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
@@ -42,6 +43,7 @@ export const REPORT_KINDS_BY_TARGET: Record<
   user: ['guidelines_violation'],
   addon: ['guidelines_violation', 'edit_request'],
   airline: ['guidelines_violation', 'edit_request'],
+  developer: ['guidelines_violation', 'edit_request'],
 };
 
 export const REPORT_MESSAGE_MAX = 1000;

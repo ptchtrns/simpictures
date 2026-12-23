@@ -24,6 +24,7 @@ import type {
   AddonType,
   DEVELOPER_TYPES,
 } from '@/schemas/catalog.schema';
+import { MAX_REGISTRATION_LENGTH } from '@/schemas/pictureList.schema';
 import { db } from '../index';
 import {
   addonAircraftTypes,
@@ -579,6 +580,26 @@ export const showsAirframe = (registration: string) =>
     normalizedRegistration(registration),
   );
 
+// Registrations are typed by uploaders, so a single picture is not enough to
+// tell an airframe from a typo.
+export const MIN_AIRFRAME_PICTURES = 2;
+
+// Whether enough published pictures show the airframe for it to have a page.
+export const hasAirframePage = (registration: AnyColumn) => {
+  const airframePictures = alias(pictures, 'airframe_pictures');
+  const key = normalizedRegistration(registration);
+  return sql<
+    boolean | null
+  >`(${key} <> '' AND length(${key}) <= ${MAX_REGISTRATION_LENGTH} AND (
+    SELECT COUNT(*) FROM (
+      SELECT 1 FROM ${pictures} AS ${sql.identifier('airframe_pictures')}
+      WHERE ${normalizedRegistration(airframePictures.aircraftRegistration)} = ${key}
+        AND ${airframePictures.status} = 'accepted'
+      LIMIT ${MIN_AIRFRAME_PICTURES}
+    ) AS found
+  ) = ${MIN_AIRFRAME_PICTURES})`;
+};
+
 export const selectAirportPictureSummary = (airportId: number) =>
   selectPictureSummary(showsAirport(airportId));
 
@@ -625,13 +646,15 @@ export const addonDisplayName = (
     ) AS main
   )`;
   if (!withLabels) return developerAndName;
-  // Aliased, so addonId still points to the outer query's row
-  return sql<string>`(${developerAndName} || COALESCE((
+  // Aliased, so addonId still points to the outer query's row. Nested, as
+  // Drizzle leaves out table names at the top level of single-table selects.
+  const labels = sql`(
     SELECT ' (' || CONCAT_WS(', ', labelled.sim_label, labelled.version_label) || ')'
     FROM ${addons} AS labelled
     WHERE labelled.id = ${addonId}
       AND (labelled.sim_label IS NOT NULL OR labelled.version_label IS NOT NULL)
-  ), ''))`;
+  )`;
+  return sql<string>`(${developerAndName} || COALESCE(${labels}, ''))`;
 };
 
 const displayName = addonDisplayName(addons.id, addons.name);

@@ -145,6 +145,17 @@ const ReportTarget = ({ report }: { report: ReportRow }) => {
       ) : (
         <span>Deleted airline</span>
       );
+    case 'developer':
+      return report.developerId ? (
+        <span>
+          Developer{' '}
+          <Link href={`/developer/${report.developerId}`} className={linkClass}>
+            {report.developerName}
+          </Link>
+        </span>
+      ) : (
+        <span>Deleted developer</span>
+      );
   }
 };
 

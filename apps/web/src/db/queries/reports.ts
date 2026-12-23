@@ -9,6 +9,7 @@ import {
   addons,
   airlines,
   comments,
+  developers,
   pictures,
   reports,
   users,
@@ -25,6 +26,7 @@ const targetColumnKeys = {
   user: 'userId',
   addon: 'addonId',
   airline: 'airlineId',
+  developer: 'developerId',
 } as const satisfies Record<
   ReportTargetType,
   keyof typeof reports.$inferInsert
@@ -79,6 +81,14 @@ export async function selectReportTarget(
         .select({ id: airlines.id })
         .from(airlines)
         .where(eq(airlines.id, id))
+        .limit(1);
+      return row ? { ownerId: null } : null;
+    }
+    case 'developer': {
+      const [row] = await db
+        .select({ id: developers.id })
+        .from(developers)
+        .where(eq(developers.id, id))
         .limit(1);
       return row ? { ownerId: null } : null;
     }
@@ -207,6 +217,8 @@ export async function selectReports({
       addonName: addonDisplayName(addons.id, addons.name),
       airlineId: reports.airlineId,
       airlineName: airlines.name,
+      developerId: reports.developerId,
+      developerName: developers.name,
     })
     .from(reports)
     .innerJoin(reporter, eq(reporter.id, reports.reporterId))
@@ -217,6 +229,7 @@ export async function selectReports({
     .leftJoin(targetUser, eq(targetUser.id, reports.userId))
     .leftJoin(addons, eq(addons.id, reports.addonId))
     .leftJoin(airlines, eq(airlines.id, reports.airlineId))
+    .leftJoin(developers, eq(developers.id, reports.developerId))
     .where(
       and(
         open ? eq(reports.status, 'open') : ne(reports.status, 'open'),
@@ -255,6 +268,8 @@ export async function selectReportById(id: number) {
       addonName: addonDisplayName(addons.id, addons.name),
       airlineId: reports.airlineId,
       airlineName: airlines.name,
+      developerId: reports.developerId,
+      developerName: developers.name,
     })
     .from(reports)
     .innerJoin(reporter, eq(reporter.id, reports.reporterId))
@@ -263,6 +278,7 @@ export async function selectReportById(id: number) {
     .leftJoin(targetUser, eq(targetUser.id, reports.userId))
     .leftJoin(addons, eq(addons.id, reports.addonId))
     .leftJoin(airlines, eq(airlines.id, reports.airlineId))
+    .leftJoin(developers, eq(developers.id, reports.developerId))
     .where(eq(reports.id, id))
     .limit(1);
   return row ?? null;

@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import {
   getAddonGroupDetails,
   getAddonPictureSummary,
@@ -16,10 +14,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const id = Number((await params).id);
-  // Database managers only for now
-  const user = await getSessionUser();
-  if (!sessionUserIsDatabaseManager(user) || !Number.isSafeInteger(id))
-    return { title: 'Group not found' };
+  if (!Number.isSafeInteger(id)) return { title: 'Group not found' };
 
   const [error, group] = await getAddonGroupDetails(id);
   return { title: error ? 'Group not found' : group.name };
@@ -27,10 +22,7 @@ export async function generateMetadata({
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const id = Number((await params).id);
-  // Database managers only for now, others get a 404
-  const user = await getSessionUser();
-  if (!sessionUserIsDatabaseManager(user) || !Number.isSafeInteger(id))
-    notFound();
+  if (!Number.isSafeInteger(id)) notFound();
 
   const [[error, group], [, flightsims]] = await Promise.all([
     getAddonGroupDetails(id),

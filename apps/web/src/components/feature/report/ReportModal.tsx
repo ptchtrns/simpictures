@@ -30,6 +30,7 @@ const TARGET_NOUNS: Record<ReportTargetType, string> = {
   user: 'profile',
   addon: 'addon',
   airline: 'airline',
+  developer: 'developer',
 };
 
 /*
