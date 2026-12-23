@@ -5,7 +5,7 @@ import WarningBlock from '@/components/common/WarningBlock';
 const EntryWarning = () => (
   <WarningBlock variation="warning">
     <p>
-      Information may be incorrect, always check with official sources. If you
+      Information may be incorrect; always check with official sources. If you
       noticed a mistake, please report it by choosing &quot;Request a
       change&quot; in the More menu. If you are a developer and want changes to
       the information, please contact{' '}
