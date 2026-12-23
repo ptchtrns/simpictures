@@ -136,7 +136,11 @@ export async function updateProfile(
       actorId: user.id,
       metadata: { username: user.username },
     });
-  } else if (bannerMode === 'color' && bannerColor !== user.banner) {
+  } else if (
+    bannerMode === 'color' &&
+    bannerColor &&
+    bannerColor !== user.banner
+  ) {
     if (!isHexColor(user.banner)) {
       await deleteProfileImageObjects(
         'banner',
@@ -144,7 +148,7 @@ export async function updateProfile(
         user.bannerStorageVersion,
       );
     }
-    await updateUserBanner(user.id, bannerColor ?? user.banner);
+    await updateUserBanner(user.id, bannerColor);
   }
 
   await updateUserProfile(

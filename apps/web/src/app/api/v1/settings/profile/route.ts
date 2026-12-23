@@ -43,7 +43,10 @@ export async function POST(request: NextRequest) {
       homeAirport: homeAirportId,
       pfpCrop,
       pfpMimeType,
+      removePfp,
+      bannerMode,
       bannerCrop,
+      bannerColor,
       bannerMimeType,
       cancelPfpUpload,
       cancelBannerUpload,
@@ -61,16 +64,10 @@ export async function POST(request: NextRequest) {
     }
 
     const { ip, location } = requestInfo(request.headers);
-    const [error, data] = await updateProfile(
-      {
-        ...validation.data,
-        removePfp,
-        bannerMode,
-        bannerColor,
-      },
-      user,
-      { ip, location },
-    );
+    const [error, data] = await updateProfile(validation.data, user, {
+      ip,
+      location,
+    });
 
     if (error) {
       switch (error.reason) {
