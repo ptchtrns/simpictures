@@ -9,6 +9,11 @@ allowBuilds:
   unrs-resolver: true
   esbuild: true
   zeptomail: false
+# Parents that still pin a vulnerable version, remove an entry once its parent updates.
+overrides:
+  'reading-time-estimator>sanitize-html': ^2.18.2
+  'readdir-glob>minimatch': ^11.0.10
+  '@typescript-eslint/typescript-estree>minimatch': ^11.0.10
 # Browser data packages publish daily and would otherwise always fail minimumReleaseAge.
 # Add versioned entries (pkg@x.y.z) only for urgent security fixes, remove them once older than a day.
 minimumReleaseAgeExclude:
