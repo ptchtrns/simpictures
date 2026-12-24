@@ -210,7 +210,7 @@ In short, the license text decides:
 - Services based on it must show a visible "Based on SimPictures" credit that
   links to https://www.simpictures.com.
 - Commercial use needs separate written permission, contact
-  [legal@simpictures.com](mailto:legal@simpictures.com).
+  [nikolai@simpictures.com](mailto:nikolai@simpictures.com).
 - The SimPictures name, logo and members' pictures are not covered.
 
 To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).

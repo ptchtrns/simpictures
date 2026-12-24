@@ -8,7 +8,7 @@ Required Notice: Additional condition: if you make a website, app or other servi
 
 ## Commercial use
 
-Uses that this license does not permit, such as commercial use, need separate written permission. Contact [legal@simpictures.com](mailto:legal@simpictures.com).
+Uses that this license does not permit, such as commercial use, need separate written permission. Contact [nikolai@simpictures.com](mailto:nikolai@simpictures.com).
 
 ## Not covered
 
