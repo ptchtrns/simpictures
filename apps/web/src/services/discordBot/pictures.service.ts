@@ -12,7 +12,7 @@ import {
   selectPictureForDiscordBot,
   selectIsEscalated,
   selectHasUnresolvedCustomFields,
-  selectPriorAcceptRejectScreenings,
+  selectPriorVotes,
   updatePictureDiscordQueueMessageId,
   updatePictureDiscordQueueThreadUrl,
   updatePictureDiscordHighlightThreadUrl,
@@ -42,8 +42,8 @@ async function getQueueStatus(
 
   // A queued picture holds only non-final decisions, so any accept/reject row
   // means one screener already had their say.
-  const priorDecisions = await selectPriorAcceptRejectScreenings(row.id);
-  if (priorDecisions.length > 0) return 'awaiting_second_opinion';
+  const priorVotes = await selectPriorVotes(row.id);
+  if (priorVotes.length > 0) return 'awaiting_second_opinion';
 
   return 'awaiting_screening';
 }

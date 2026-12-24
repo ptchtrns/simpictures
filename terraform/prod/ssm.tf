@@ -8,6 +8,7 @@
 #   gdpr-export    INGEST_KEY, DATABASE_URL, WEBSITE_BASE_URL_*
 #   maintenance    DATABASE_URL, DB_BACKUP_BUCKET
 #   discord-bot    see local.discord_bot_ssm_secrets in ecs.tf
+# A Lambda can only decrypt the secrets listed in local.lambda_secrets.
 #
 # Copies elsewhere that must match: INGEST_KEY and DISCORD_BOT_API_KEY in
 # Vercel, DATABASE_URL in Vercel and the GitHub secret used by db-migrate.yml.

@@ -5,6 +5,8 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
+# Every workflow that assumes this role runs on main, so no other branch, tag
+# or pull request may.
 data "aws_iam_policy_document" "deploy_assume" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -21,9 +23,9 @@ data "aws_iam_policy_document" "deploy_assume" {
     }
 
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_repo}:*"]
+      values   = ["repo:${local.github_repo}:ref:refs/heads/main"]
     }
   }
 }
@@ -83,20 +85,31 @@ data "aws_iam_policy_document" "deploy" {
   }
 
   statement {
-    sid = "ECS"
+    sid = "ECSTaskDefinition"
     actions = [
       "ecs:DescribeTaskDefinition",
       "ecs:RegisterTaskDefinition",
-      "ecs:UpdateService",
-      "ecs:DescribeServices",
     ]
     resources = ["*"]
   }
 
   statement {
-    sid       = "PassRole"
-    actions   = ["iam:PassRole"]
-    resources = ["*"]
+    sid = "ECSService"
+    actions = [
+      "ecs:UpdateService",
+      "ecs:DescribeServices",
+    ]
+    resources = [aws_ecs_service.discord_bot.arn]
+  }
+
+  # The two roles in the task definition
+  statement {
+    sid     = "PassRole"
+    actions = ["iam:PassRole"]
+    resources = [
+      aws_iam_role.ecs_task_execution.arn,
+      aws_iam_role.discord_bot.arn,
+    ]
 
     condition {
       test     = "StringLike"
@@ -125,18 +138,25 @@ resource "aws_iam_user" "prod_app" {
   }
 }
 
+# Only what the app calls itself, image processing has its own role.
 data "aws_iam_policy_document" "prod_app" {
+  # Presigned uploads and downloads carry the permissions of this user
   statement {
-    actions = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
-    resources = [
-      "arn:aws:s3:::simpictures-*",
-      "arn:aws:s3:::simpictures-*/*",
-    ]
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.this["uploads"].arn}/*"]
   }
 
   statement {
-    actions   = ["rekognition:DetectModerationLabels"]
-    resources = ["*"]
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.this["gdpr_exports"].arn}/*"]
+  }
+
+  statement {
+    actions = ["s3:DeleteObject"]
+    resources = [
+      "${aws_s3_bucket.this["processed"].arn}/*",
+      "${aws_s3_bucket.this["cdn"].arn}/*",
+    ]
   }
 
   statement {
@@ -144,16 +164,6 @@ data "aws_iam_policy_document" "prod_app" {
     resources = [
       aws_lambda_function.image_process.arn,
       aws_lambda_function.gdpr_export.arn,
-    ]
-  }
-
-  # E2NLHXE0AT83D2 was deleted with the old media distribution; kept so the
-  # import is a no-op.
-  statement {
-    actions = ["cloudfront:CreateInvalidation"]
-    resources = [
-      aws_cloudfront_distribution.cdn.arn,
-      "arn:aws:cloudfront::${local.account_id}:distribution/E2NLHXE0AT83D2",
     ]
   }
 

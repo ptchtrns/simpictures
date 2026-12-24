@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
+import { isHexColor } from '@/lib/utils/isHexColor';
 import { webauthnResponseSchema } from './auth.schema';
 
 const notificationOptionSettingSchema = z.enum([
@@ -51,6 +52,16 @@ export const updateProfileSchema = z
         message: 'Only JPG and PNG files are allowed',
       })
       .nullish(),
+    removePfp: z.boolean().nullish(),
+    bannerMode: z.enum(['image', 'color']).nullish(),
+    // Stored in the same column as an image key, so anything but a color would
+    // be taken for the key of someone's banner.
+    bannerColor: z
+      .string()
+      .refine(isHexColor, {
+        message: 'Banner color must be a 6 or 8 digit hex color',
+      })
+      .nullish(),
     bannerCrop: cropSchema
       .refine((crop) => Math.abs(crop.width / crop.height - 5 / 2) < 0.01, {
         message: 'Crop ratio is not allowed.',
@@ -67,6 +78,13 @@ export const updateProfileSchema = z
     cancelBannerUpload: z.boolean().nullish(),
   })
   .superRefine((data, ctx) => {
+    if (data.bannerMode === 'color' && !data.bannerColor) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Banner color is required',
+        path: ['bannerColor'],
+      });
+    }
     if (!!data.bannerCrop !== !!data.bannerMimeType) {
       ctx.addIssue({
         code: 'custom',
@@ -83,11 +101,7 @@ export const updateProfileSchema = z
     }
   });
 
-export type UpdateProfilePayload = z.infer<typeof updateProfileSchema> & {
-  removePfp?: boolean;
-  bannerMode?: 'image' | 'color';
-  bannerColor?: string;
-};
+export type UpdateProfilePayload = z.infer<typeof updateProfileSchema>;
 
 export const changePasswordSchema = z.object({
   oldPassword: z

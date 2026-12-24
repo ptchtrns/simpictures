@@ -4,7 +4,10 @@ import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
-import { checkQueueAccess } from '@/services/submissions/screeningAccess';
+import {
+  checkQueueAccess,
+  checkVoteAccess,
+} from '@/services/submissions/screeningAccess';
 import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
 import type { ScreeningMetadataPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -12,6 +15,7 @@ import {
   selectPictureById,
   updatePictureSkipped,
   insertPictureScreening,
+  selectPriorVotes,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -39,6 +43,10 @@ export default async function escalateSubmission(
   // custom-fields queue before a decision can be taken.
   if (queue.hasCustomFields)
     return err({ reason: 'CustomFieldsUnresolved' as const });
+
+  const priorVotes = await selectPriorVotes(picture);
+  const [voteError] = checkVoteAccess(pictureObject, priorVotes, user);
+  if (voteError) return err(voteError);
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 

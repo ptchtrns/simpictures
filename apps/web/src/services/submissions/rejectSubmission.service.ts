@@ -8,7 +8,10 @@ import {
   CUSTOM_REJECTION_REASON_ID,
 } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
-import { checkQueueAccess } from '@/services/submissions/screeningAccess';
+import {
+  checkQueueAccess,
+  checkVoteAccess,
+} from '@/services/submissions/screeningAccess';
 import { getConfig } from '@/lib/config';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import type { RejectSubmissionPayload } from '@/schemas/pictureScreener.schema';
@@ -18,7 +21,7 @@ import {
   updatePictureRejected,
   updatePictureSkipped,
   insertPictureScreening,
-  selectPriorAcceptRejectScreenings,
+  selectPriorVotes,
   updateRejectScreeningsIgnored,
 } from '@/db/queries/pictures';
 import {
@@ -60,6 +63,13 @@ export default async function rejectSubmission(
     if (accessError) return err(accessError);
     ({ isEscalated, hasCustomFields } = queue);
   }
+
+  const priorVotes = await selectPriorVotes(picture);
+  if (!forced) {
+    const [voteError] = checkVoteAccess(pictureObject, priorVotes, user);
+    if (voteError) return err(voteError);
+  }
+
   // checkQueueAccess already limits escalated pictures to senior screeners.
   // Outside an escalation both rejections stand on their own, and neither
   // screener may overrule the other's reasoning. A forcing admin may.
@@ -69,13 +79,11 @@ export default async function rejectSubmission(
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
-  const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
-
   // Escalated pictures already went through a disagreement, and custom-field
   // pictures don't need a second opinion to reject — a bad picture is bad
   // regardless of whether its aircraft/airline text is resolved.
   if (!isEscalated && !hasCustomFields && !forced) {
-    const lastDecision = priorDecisions[priorDecisions.length - 1];
+    const lastDecision = priorVotes[priorVotes.length - 1];
 
     if (!lastDecision) {
       await insertPictureScreening(
@@ -156,7 +164,7 @@ export default async function rejectSubmission(
    * form are still honoured.
    */
   // Votes from before an acceptance were already overruled by it
-  const priorRejects = priorDecisions.filter(
+  const priorRejects = priorVotes.filter(
     (decision) =>
       !revokesAcceptance &&
       decision.action === 'reject' &&

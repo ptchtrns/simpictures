@@ -16,21 +16,69 @@ data "aws_iam_policy_document" "lambda_assume" {
 # --- shared policies -----------------------------------------------------------
 
 # Every function reads its config from SSM at runtime instead of env vars.
+# Plain parameters are shared, secrets are granted per function below.
 data "aws_iam_policy_document" "ssm_parameter_read" {
   statement {
     actions   = ["ssm:GetParameter"]
-    resources = ["arn:aws:ssm:${local.region}:${local.account_id}:parameter/*"]
+    resources = [for parameter in aws_ssm_parameter.this : parameter.arn]
   }
 
   statement {
     actions   = ["kms:Decrypt"]
     resources = ["arn:aws:kms:${local.region}:${local.account_id}:key/*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.${local.region}.amazonaws.com"]
+    }
   }
 }
 
 resource "aws_iam_policy" "ssm_parameter_read" {
   name   = "allow-ssm-parameter-read"
   policy = data.aws_iam_policy_document.ssm_parameter_read.json
+
+  # A function must never be left without access to its secrets mid-apply
+  depends_on = [aws_iam_role_policy.lambda_secrets]
+}
+
+# SecureStrings each function decrypts, see ssm.tf.
+locals {
+  lambda_secrets = {
+    image_process = {
+      role    = aws_iam_role.image_process.name
+      secrets = ["INGEST_KEY"]
+    }
+    gdpr_export = {
+      role    = aws_iam_role.gdpr_export.name
+      secrets = ["DATABASE_URL", "INGEST_KEY"]
+    }
+    maintenance = {
+      role    = aws_iam_role.maintenance.name
+      secrets = ["DATABASE_URL"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "lambda_secrets" {
+  for_each = local.lambda_secrets
+
+  statement {
+    actions = ["ssm:GetParameter"]
+    resources = [
+      for name in each.value.secrets :
+      "arn:aws:ssm:${local.region}:${local.account_id}:parameter/simpictures/${name}"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "lambda_secrets" {
+  for_each = local.lambda_secrets
+
+  name   = "ssm-secrets-read"
+  role   = each.value.role
+  policy = data.aws_iam_policy_document.lambda_secrets[each.key].json
 }
 
 # Per-function logging policies. The console-generated names are AWS's, kept
@@ -69,8 +117,22 @@ resource "aws_iam_policy" "lambda_logs" {
 
 data "aws_iam_policy_document" "image_process" {
   statement {
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["arn:aws:s3:::simpictures-*/*"]
+    actions   = ["s3:GetObject", "s3:DeleteObject"]
+    resources = ["${aws_s3_bucket.this["uploads"].arn}/*"]
+  }
+
+  statement {
+    actions = ["s3:PutObject"]
+    resources = [
+      "${aws_s3_bucket.this["processed"].arn}/*",
+      "${aws_s3_bucket.this["cdn"].arn}/*",
+    ]
+  }
+
+  # Watermarking rewrites the published file in place
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.this["cdn"].arn}/*"]
   }
 
   statement {
@@ -80,7 +142,7 @@ data "aws_iam_policy_document" "image_process" {
 
   statement {
     actions   = ["cloudfront:CreateInvalidation"]
-    resources = ["*"]
+    resources = [aws_cloudfront_distribution.cdn.arn]
   }
 }
 
@@ -150,17 +212,10 @@ data "aws_iam_policy_document" "gdpr_export" {
     resources = ["${aws_s3_bucket.this["gdpr_exports"].arn}/*"]
   }
 
-  # simpictures-media, -pfp and -banner no longer exist; kept verbatim so the
-  # import is a no-op. Drop them in a follow-up.
   statement {
-    sid     = "ReadSourceBuckets"
-    actions = ["s3:GetObject"]
-    resources = [
-      "arn:aws:s3:::simpictures-media/*",
-      "arn:aws:s3:::simpictures-pfp/*",
-      "arn:aws:s3:::simpictures-banner/*",
-      "${aws_s3_bucket.this["processed"].arn}/*",
-    ]
+    sid       = "ReadSourceBuckets"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.this["processed"].arn}/*"]
   }
 }
 
