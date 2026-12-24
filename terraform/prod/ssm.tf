@@ -2,16 +2,17 @@
 # DISCORD_TOKEN_PRODUCTION, DISCORD_BOT_API_KEY) stay out of Terraform on
 # purpose: managing them would copy the plaintext into state.
 #
-# The ECS task definition (secrets) and the Lambdas (SSM at runtime) read
-# these by name, so the names are the contract:
+# The ECS task definition (secrets), the Lambdas (SSM at runtime) and the
+# db-migrate workflow read these by name, so the names are the contract:
 #   image-process  INGEST_KEY, CLOUDFRONT_CDN_DISTRIBUTION_ID, WEBSITE_BASE_URL_*
 #   gdpr-export    INGEST_KEY, DATABASE_URL, WEBSITE_BASE_URL_*
 #   maintenance    DATABASE_URL, DB_BACKUP_BUCKET
 #   discord-bot    see local.discord_bot_ssm_secrets in ecs.tf
+#   db-migrate     DATABASE_URL
 # A Lambda can only decrypt the secrets listed in local.lambda_secrets.
 #
-# Copies elsewhere that must match: INGEST_KEY and DISCORD_BOT_API_KEY in
-# Vercel, DATABASE_URL in Vercel and the GitHub secret used by db-migrate.yml.
+# Copies in Vercel that must match: INGEST_KEY, DISCORD_BOT_API_KEY and
+# DATABASE_URL.
 
 locals {
   ssm_parameters = {
