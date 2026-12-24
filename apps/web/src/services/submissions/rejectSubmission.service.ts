@@ -12,7 +12,6 @@ import {
   checkQueueAccess,
   checkVoteAccess,
 } from '@/services/submissions/screeningAccess';
-import { getConfig } from '@/lib/config';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import type { RejectSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -29,14 +28,12 @@ import {
   incrementUserRejectedPhotosCount,
   decrementUserAcceptedPhotosCount,
 } from '@/db/queries/users';
+import { DISCORD_INVITE_URL } from '@/lib/constants/links';
 
 export default async function rejectSubmission(
   payload: RejectSubmissionPayload,
   user: SessionUserRow,
 ) {
-  const [configError, config] = getConfig();
-  if (configError) return err({ reason: 'Config' as const });
-
   const { picture, rejectionReasons, screenerNotes } = payload;
   // The text only means anything next to its marker, so a leftover from a
   // screener who ticked 'custom' and then unticked it is dropped here.
@@ -214,7 +211,7 @@ export default async function rejectSubmission(
     picture: { storageVersion: 2, image: pictureObject.image },
     email: {
       rejectionReasons: reasonLabels,
-      discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
+      discordInviteUrl: DISCORD_INVITE_URL,
     },
   });
 

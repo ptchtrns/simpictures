@@ -9,7 +9,6 @@ import {
   checkVoteAccess,
 } from '@/services/submissions/screeningAccess';
 import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
-import { getConfig } from '@/lib/config';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import type { ScreeningMetadataPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -26,14 +25,12 @@ import {
   decrementUserRejectedPhotosCount,
 } from '@/db/queries/users';
 import { updateOpenRejectionAppealsResolved } from '@/db/queries/reports';
+import { DISCORD_INVITE_URL } from '@/lib/constants/links';
 
 export default async function acceptSubmission(
   payload: ScreeningMetadataPayload,
   user: SessionUserRow,
 ) {
-  const [configError, config] = getConfig();
-  if (configError) return err({ reason: 'Config' as const });
-
   const { picture, screenerNotes } = payload;
   /*
    * A forced accept is final at once, whichever queue the picture is in, and
@@ -187,7 +184,7 @@ export default async function acceptSubmission(
     link: `/picture/${picture}`,
     picture: { storageVersion: 2, image: pictureObject.image },
     email: {
-      discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
+      discordInviteUrl: DISCORD_INVITE_URL,
     },
   });
 

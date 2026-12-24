@@ -20,8 +20,12 @@ import {
   faTrello,
 } from '@fortawesome/free-brands-svg-icons';
 import Separator from '@/components/common/Separator';
-import { GITHUB_NEW_ISSUE_URL, GITHUB_REPO_URL } from '@/lib/constants/github';
 import { ReactNode } from 'react';
+import {
+  GITHUB_NEW_ISSUE_URL,
+  GITHUB_REPO_URL,
+  TRELLO_ROADMAP_URL,
+} from '@/lib/constants/links';
 
 const AboutLayout = ({ children }: { children: ReactNode }) => {
   return (
@@ -79,7 +83,7 @@ const AboutLayout = ({ children }: { children: ReactNode }) => {
           />
           <SidebarLink
             icon={faTrello}
-            href={process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? ''}
+            href={TRELLO_ROADMAP_URL}
             text="Roadmap"
             isExternal={true}
           />

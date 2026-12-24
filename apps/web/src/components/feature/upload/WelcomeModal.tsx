@@ -4,6 +4,7 @@ import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import Modal from '@/components/common/Modal';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Button } from '@/components/common/Button';
+import { DISCORD_INVITE_URL } from '@/lib/constants/links';
 
 const WelcomeModal = ({
   isOpen,
@@ -49,10 +50,7 @@ const WelcomeModal = ({
               If you have any questions about certain photos or want to connect
               with other community members, make sure to join{' '}
               <strong>
-                <ThemedLink
-                  href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
-                  withIcon
-                >
+                <ThemedLink href={DISCORD_INVITE_URL} withIcon>
                   SimPictures Official Discord Server
                 </ThemedLink>
               </strong>

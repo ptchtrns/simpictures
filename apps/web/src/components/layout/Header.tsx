@@ -69,8 +69,12 @@ import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 import BlockElement from '@/components/common/BlockElement';
-import { GITHUB_NEW_ISSUE_URL, GITHUB_REPO_URL } from '@/lib/constants/github';
 import { dataMenuLinks } from './dataMenuLinks';
+import {
+  GITHUB_NEW_ISSUE_URL,
+  GITHUB_REPO_URL,
+  TRELLO_ROADMAP_URL,
+} from '@/lib/constants/links';
 
 /*
 This component contains header displayed on desktop
@@ -91,10 +95,9 @@ const aboutMenuDocsLinks = [
   { href: '/docs/api', icon: faCode, text: 'Public API' },
 ];
 
-// Entries with an unset URL env var are left out
 const aboutMenuExternalLinks = [
   {
-    href: process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? '',
+    href: TRELLO_ROADMAP_URL,
     icon: faTrello,
     text: 'Roadmap',
     external: true,
@@ -111,7 +114,7 @@ const aboutMenuExternalLinks = [
     text: 'GitHub',
     external: true,
   },
-].filter((link) => link.href);
+];
 
 const Header = () => {
   const router = useRouter();
@@ -308,7 +311,7 @@ const Header = () => {
                 {aboutMenuDocsLinks.map((link) => (
                   <DropdownMenuLinkOption key={link.href} {...link} />
                 ))}
-                {aboutMenuExternalLinks.length > 0 && <DropdownMenuSeparator />}
+                <DropdownMenuSeparator />
                 {aboutMenuExternalLinks.map((link) => (
                   <DropdownMenuLinkOption key={link.href} {...link} />
                 ))}

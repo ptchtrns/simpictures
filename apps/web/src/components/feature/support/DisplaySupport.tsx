@@ -27,9 +27,15 @@ import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import SimPicturesLogo from '@/components/layout/Logo';
-import { GITHUB_NEW_ISSUE_URL, GITHUB_REPO_URL } from '@/lib/constants/github';
 import { SupportStats, SupportStatsSkeleton } from './SupportStats';
 import SupportSupporters from './SupportSupporters';
+import {
+  DISCORD_INVITE_URL,
+  GITHUB_NEW_ISSUE_URL,
+  GITHUB_REPO_URL,
+  PATREON_URL,
+  TRELLO_ROADMAP_URL,
+} from '@/lib/constants/links';
 
 const assurances = [
   'Run by volunteers, funded by supporters',
@@ -179,10 +185,6 @@ const ContributeCard = ({
 );
 
 const DisplaySupport = () => {
-  const patreonUrl = process.env.NEXT_PUBLIC_PATREON_URL ?? '';
-  const discordUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
-  const roadmapUrl = process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL;
-
   return (
     <div className="max-w-250 mx-auto flex flex-col gap-20">
       {/* Hero and numbers read as one block, so the gap between them is smaller */}
@@ -199,7 +201,7 @@ const DisplaySupport = () => {
           <div className="flex flex-wrap justify-center gap-3 mb-8">
             <Button
               icon={faPatreon}
-              href={patreonUrl}
+              href={PATREON_URL}
               isExternal
               variant="patreon"
               text="Become a supporter"
@@ -284,7 +286,7 @@ const DisplaySupport = () => {
               </ul>
               <Button
                 icon={faPatreon}
-                href={`${patreonUrl}/membership`}
+                href={`${PATREON_URL}/membership`}
                 isExternal
                 variant={tier.highlight ? 'patreon' : 'neutral'}
                 text={`Join as ${tier.name}`}
@@ -332,7 +334,7 @@ const DisplaySupport = () => {
           </p>
           <Button
             icon={faPatreon}
-            href={patreonUrl}
+            href={PATREON_URL}
             isExternal
             variant="patreon"
             text="Support SimPictures on Patreon"
@@ -354,21 +356,19 @@ const DisplaySupport = () => {
           >
             <Button icon={faUpload} href="/upload" text="Upload a picture" />
           </ContributeCard>
-          {discordUrl && (
-            <ContributeCard
+          <ContributeCard
+            icon={faDiscord}
+            title="Join the community"
+            text="Meet other virtual aviators and photographers, share your shots and get feedback on them."
+          >
+            <Button
               icon={faDiscord}
-              title="Join the community"
-              text="Meet other virtual aviators and photographers, share your shots and get feedback on them."
-            >
-              <Button
-                icon={faDiscord}
-                href={discordUrl}
-                isExternal
-                variant="discord"
-                text="Join our Discord"
-              />
-            </ContributeCard>
-          )}
+              href={DISCORD_INVITE_URL}
+              isExternal
+              variant="discord"
+              text="Join our Discord"
+            />
+          </ContributeCard>
           <ContributeCard
             icon={faCommentDots}
             title="Share feedback"
@@ -380,14 +380,12 @@ const DisplaySupport = () => {
               isExternal
               text="Open an issue"
             />
-            {roadmapUrl && (
-              <Button
-                icon={faTrello}
-                href={roadmapUrl}
-                isExternal
-                text="View roadmap"
-              />
-            )}
+            <Button
+              icon={faTrello}
+              href={TRELLO_ROADMAP_URL}
+              isExternal
+              text="View roadmap"
+            />
           </ContributeCard>
           <ContributeCard
             icon={faGithub}

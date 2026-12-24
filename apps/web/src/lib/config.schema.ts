@@ -41,14 +41,7 @@ const baseSchema = z.object({
   APP_ENV: z.string().min(1),
   NEXT_PUBLIC_BASE_URL: z.string().min(1),
   NEXT_PUBLIC_CDN_BASE_URL: z.string().min(1),
-  NEXT_PUBLIC_DISCORD_INVITE_URL: z.string().min(1),
   NEXT_PUBLIC_DISCORD_CLIENT_ID: integrationKey,
-  NEXT_PUBLIC_INSTAGRAM_URL: z.string().min(1),
-  NEXT_PUBLIC_FACEBOOK_URL: z.string().min(1),
-  NEXT_PUBLIC_BLUESKY_URL: z.string().min(1),
-  NEXT_PUBLIC_YOUTUBE_URL: z.string().min(1),
-  NEXT_PUBLIC_PATREON_URL: z.string().min(1),
-  NEXT_PUBLIC_TRELLO_ROADMAP_URL: z.string().min(1),
 });
 
 type ConfigKey = keyof z.infer<typeof baseSchema>;
@@ -169,13 +162,6 @@ const devDefaults: Record<string, string> = {
   APP_ENV: 'development',
   NEXT_PUBLIC_BASE_URL: 'http://localhost:3000',
   NEXT_PUBLIC_CDN_BASE_URL: 'http://localhost:4566/simpictures-cdn',
-  NEXT_PUBLIC_DISCORD_INVITE_URL: 'https://discord.gg/s2AkCsBPj3',
-  NEXT_PUBLIC_INSTAGRAM_URL: 'https://www.instagram.com/simpictures_official/',
-  NEXT_PUBLIC_FACEBOOK_URL: 'https://www.facebook.com/',
-  NEXT_PUBLIC_BLUESKY_URL: 'https://bsky.app/profile/simpictures.com',
-  NEXT_PUBLIC_YOUTUBE_URL: 'https://www.youtube.com/',
-  NEXT_PUBLIC_PATREON_URL: 'https://www.patreon.com/',
-  NEXT_PUBLIC_TRELLO_ROADMAP_URL: 'https://trello.com/',
 };
 
 function withDevDefaults(raw: unknown) {
