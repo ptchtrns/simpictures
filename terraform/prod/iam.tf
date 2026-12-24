@@ -36,8 +36,8 @@ resource "aws_iam_role" "deploy" {
   assume_role_policy = data.aws_iam_policy_document.deploy_assume.json
 }
 
-# Exactly what the deploy-*.yml workflows need: push an image, swap the Lambda
-# code, register a task definition and roll the service.
+# Exactly what the workflows need: push an image, swap the Lambda code, register
+# a task definition, roll the service, back up and migrate the database.
 data "aws_iam_policy_document" "deploy" {
   statement {
     sid = "Lambda"
@@ -57,6 +57,25 @@ data "aws_iam_policy_document" "deploy" {
     sid       = "MaintenanceInvoke"
     actions   = ["lambda:InvokeFunction"]
     resources = [aws_lambda_function.maintenance.arn]
+  }
+
+  # db-migrate.yml connects to Postgres from the runner
+  statement {
+    sid       = "MigrationSecretRead"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${local.region}:${local.account_id}:parameter/simpictures/DATABASE_URL"]
+  }
+
+  statement {
+    sid       = "MigrationSecretDecrypt"
+    actions   = ["kms:Decrypt"]
+    resources = ["arn:aws:kms:${local.region}:${local.account_id}:key/*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.${local.region}.amazonaws.com"]
+    }
   }
 
   statement {

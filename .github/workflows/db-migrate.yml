@@ -50,6 +50,12 @@ jobs:
 
       - name: Run database migration
         working-directory: packages/db
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: pnpm db:migrate
+        run: |
+          DATABASE_URL=$(aws ssm get-parameter \
+            --name /simpictures/DATABASE_URL \
+            --with-decryption \
+            --query Parameter.Value \
+            --output text)
+          echo "::add-mask::$DATABASE_URL"
+          export DATABASE_URL
+          pnpm db:migrate
