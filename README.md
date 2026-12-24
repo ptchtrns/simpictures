@@ -199,3 +199,18 @@ like `QueueDoesNotExist`. Postgres survives either way.
 
 What MiniStack contains, and why Lambdas run as host dev servers, is commented
 in [terraform/local/main.tf](terraform/local/main.tf).
+
+## License
+
+SimPictures is source-available under the
+[PolyForm Noncommercial License 1.0.0 with an additional condition](LICENSE.md).
+In short, the license text decides:
+
+- You can use, change and share the code for noncommercial purposes.
+- Services based on it must show a visible "Based on SimPictures" credit that
+  links to https://www.simpictures.com.
+- Commercial use needs separate written permission, contact
+  [legal@simpictures.com](mailto:legal@simpictures.com).
+- The SimPictures name, logo and members' pictures are not covered.
+
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
