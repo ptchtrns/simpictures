@@ -27,6 +27,7 @@ import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import SimPicturesLogo from '@/components/layout/Logo';
+import { GITHUB_NEW_ISSUE_URL, GITHUB_REPO_URL } from '@/lib/constants/github';
 import { SupportStats, SupportStatsSkeleton } from './SupportStats';
 import SupportSupporters from './SupportSupporters';
 
@@ -180,8 +181,6 @@ const ContributeCard = ({
 const DisplaySupport = () => {
   const patreonUrl = process.env.NEXT_PUBLIC_PATREON_URL ?? '';
   const discordUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
-  const githubUrl = process.env.NEXT_PUBLIC_GITHUB_URL;
-  const feedbackUrl = process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL;
   const roadmapUrl = process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL;
 
   return (
@@ -375,14 +374,12 @@ const DisplaySupport = () => {
             title="Share feedback"
             text="Suggest features, report bugs or follow what is being worked on next."
           >
-            {feedbackUrl && (
-              <Button
-                icon={faCommentDots}
-                href={feedbackUrl}
-                isExternal
-                text="Send feedback"
-              />
-            )}
+            <Button
+              icon={faCommentDots}
+              href={GITHUB_NEW_ISSUE_URL}
+              isExternal
+              text="Open an issue"
+            />
             {roadmapUrl && (
               <Button
                 icon={faTrello}
@@ -395,19 +392,13 @@ const DisplaySupport = () => {
           <ContributeCard
             icon={faGithub}
             title="Contribute code"
-            text={
-              githubUrl
-                ? 'SimPictures is open source. Pull requests and issues are welcome.'
-                : 'SimPictures is going open source. The repository will be published on GitHub soon.'
-            }
+            text="The SimPictures source code is public on GitHub. Pull requests and issues are welcome."
           >
             <Button
               icon={faGithub}
-              href={githubUrl || undefined}
+              href={GITHUB_REPO_URL}
               isExternal
-              disabled={!githubUrl}
-              text={githubUrl ? 'View on GitHub' : 'Coming soon'}
-              className="has-[:disabled]:opacity-50 has-[:disabled]:hover:bg-sp-gray-600 [&_button:disabled]:cursor-not-allowed"
+              text="View on GitHub"
             />
           </ContributeCard>
         </div>

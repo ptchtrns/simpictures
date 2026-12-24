@@ -37,7 +37,7 @@ import {
   faHandHoldingHeart,
 } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faRegularBell } from '@fortawesome/free-regular-svg-icons';
-import { faTrello } from '@fortawesome/free-brands-svg-icons';
+import { faGithub, faTrello } from '@fortawesome/free-brands-svg-icons';
 import {
   RoundedButton,
   RoundedButtonLink,
@@ -69,6 +69,7 @@ import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 import BlockElement from '@/components/common/BlockElement';
+import { GITHUB_NEW_ISSUE_URL, GITHUB_REPO_URL } from '@/lib/constants/github';
 import { dataMenuLinks } from './dataMenuLinks';
 
 /*
@@ -99,9 +100,15 @@ const aboutMenuExternalLinks = [
     external: true,
   },
   {
-    href: process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? '',
+    href: GITHUB_NEW_ISSUE_URL,
     icon: faCommentDots,
     text: 'Feedback',
+    external: true,
+  },
+  {
+    href: GITHUB_REPO_URL,
+    icon: faGithub,
+    text: 'GitHub',
     external: true,
   },
 ].filter((link) => link.href);

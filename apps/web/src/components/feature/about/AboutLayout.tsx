@@ -14,8 +14,13 @@ import {
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 import { SidebarLink } from '@/components/feature/sidebar/SidebarButtons';
-import { faPatreon, faTrello } from '@fortawesome/free-brands-svg-icons';
+import {
+  faGithub,
+  faPatreon,
+  faTrello,
+} from '@fortawesome/free-brands-svg-icons';
 import Separator from '@/components/common/Separator';
+import { GITHUB_NEW_ISSUE_URL, GITHUB_REPO_URL } from '@/lib/constants/github';
 import { ReactNode } from 'react';
 
 const AboutLayout = ({ children }: { children: ReactNode }) => {
@@ -80,8 +85,14 @@ const AboutLayout = ({ children }: { children: ReactNode }) => {
           />
           <SidebarLink
             icon={faCommentDots}
-            href={process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? ''}
+            href={GITHUB_NEW_ISSUE_URL}
             text="Feedback"
+            isExternal={true}
+          />
+          <SidebarLink
+            icon={faGithub}
+            href={GITHUB_REPO_URL}
+            text="GitHub"
             isExternal={true}
           />
         </SidebarMenu>
