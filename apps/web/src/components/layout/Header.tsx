@@ -37,7 +37,7 @@ import {
   faHandHoldingHeart,
 } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faRegularBell } from '@fortawesome/free-regular-svg-icons';
-import { faTrello } from '@fortawesome/free-brands-svg-icons';
+import { faGithub, faTrello } from '@fortawesome/free-brands-svg-icons';
 import {
   RoundedButton,
   RoundedButtonLink,
@@ -70,6 +70,11 @@ import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 import BlockElement from '@/components/common/BlockElement';
 import { dataMenuLinks } from './dataMenuLinks';
+import {
+  GITHUB_NEW_ISSUE_URL,
+  GITHUB_REPO_URL,
+  TRELLO_ROADMAP_URL,
+} from '@/lib/constants/links';
 
 /*
 This component contains header displayed on desktop
@@ -90,21 +95,26 @@ const aboutMenuDocsLinks = [
   { href: '/docs/api', icon: faCode, text: 'Public API' },
 ];
 
-// Entries with an unset URL env var are left out
 const aboutMenuExternalLinks = [
   {
-    href: process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? '',
+    href: TRELLO_ROADMAP_URL,
     icon: faTrello,
     text: 'Roadmap',
     external: true,
   },
   {
-    href: process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? '',
+    href: GITHUB_NEW_ISSUE_URL,
     icon: faCommentDots,
     text: 'Feedback',
     external: true,
   },
-].filter((link) => link.href);
+  {
+    href: GITHUB_REPO_URL,
+    icon: faGithub,
+    text: 'GitHub',
+    external: true,
+  },
+];
 
 const Header = () => {
   const router = useRouter();
@@ -301,7 +311,7 @@ const Header = () => {
                 {aboutMenuDocsLinks.map((link) => (
                   <DropdownMenuLinkOption key={link.href} {...link} />
                 ))}
-                {aboutMenuExternalLinks.length > 0 && <DropdownMenuSeparator />}
+                <DropdownMenuSeparator />
                 {aboutMenuExternalLinks.map((link) => (
                   <DropdownMenuLinkOption key={link.href} {...link} />
                 ))}

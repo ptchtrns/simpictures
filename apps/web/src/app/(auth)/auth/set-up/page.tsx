@@ -5,15 +5,14 @@ import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Button } from '@/components/common/Button';
-import { getConfig } from '@/lib/config';
 import { USER_ROLE } from '@simpictures/shared';
+import { DISCORD_INVITE_URL } from '@/lib/constants/links';
 
 export const metadata: Metadata = {
   title: 'Set up your account',
 };
 
 const SetUp = async () => {
-  const [configError, config] = getConfig();
   const user = await getSessionUser();
 
   if (!user) {
@@ -38,11 +37,7 @@ const SetUp = async () => {
       <p className="mb-8">
         Hang out with the community in our{' '}
         <b>
-          <ThemedLink
-            href={configError ? '' : config.NEXT_PUBLIC_DISCORD_INVITE_URL}
-            isExternal
-            withIcon
-          >
+          <ThemedLink href={DISCORD_INVITE_URL} isExternal withIcon>
             Discord server
           </ThemedLink>
         </b>

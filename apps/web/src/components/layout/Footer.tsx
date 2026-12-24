@@ -2,6 +2,11 @@ import SimPicturesLogo from '@/components/layout/Logo';
 import SocialMedia from '@/components/layout/SocialMedia';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import {
+  GITHUB_NEW_ISSUE_URL,
+  GITHUB_REPO_URL,
+  TRELLO_ROADMAP_URL,
+} from '@/lib/constants/links';
 
 async function getCurrentYear() {
   'use cache';
@@ -70,7 +75,7 @@ const Footer = () => {
               Support the project
             </Link>
             <Link
-              href={process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? ''}
+              href={TRELLO_ROADMAP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="py-0.75 hover:text-sp-blue-400"
@@ -78,12 +83,20 @@ const Footer = () => {
               Roadmap
             </Link>
             <Link
-              href={process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? ''}
+              href={GITHUB_NEW_ISSUE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="py-0.75 hover:text-sp-blue-400"
             >
               Feedback
+            </Link>
+            <Link
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-0.75 hover:text-sp-blue-400"
+            >
+              GitHub
             </Link>
           </div>
         </div>

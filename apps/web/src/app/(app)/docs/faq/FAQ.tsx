@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from '@/components/common/Accordion';
 import { ThemedLink } from '@/components/common/ThemedLink';
+import { DISCORD_INVITE_URL } from '@/lib/constants/links';
 
 type FaqEntry = {
   id: string;
@@ -216,10 +217,7 @@ const legalAndSupportFaqEntries: FaqEntry[] = [
           support@simpictures.com
         </ThemedLink>{' '}
         or create a ticket on{' '}
-        <ThemedLink
-          isExternal
-          href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
-        >
+        <ThemedLink isExternal href={DISCORD_INVITE_URL}>
           Discord server
         </ThemedLink>
         .
