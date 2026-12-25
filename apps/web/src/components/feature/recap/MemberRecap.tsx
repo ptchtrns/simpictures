@@ -13,6 +13,7 @@ import type { MemberFirstRow, RecapEntryKind } from '@/db/queries/recap';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import { formatCount, formatNumber } from '@/lib/utils/entryFormat';
 import getCountryName from '@/lib/utils/getCountryName';
+import { aroundEarth, placeOf } from '@/lib/utils/recapText';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import {
   getMemberRecap,
@@ -29,21 +30,10 @@ import {
   RecapPanel,
   RecapPictures,
 } from './RecapBlocks';
-
-const EARTH_CIRCUMFERENCE_NM = 21639;
+import RecapShare from './RecapShare';
 
 // Names listed for each kind of first
 const MAX_FIRSTS = 8;
-
-const aroundEarth = (distance: number) => {
-  const laps = distance / EARTH_CIRCUMFERENCE_NM;
-  return laps >= 1
-    ? `${laps.toFixed(1)} times around the Earth`
-    : `${Math.round(laps * 100)}% of the way around the Earth`;
-};
-
-const placeOf = (place: number, total: number) =>
-  `#${place} of ${formatCount(total, 'contributor')}`;
 
 const monthName = (month: number) =>
   new Date(Date.UTC(2000, month - 1)).toLocaleString('en-US', {
@@ -240,6 +230,7 @@ const MemberRecap = async ({ year }: { year: number }) => {
         icon={faPlaneUp}
         title={<h2 className={heroTitle}>Your {year}</h2>}
         text={user.username}
+        action={<RecapShare year={year} />}
       >
         <HeroStats>
           <HeroStat

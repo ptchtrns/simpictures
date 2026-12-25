@@ -8,7 +8,7 @@ import MemberRecapPrompt, {
   OwnYearButton,
 } from '@/components/feature/recap/MemberRecapPrompt';
 import MemberRecapSkeleton from '@/components/feature/recap/MemberRecapSkeleton';
-import { RECAP_YEARS, recapPath } from '@/lib/constants/recap';
+import { findRecapYear, RECAP_YEARS, recapPath } from '@/lib/constants/recap';
 import { formatCount } from '@/lib/utils/entryFormat';
 import { featuredImage } from '@/lib/utils/featuredImage';
 import { pageMetadata } from '@/lib/utils/pageMetadata';
@@ -16,14 +16,11 @@ import { getCommunityRecap } from '@/services/recap.service';
 
 type Props = { params: Promise<{ year: string }> };
 
-const findYear = (param: string) =>
-  RECAP_YEARS.find((year) => String(year) === param);
-
 export const generateStaticParams = () =>
   RECAP_YEARS.map((year) => ({ year: String(year) }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const year = findYear((await params).year);
+  const year = findRecapYear((await params).year);
   if (!year) return { title: 'Recap not found' };
 
   const { totals, pictures } = await getCommunityRecap(year);
@@ -36,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const Page = async ({ params }: Props) => {
-  const year = findYear((await params).year);
+  const year = findRecapYear((await params).year);
   if (!year) notFound();
 
   return (
