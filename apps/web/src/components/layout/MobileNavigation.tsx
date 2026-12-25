@@ -2,21 +2,18 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { MouseEvent, useContext, useEffect, useRef, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
-  faMagnifyingGlass,
   faRightFromBracket,
   faGear,
-  faPlus,
   faHammer,
   faRightToBracket,
   faBell,
   faMoon,
   faChevronLeft,
-  faCircleHalfStroke,
-  faLightbulb,
   faEllipsis,
   faNewspaper,
   faCircleQuestion,
@@ -30,7 +27,7 @@ import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
 import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
-import { GlobalLoadingContext } from './GlobalLoadingWrapper';
+import useSignOut from '@/lib/hooks/useSignOut';
 import SimPicturesLogo from './Logo';
 import {
   DropdownMenu,
@@ -38,12 +35,14 @@ import {
   DropdownMenuContent,
   DropdownMenuLinkItem,
   DropdownMenuLinkOption,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/common/Dropdown';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import { cn } from '@/lib/utils/cn';
 import { dataMenuLinks } from './dataMenuLinks';
+import { mobileTabs, type MobileTabId } from './mobileTabs';
+import { themeOptions } from './themeOptions';
+import UserMenuProfile from './UserMenuProfile';
 
 const itemClasses =
   'flex-1 h-full flex flex-col items-center justify-center gap-1.5 text-xs leading-none focus-visible:ring-inset focus-visible:ring-offset-0';
@@ -53,11 +52,19 @@ const itemTextClasses = (active: boolean) =>
     ? 'font-bold text-sp-gray-900 dark:text-sp-gray-200'
     : 'text-sp-gray-500 dark:text-sp-gray-400';
 
-const themeOptions = [
-  { value: null, icon: faCircleHalfStroke, text: 'System preference' },
-  { value: 'light', icon: faLightbulb, text: 'Light' },
-  { value: 'dark', icon: faMoon, text: 'Dark' },
-] as const;
+type MenuLevel = 'main' | 'more' | 'theme' | 'data';
+
+const parentLevels: Record<Exclude<MenuLevel, 'main'>, MenuLevel> = {
+  data: 'main',
+  more: 'main',
+  theme: 'more',
+};
+
+type MenuOption = { icon: IconDefinition; text: string } & (
+  | { href: string }
+  | { opens: MenuLevel }
+  | { onClick: () => void; active?: boolean; closeOnClick?: boolean }
+);
 
 // Taller than on desktop, to be easy to tap
 const menuItemClasses = 'py-3';
@@ -71,19 +78,14 @@ const MobileNavigation = () => {
   const [mobileMenu, setMobileMenu] = useState(false);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
-  const [mobileTab, setMobileTab] = useState<
-    'home' | 'find' | 'upload' | 'menu' | null
-  >(null);
-  // Level of the open menu, Data opens from main and Theme from More
-  const [menuLevel, setMenuLevel] = useState<
-    'main' | 'more' | 'theme' | 'data'
-  >('main');
+  const [mobileTab, setMobileTab] = useState<MobileTabId | 'menu' | null>(null);
+  const [menuLevel, setMenuLevel] = useState<MenuLevel>('main');
   const { notificationCount, notificationLabel } =
     useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } =
     useContext(ThemeContext);
   const { user } = useContext(AuthContext);
-  const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
+  const signOut = useSignOut();
 
   useEffect(() => {
     const handleResize = () => {
@@ -102,27 +104,94 @@ const MobileNavigation = () => {
   }, []);
 
   useEffect(() => {
-    if (mobileMenu) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMobileTab('menu');
-    } else if (pathname.startsWith('/find')) {
-      setMobileTab('find');
-    } else if (pathname.startsWith('/upload')) {
-      setMobileTab('upload');
-    } else if (pathname === '/' || pathname === '') {
-      setMobileTab('home');
-    } else {
-      setMobileTab(null);
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileTab(
+      mobileMenu
+        ? 'menu'
+        : (mobileTabs.find((tab) => tab.isActive(pathname))?.id ?? null),
+    );
   }, [pathname, mobileMenu, setMobileTab]);
 
-  async function signOutWrapper() {
-    setGlobalLoadingWrapper(true);
-    setThemeState(null);
+  function handleTabClick(e: MouseEvent<HTMLAnchorElement>, id: MobileTabId) {
+    if (id === 'upload') {
+      e.preventDefault();
+      if (pathname.startsWith('/upload')) location.reload();
+      else router.push('/upload');
+    }
+    setMobileTab(id);
     setMobileMenu(false);
-    await fetch('/api/v1/auth/sign-out', { method: 'POST' });
-    setGlobalLoadingWrapper(false);
-    location.reload();
+  }
+
+  const menuOptions: Record<MenuLevel, MenuOption[]> = {
+    main: [
+      ...(user
+        ? [{ href: '/settings/profile', icon: faGear, text: 'Settings' }]
+        : [{ href: '/auth', icon: faRightToBracket, text: 'Log in' }]),
+      ...(user && sessionUserCanOpenModeration(user)
+        ? [{ href: '/moderation', icon: faHammer, text: 'Moderation' }]
+        : []),
+      { opens: 'data', icon: faDatabase, text: 'Data' },
+      { opens: 'more', icon: faEllipsis, text: 'More' },
+    ],
+    more: [
+      ...(user
+        ? [{ opens: 'theme' as const, icon: faMoon, text: 'Theme' }]
+        : []),
+      { href: '/blog', icon: faNewspaper, text: 'Blog' },
+      { href: '/docs', icon: faCircleQuestion, text: 'About' },
+      { href: '/support', icon: faHandHoldingHeart, text: 'Support' },
+      ...(user
+        ? [
+            {
+              onClick: signOut,
+              icon: faRightFromBracket,
+              text: 'Log out',
+            },
+          ]
+        : []),
+    ],
+    data: dataMenuLinks,
+    theme: themeOptions.map(({ value, icon, text }) => ({
+      onClick: () => setThemeState(value),
+      closeOnClick: false,
+      active: themeState === value,
+      icon,
+      text,
+    })),
+  };
+
+  function renderMenuOption(option: MenuOption) {
+    if ('href' in option) {
+      return (
+        <DropdownMenuLinkOption
+          key={option.text}
+          {...option}
+          className={menuItemClasses}
+        />
+      );
+    }
+
+    if ('opens' in option) {
+      return (
+        <DropdownMenuButtonOption
+          key={option.text}
+          onClick={() => setMenuLevel(option.opens)}
+          closeOnClick={false}
+          icon={option.icon}
+          text={option.text}
+          submenu
+          className={menuItemClasses}
+        />
+      );
+    }
+
+    return (
+      <DropdownMenuButtonOption
+        key={option.text}
+        {...option}
+        className={menuItemClasses}
+      />
+    );
   }
 
   return (
@@ -136,59 +205,28 @@ const MobileNavigation = () => {
         className="fixed md:hidden inset-x-0 bottom-0 z-20 rounded-t-xl pb-[env(safe-area-inset-bottom)] backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border-t border-sp-gray-200 dark:border-sp-gray-600"
       >
         <div className="flex h-16 max-w-lg mx-auto px-2">
-          <Link
-            href="/"
-            aria-current={mobileTab === 'home' ? 'page' : undefined}
-            onClick={() => {
-              setMobileTab('home');
-              setMobileMenu(false);
-            }}
-            className={cn(itemClasses, itemTextClasses(mobileTab === 'home'))}
-          >
-            <span className="h-7 flex items-center">
-              <SimPicturesLogo height="26" width="26" />
-            </span>
-            <span>Home</span>
-          </Link>
-          <Link
-            href="/find/members"
-            aria-current={mobileTab === 'find' ? 'page' : undefined}
-            onClick={() => {
-              setMobileTab('find');
-              setMobileMenu(false);
-            }}
-            className={cn(itemClasses, itemTextClasses(mobileTab === 'find'))}
-          >
-            <span className="h-7 flex items-center">
-              <FontAwesomeIcon
-                aria-hidden="true"
-                icon={faMagnifyingGlass}
-                className="text-xl"
-              />
-            </span>
-            <span>Find</span>
-          </Link>
-          <Link
-            href="/upload/"
-            aria-current={mobileTab === 'upload' ? 'page' : undefined}
-            onClick={(e) => {
-              e.preventDefault();
-              if (pathname.startsWith('/upload')) location.reload();
-              else router.push('/upload');
-              setMobileTab('upload');
-              setMobileMenu(false);
-            }}
-            className={cn(itemClasses, itemTextClasses(mobileTab === 'upload'))}
-          >
-            <span className="h-7 flex items-center">
-              <FontAwesomeIcon
-                aria-hidden="true"
-                icon={faPlus}
-                className="text-xl"
-              />
-            </span>
-            <span>Upload</span>
-          </Link>
+          {mobileTabs.map(({ id, href, icon, text }) => (
+            <Link
+              key={id}
+              href={href}
+              aria-current={mobileTab === id ? 'page' : undefined}
+              onClick={(e) => handleTabClick(e, id)}
+              className={cn(itemClasses, itemTextClasses(mobileTab === id))}
+            >
+              <span className="h-7 flex items-center">
+                {icon ? (
+                  <FontAwesomeIcon
+                    aria-hidden="true"
+                    icon={icon}
+                    className="text-xl"
+                  />
+                ) : (
+                  <SimPicturesLogo height="26" width="26" />
+                )}
+              </span>
+              <span>{text}</span>
+            </Link>
+          ))}
           {user === undefined ? (
             <div className={cn(itemClasses, itemTextClasses(false))}>
               <SkeletonElement className="size-6.5 my-px rounded-full" />
@@ -250,168 +288,39 @@ const MobileNavigation = () => {
                 positionMethod="fixed"
                 className="md:hidden w-[calc(100vw-1.5rem)] max-w-lg animate-fade-in-up!"
               >
-                {menuLevel === 'main' && (
+                {menuLevel === 'main' && user && (
                   <>
-                    {user ? (
-                      <>
-                        <DropdownMenuLinkItem
-                          render={<Link href={'/member/' + user.username} />}
-                          className="flex gap-3 items-center w-auto -mx-1.5 -mt-1.5 px-4.5 py-3 rounded-none text-inherit dark:text-inherit"
-                        >
-                          <div className="size-10 relative rounded-full shrink-0">
-                            <Image
-                              {...generatePfpWithPreview(
-                                user.pfp,
-                                user.pfpPreviewHash,
-                                user.pfpStorageVersion,
-                                'small',
-                              )}
-                              fill
-                              alt={`${user.username}'s profile picture`}
-                              className="rounded-full"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <span className="block font-bold">
-                              {user.username}
-                            </span>
-                            <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm truncate">
-                              {user.quickBio}
-                            </span>
-                          </div>
-                        </DropdownMenuLinkItem>
-                        {/* Curves down at the ends, like the top of the mobile navigation */}
-                        <DropdownMenuSeparator className="-mx-1.5 mt-0 -mb-0.5 h-2 rounded-t-xl" />
-                        <DropdownMenuLinkItem
-                          render={<Link href="/notifications" />}
-                          className={menuItemClasses}
-                        >
-                          <FontAwesomeIcon
-                            aria-hidden="true"
-                            icon={faBell}
-                            className="text-sm"
-                          />{' '}
-                          <span className="absolute left-10">
-                            Notifications
-                            {notificationCount > 0 && (
-                              <span className="text-sp-blue-400">
-                                &nbsp;{notificationLabel}
-                              </span>
-                            )}
+                    <UserMenuProfile user={user} />
+                    <DropdownMenuLinkItem
+                      render={<Link href="/notifications" />}
+                      className={menuItemClasses}
+                    >
+                      <FontAwesomeIcon
+                        aria-hidden="true"
+                        icon={faBell}
+                        className="text-sm"
+                      />{' '}
+                      <span className="absolute left-10">
+                        Notifications
+                        {notificationCount > 0 && (
+                          <span className="text-sp-blue-400">
+                            &nbsp;{notificationLabel}
                           </span>
-                        </DropdownMenuLinkItem>
-                        <DropdownMenuLinkOption
-                          href="/settings/profile"
-                          icon={faGear}
-                          text="Settings"
-                          className={menuItemClasses}
-                        />
-                        {sessionUserCanOpenModeration(user) && (
-                          <DropdownMenuLinkOption
-                            href="/moderation"
-                            icon={faHammer}
-                            text="Moderation"
-                            className={menuItemClasses}
-                          />
                         )}
-                      </>
-                    ) : (
-                      <DropdownMenuLinkOption
-                        href="/auth"
-                        icon={faRightToBracket}
-                        text="Log in"
-                        className={menuItemClasses}
-                      />
-                    )}
-                    <DropdownMenuButtonOption
-                      onClick={() => setMenuLevel('data')}
-                      closeOnClick={false}
-                      icon={faDatabase}
-                      text="Data"
-                      submenu
-                      className={menuItemClasses}
-                    />
-                    <DropdownMenuButtonOption
-                      onClick={() => setMenuLevel('more')}
-                      closeOnClick={false}
-                      icon={faEllipsis}
-                      text="More"
-                      submenu
-                      className={menuItemClasses}
-                    />
+                      </span>
+                    </DropdownMenuLinkItem>
                   </>
                 )}
                 {menuLevel !== 'main' && (
                   <DropdownMenuButtonOption
-                    onClick={() =>
-                      setMenuLevel(menuLevel === 'theme' ? 'more' : 'main')
-                    }
+                    onClick={() => setMenuLevel(parentLevels[menuLevel])}
                     closeOnClick={false}
                     icon={faChevronLeft}
                     text="Back"
                     className={menuItemClasses}
                   />
                 )}
-                {menuLevel === 'more' && (
-                  <>
-                    {user && (
-                      <DropdownMenuButtonOption
-                        onClick={() => setMenuLevel('theme')}
-                        closeOnClick={false}
-                        icon={faMoon}
-                        text="Theme"
-                        submenu
-                        className={menuItemClasses}
-                      />
-                    )}
-                    <DropdownMenuLinkOption
-                      href="/blog"
-                      icon={faNewspaper}
-                      text="Blog"
-                      className={menuItemClasses}
-                    />
-                    <DropdownMenuLinkOption
-                      href="/docs"
-                      icon={faCircleQuestion}
-                      text="About"
-                      className={menuItemClasses}
-                    />
-                    <DropdownMenuLinkOption
-                      href="/support"
-                      icon={faHandHoldingHeart}
-                      text="Support"
-                      className={menuItemClasses}
-                    />
-                    {user && (
-                      <DropdownMenuButtonOption
-                        onClick={signOutWrapper}
-                        icon={faRightFromBracket}
-                        text="Log out"
-                        className={menuItemClasses}
-                      />
-                    )}
-                  </>
-                )}
-                {menuLevel === 'data' &&
-                  dataMenuLinks.map((link) => (
-                    <DropdownMenuLinkOption
-                      key={link.href}
-                      {...link}
-                      className={menuItemClasses}
-                    />
-                  ))}
-                {menuLevel === 'theme' &&
-                  themeOptions.map(({ value, icon, text }) => (
-                    <DropdownMenuButtonOption
-                      key={text}
-                      onClick={() => setThemeState(value)}
-                      closeOnClick={false}
-                      icon={icon}
-                      text={text}
-                      active={themeState === value}
-                      className={menuItemClasses}
-                    />
-                  ))}
+                {menuOptions[menuLevel].map(renderMenuOption)}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

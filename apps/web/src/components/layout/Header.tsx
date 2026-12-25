@@ -22,8 +22,6 @@ import {
   faBell,
   faMoon,
   faChevronLeft,
-  faCircleHalfStroke,
-  faLightbulb,
   faEye,
   faChevronDown,
   faCloud,
@@ -46,7 +44,6 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuLinkItem,
   DropdownMenuLinkOption,
   DropdownMenuButtonOption,
   DropdownMenuSeparator,
@@ -66,10 +63,12 @@ import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
 import { Notification } from '@/types/Notification';
-import { GlobalLoadingContext } from './GlobalLoadingWrapper';
+import useSignOut from '@/lib/hooks/useSignOut';
 import SimPicturesLogo from '@/components/layout/Logo';
 import BlockElement from '@/components/common/BlockElement';
 import { dataMenuLinks } from './dataMenuLinks';
+import { themeOptions } from './themeOptions';
+import UserMenuProfile from './UserMenuProfile';
 import {
   GITHUB_NEW_ISSUE_URL,
   GITHUB_REPO_URL,
@@ -161,7 +160,7 @@ const Header = () => {
   const { user } = useContext(AuthContext);
   const [notificationsReadPending, setNotificationsReadPending] =
     useState(false);
-  const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
+  const signOut = useSignOut();
 
   const readNotificationsHandler = async () => {
     if (notificationCount == 0) return;
@@ -199,14 +198,6 @@ const Header = () => {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
-
-  async function signOutWrapper() {
-    setGlobalLoadingWrapper(true);
-    setThemeState(null);
-    await fetch('/api/v1/auth/sign-out', { method: 'POST' });
-    setGlobalLoadingWrapper(false);
-    location.reload();
-  }
 
   return (
     <>
@@ -384,34 +375,7 @@ const Header = () => {
                   <DropdownMenuContent positionMethod="fixed">
                     {!themeMenu && (
                       <>
-                        <DropdownMenuLinkItem
-                          render={<Link href={'/member/' + user.username} />}
-                          className="flex gap-3 items-center w-auto -mx-1.5 -mt-1.5 px-4.5 py-3 rounded-none text-inherit dark:text-inherit"
-                        >
-                          <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
-                            <Image
-                              {...generatePfpWithPreview(
-                                user.pfp,
-                                user.pfpPreviewHash,
-                                user.pfpStorageVersion,
-                                'small',
-                              )}
-                              fill
-                              alt={`${user.username}'s profile picture`}
-                              className="rounded-full"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <span className="block font-bold">
-                              {user.username}
-                            </span>
-                            <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm truncate">
-                              {user.quickBio}
-                            </span>
-                          </div>
-                        </DropdownMenuLinkItem>
-                        {/* Curves down at the ends, like the top of the mobile navigation */}
-                        <DropdownMenuSeparator className="-mx-1.5 mt-0 -mb-0.5 h-2 rounded-t-xl" />
+                        <UserMenuProfile user={user} />
                         <DropdownMenuLinkOption
                           href="/settings/profile"
                           icon={faGear}
@@ -432,9 +396,9 @@ const Header = () => {
                           />
                         )}
                         <DropdownMenuButtonOption
-                          onClick={signOutWrapper}
+                          onClick={signOut}
                           icon={faRightFromBracket}
-                          text={'Sign out'}
+                          text={'Log out'}
                         />
                       </>
                     )}
@@ -446,27 +410,16 @@ const Header = () => {
                           icon={faChevronLeft}
                           text={'Back'}
                         />
-                        <DropdownMenuButtonOption
-                          onClick={() => setThemeState(null)}
-                          closeOnClick={false}
-                          icon={faCircleHalfStroke}
-                          text={'System preference'}
-                          className={`${themeState === null && 'text-sp-blue-600!'}`}
-                        />
-                        <DropdownMenuButtonOption
-                          onClick={() => setThemeState('light')}
-                          closeOnClick={false}
-                          icon={faLightbulb}
-                          text={'Light'}
-                          className={`${themeState === 'light' && 'text-sp-blue-600!'}`}
-                        />
-                        <DropdownMenuButtonOption
-                          onClick={() => setThemeState('dark')}
-                          closeOnClick={false}
-                          icon={faMoon}
-                          text={'Dark'}
-                          className={`${themeState === 'dark' && 'text-sp-blue-600!'}`}
-                        />
+                        {themeOptions.map(({ value, icon, text }) => (
+                          <DropdownMenuButtonOption
+                            key={text}
+                            onClick={() => setThemeState(value)}
+                            closeOnClick={false}
+                            icon={icon}
+                            text={text}
+                            active={themeState === value}
+                          />
+                        ))}
                       </>
                     )}
                   </DropdownMenuContent>
