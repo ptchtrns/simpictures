@@ -1,9 +1,13 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import SkeletonElement from '@/components/common/SkeletonElement';
 import CommunityRecap from '@/components/feature/recap/CommunityRecap';
 import MemberRecap from '@/components/feature/recap/MemberRecap';
+import MemberRecapPrompt, {
+  OwnYearAction,
+  OwnYearButton,
+} from '@/components/feature/recap/MemberRecapPrompt';
+import MemberRecapSkeleton from '@/components/feature/recap/MemberRecapSkeleton';
 import { RECAP_YEARS, recapPath } from '@/lib/constants/recap';
 import { formatCount } from '@/lib/utils/entryFormat';
 import { featuredImage } from '@/lib/utils/featuredImage';
@@ -37,16 +41,21 @@ const Page = async ({ params }: Props) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <CommunityRecap year={year} recap={await getCommunityRecap(year)} />
-      <section
-        id="your-recap"
-        aria-label="Your recap"
-        className="flex flex-col gap-4 mt-12"
-      >
-        <Suspense fallback={<SkeletonElement className="h-96" />}>
-          <MemberRecap year={year} />
-        </Suspense>
-      </section>
+      <Suspense fallback={<MemberRecapSkeleton />}>
+        <MemberRecap year={year} />
+      </Suspense>
+      <CommunityRecap
+        year={year}
+        recap={await getCommunityRecap(year)}
+        action={
+          <Suspense fallback={<OwnYearButton />}>
+            <OwnYearAction year={year} />
+          </Suspense>
+        }
+      />
+      <Suspense fallback={null}>
+        <MemberRecapPrompt year={year} />
+      </Suspense>
     </div>
   );
 };

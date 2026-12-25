@@ -30,14 +30,14 @@ const RecapBanner = async () => {
           {LATEST_RECAP_YEAR} Recap
         </h2>
         <p className="text-balance">
-          The most flown aircraft, the most liked pictures and how your own year
-          went.
+          How your own year went, the most flown aircraft and the most liked
+          pictures.
         </p>
       </div>
       <Button
         icon={faChartSimple}
         href={recapPath(LATEST_RECAP_YEAR)}
-        variant="blue"
+        variant="white"
         text="See the recap"
         className="self-start sm:self-auto shrink-0"
       />

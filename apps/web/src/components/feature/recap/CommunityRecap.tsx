@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   faClock,
   faGamepad,
@@ -5,10 +6,8 @@ import {
   faMedal,
   faPlane,
   faTicket,
-  faUser,
 } from '@fortawesome/free-solid-svg-icons';
 
-import { Button } from '@/components/common/Button';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import { formatNumber } from '@/lib/utils/entryFormat';
 import getCountryName from '@/lib/utils/getCountryName';
@@ -57,25 +56,23 @@ const CommunityRecap = ({
     pictures,
     members,
   },
+  action,
 }: {
   year: number;
   recap: CommunityRecapData;
+  // Next to the title
+  action?: ReactNode;
 }) => (
   <>
     <RecapHero
       icon={faClock}
       title={<h1 className={heroTitle}>{year} Recap</h1>}
       text={
-        !isOver && 'The year is not over yet, so these numbers keep growing.'
+        isOver
+          ? 'What everyone on SimPictures did together.'
+          : 'What everyone on SimPictures did together. The year is not over yet, so these numbers keep growing.'
       }
-      action={
-        <Button
-          icon={faUser}
-          href="#your-recap"
-          variant="blue"
-          text="See your own year"
-        />
-      }
+      action={action}
     >
       <HeroStats>
         <HeroStat emoji="📸" label="pictures">

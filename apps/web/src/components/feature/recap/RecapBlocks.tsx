@@ -46,10 +46,10 @@ export const RecapHero = ({
       icon={icon}
       className="absolute -z-1 top-6 lg:top-10 -left-20 text-[10rem] lg:text-[13rem] text-white/7"
     />
-    <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 mb-12 lg:mb-16">
-      <div>
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-x-8 gap-y-4 mb-12 lg:mb-16">
+      <div className="min-w-0">
         {title}
-        {text && <p className="mt-2 text-lg">{text}</p>}
+        {text && <p className="mt-2 text-lg text-balance">{text}</p>}
       </div>
       {action}
     </div>

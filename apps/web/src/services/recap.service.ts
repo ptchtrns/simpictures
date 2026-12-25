@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { cacheLife } from 'next/cache';
 import {
   selectMemberEntries,
@@ -83,7 +84,7 @@ const dominatedEntries = (entries: MemberEntryRow[]) => {
 };
 
 /* Null when the member published nothing in the year. */
-export async function getMemberRecap(year: number, userId: number) {
+export const getMemberRecap = cache(async (year: number, userId: number) => {
   const standing = await selectMemberStanding(year, userId);
   if (!standing) return null;
 
@@ -128,7 +129,7 @@ export async function getMemberRecap(year: number, userId: number) {
     favoriteAirline: favorite('airline'),
     pictures,
   };
-}
+});
 
 export type CommunityRecap = Awaited<ReturnType<typeof getCommunityRecap>>;
 export type MemberRecap = NonNullable<
