@@ -54,10 +54,7 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
               {data.aircraftRegistration && (
                 <span className="block text-base font-semibold truncate pb-1 -mb-1">
                   <MetadataLink
-                    href={
-                      data.hasAirframePage &&
-                      `/airframe/${encodeURIComponent(data.aircraftRegistration)}`
-                    }
+                    href={`/airframe/${encodeURIComponent(data.aircraftRegistration)}`}
                   >
                     {data.aircraftRegistration}
                   </MetadataLink>

@@ -24,7 +24,6 @@ import type {
   AddonType,
   DEVELOPER_TYPES,
 } from '@/schemas/catalog.schema';
-import { MAX_REGISTRATION_LENGTH } from '@/schemas/pictureList.schema';
 import { db } from '../index';
 import {
   addonAircraftTypes,
@@ -589,19 +588,6 @@ export const showsAirframe = (registration: string) =>
     normalizedRegistration(pictures.aircraftRegistration),
     normalizedRegistration(registration),
   );
-
-// Whether a published picture shows the airframe, so that it has a page.
-export const hasAirframePage = (registration: AnyColumn) => {
-  const airframePictures = alias(pictures, 'airframe_pictures');
-  const key = normalizedRegistration(registration);
-  return sql<
-    boolean | null
-  >`(${key} <> '' AND length(${key}) <= ${MAX_REGISTRATION_LENGTH} AND EXISTS (
-    SELECT 1 FROM ${pictures} AS ${sql.identifier('airframe_pictures')}
-    WHERE ${normalizedRegistration(airframePictures.aircraftRegistration)} = ${key}
-      AND ${airframePictures.status} = 'accepted'
-  ))`;
-};
 
 export const selectAirportPictureSummary = (airportId: number) =>
   selectPictureSummary(takenAtAirport(airportId));
