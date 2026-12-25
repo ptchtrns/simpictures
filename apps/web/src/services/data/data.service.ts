@@ -36,7 +36,6 @@ import {
   selectAddonFlightsimLinks,
   selectAddonGroupLinks,
   selectCountryAirlineCounts,
-  MIN_AIRFRAME_PICTURES,
   findAirframes as queryFindAirframes,
   findAirports as queryFindAirports,
   findFlightsims as queryFindFlightsims,
@@ -178,8 +177,7 @@ export const getAirframeDetails = cache(async (registration: string) => {
     key && key.length <= MAX_REGISTRATION_LENGTH
       ? await selectAirframeDetails(key)
       : null;
-  if (!airframe || airframe.pictureCount < MIN_AIRFRAME_PICTURES)
-    return err({ reason: 'AirframeNotFound' as const });
+  if (!airframe) return err({ reason: 'AirframeNotFound' as const });
   return ok({ ...airframe, key });
 });
 
@@ -208,7 +206,7 @@ export async function findFlightsims(q: string, limit: number) {
 export async function findAirframes(q: string, limit: number) {
   const key = normalizeRegistration(q);
   if (!key) return ok([]);
-  return ok(await queryFindAirframes(key, MIN_AIRFRAME_PICTURES, limit));
+  return ok(await queryFindAirframes(key, limit));
 }
 
 export async function findCountriesWithAirlines(q: string, limit: number) {
