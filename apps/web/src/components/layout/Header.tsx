@@ -386,7 +386,7 @@ const Header = () => {
                       <>
                         <DropdownMenuLinkItem
                           render={<Link href={'/member/' + user.username} />}
-                          className="flex gap-3 items-center text-inherit dark:text-inherit"
+                          className="flex gap-3 items-center w-auto -mx-1.5 -mt-1.5 px-4.5 py-3 rounded-none text-inherit dark:text-inherit"
                         >
                           <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
                             <Image
@@ -410,6 +410,8 @@ const Header = () => {
                             </span>
                           </div>
                         </DropdownMenuLinkItem>
+                        {/* Curves down at the ends, like the top of the mobile navigation */}
+                        <DropdownMenuSeparator className="-mx-1.5 mt-0 -mb-0.5 h-2 rounded-t-xl" />
                         <DropdownMenuLinkOption
                           href="/settings/profile"
                           icon={faGear}

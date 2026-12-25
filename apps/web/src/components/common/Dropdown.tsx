@@ -32,12 +32,20 @@ export function DropdownMenuContent({
   side = 'bottom',
   sideOffset = 8,
   positionMethod,
+  anchor,
+  collisionPadding,
   className,
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
     MenuPrimitive.Positioner.Props,
-    'align' | 'alignOffset' | 'side' | 'sideOffset' | 'positionMethod'
+    | 'align'
+    | 'alignOffset'
+    | 'side'
+    | 'sideOffset'
+    | 'positionMethod'
+    | 'anchor'
+    | 'collisionPadding'
   >) {
   const container = usePortalContainer();
 
@@ -50,6 +58,8 @@ export function DropdownMenuContent({
         side={side}
         sideOffset={sideOffset}
         positionMethod={positionMethod}
+        anchor={anchor}
+        collisionPadding={collisionPadding}
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
