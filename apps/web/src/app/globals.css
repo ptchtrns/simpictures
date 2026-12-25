@@ -120,18 +120,61 @@
     linear-gradient(to top, #15143a, #22386f);
 }
 
-/* Bar of the recap growing while it scrolls into view. */
-@utility recap-bar {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      animation: recap-bar-grow ease-out both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 200%;
+/*
+  Animations of the recap. They run on their own time instead of following the
+  scroll position, and RecapReveal holds them back until they are in view.
+*/
+
+/* Children start one after another, the later ones together to not lag behind. */
+@utility recap-stagger {
+  & > :nth-child(2) {
+    --recap-step: 1;
+  }
+  & > :nth-child(3) {
+    --recap-step: 2;
+  }
+  & > :nth-child(4) {
+    --recap-step: 3;
+  }
+  & > :nth-child(n + 5) {
+    --recap-step: 4;
+  }
+}
+
+/* Item fading in while it moves up into place. */
+@utility recap-rise {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    animation: recap-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--recap-step, 0) * 50ms);
+
+    [data-waiting] & {
+      animation: none;
+      opacity: 0;
     }
   }
 }
 
-@keyframes recap-bar-grow {
+/* Bar growing to its length, pushing its label along. */
+@utility recap-bar {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    animation: recap-bar 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--recap-step, 0) * 50ms);
+
+    [data-waiting] & {
+      animation: none;
+      width: 0;
+    }
+  }
+}
+
+@keyframes recap-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes recap-bar {
   from {
     width: 0;
   }

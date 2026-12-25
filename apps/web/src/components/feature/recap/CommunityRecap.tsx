@@ -201,9 +201,9 @@ const CommunityRecap = ({
               </th>
             </tr>
           </thead>
-          <tbody className="text-xl sm:text-2xl">
+          <tbody className="text-xl sm:text-2xl recap-stagger">
             {members.map((member, index) => (
-              <tr key={member.username}>
+              <tr key={member.username} className="recap-rise">
                 <td className="py-3">#{index + 1}</td>
                 <td className="py-3 max-w-0 w-full">
                   <MemberName member={member} large />

@@ -30,6 +30,7 @@ import {
   RecapPanel,
   RecapPictures,
 } from './RecapBlocks';
+import RecapReveal from './RecapReveal';
 import RecapShare from './RecapShare';
 
 // Names listed for each kind of first
@@ -88,13 +89,13 @@ const FirstLink = ({ first }: { first: MemberFirstRow }) =>
 
 /* What the member brought to the site, with the names linked. */
 const Firsts = ({ firsts }: { firsts: MemberFirstRow[] }) => (
-  <ul className="flex flex-col gap-6">
+  <ul className="flex flex-col gap-6 recap-stagger">
     {FIRST_KINDS.map(({ kind, one, many }) => {
       const ofKind = firsts.filter((first) => first.kind === kind);
       if (ofKind.length === 0) return null;
       const more = ofKind.length - MAX_FIRSTS;
       return (
-        <li key={kind} className="list-none">
+        <li key={kind} className="list-none recap-rise">
           <span className="text-4xl font-black text-sp-blue-400">
             {formatNumber(ofKind.length)}
           </span>{' '}
@@ -127,7 +128,7 @@ const Tile = ({
   hint: ReactNode;
   children: ReactNode;
 }) => (
-  <BlockElement className="flex flex-col gap-1 p-6">
+  <BlockElement className="flex flex-col gap-1 p-6 recap-rise">
     <span className={mutedText}>
       <span aria-hidden="true">{emoji}</span> {label}
     </span>
@@ -149,7 +150,7 @@ const Tiles = ({
 }: {
   recap: MemberRecapData;
 }) => (
-  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  <RecapReveal className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 recap-stagger">
     {style && (
       <Tile
         emoji="🎨"
@@ -213,7 +214,7 @@ const Tiles = ({
         {monthName(busiestMonth.month)}
       </Tile>
     )}
-  </div>
+  </RecapReveal>
 );
 
 /* The year of the signed-in member, nothing for visitors without one. */

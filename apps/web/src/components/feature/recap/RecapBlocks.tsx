@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils/cn';
 import { formatCount } from '@/lib/utils/entryFormat';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
+import RecapReveal from './RecapReveal';
 
 /* Building blocks of the yearly recap. */
 
@@ -53,7 +54,9 @@ export const RecapHero = ({
       </div>
       {action}
     </div>
-    <div className="flex flex-col gap-10 lg:gap-12">{children}</div>
+    <RecapReveal className="flex flex-col gap-10 lg:gap-12">
+      {children}
+    </RecapReveal>
   </div>
 );
 
@@ -63,7 +66,9 @@ export const heroTitle = cn(
 );
 
 export const HeroStats = ({ children }: { children: ReactNode }) => (
-  <dl className="flex flex-wrap gap-x-12 2xl:gap-x-16 gap-y-10">{children}</dl>
+  <dl className="flex flex-wrap gap-x-12 2xl:gap-x-16 gap-y-10 recap-stagger">
+    {children}
+  </dl>
 );
 
 export const HeroStat = ({
@@ -80,7 +85,7 @@ export const HeroStat = ({
   compact?: boolean;
   children: ReactNode;
 }) => (
-  <div className="flex flex-col">
+  <div className="flex flex-col recap-rise">
     <dt className="text-lg 2xl:text-xl">
       <span aria-hidden="true">{emoji}</span> {label}
     </dt>
@@ -120,8 +125,7 @@ export const RecapPanel = ({
   wide?: boolean;
   children: ReactNode;
 }) => (
-  // Clipped, as a hidden overflow would stop the bars from following the page
-  <BlockElement className="relative isolate overflow-clip px-6 py-8 sm:p-10">
+  <BlockElement className="relative isolate overflow-hidden px-6 py-8 sm:p-10">
     <FontAwesomeIcon
       aria-hidden="true"
       icon={icon}
@@ -154,7 +158,7 @@ export const RecapPanel = ({
         </h2>
         {text && <p className="mt-2 text-balance">{text}</p>}
       </div>
-      <div className="grow min-w-0">{children}</div>
+      <RecapReveal className="grow min-w-0">{children}</RecapReveal>
     </section>
   </BlockElement>
 );
@@ -170,7 +174,7 @@ export type RecapBar = {
 
 /* Bars as long as their share, with the label after them. */
 export const RecapBars = ({ bars }: { bars: RecapBar[] }) => (
-  <ul className="flex flex-col gap-4 sm:gap-2">
+  <ul className="flex flex-col gap-4 sm:gap-2 recap-stagger">
     {bars.map(({ key, label, href, share, value }) => (
       <li
         key={key}
@@ -242,9 +246,9 @@ export const RecapPictures = ({
   pictures: RecapPictureRow[];
   withAuthor?: boolean;
 }) => (
-  <ul className="grid md:grid-cols-3 gap-x-6 gap-y-10">
+  <ul className="grid md:grid-cols-3 gap-x-6 gap-y-10 recap-stagger">
     {pictures.map((picture) => (
-      <li key={picture.id} className="flex flex-col gap-3">
+      <li key={picture.id} className="flex flex-col gap-3 recap-rise">
         <PictureLink
           href={`/picture/${picture.id}`}
           className="flex flex-col gap-3 text-lg hover:link-underline"
