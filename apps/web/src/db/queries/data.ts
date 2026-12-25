@@ -24,7 +24,6 @@ import type {
   AddonType,
   DEVELOPER_TYPES,
 } from '@/schemas/catalog.schema';
-import { MAX_REGISTRATION_LENGTH } from '@/schemas/pictureList.schema';
 import { db } from '../index';
 import {
   addonAircraftTypes,
@@ -589,26 +588,6 @@ export const showsAirframe = (registration: string) =>
     normalizedRegistration(pictures.aircraftRegistration),
     normalizedRegistration(registration),
   );
-
-// Registrations are typed by uploaders, so a single picture is not enough to
-// tell an airframe from a typo.
-export const MIN_AIRFRAME_PICTURES = 2;
-
-// Whether enough published pictures show the airframe for it to have a page.
-export const hasAirframePage = (registration: AnyColumn) => {
-  const airframePictures = alias(pictures, 'airframe_pictures');
-  const key = normalizedRegistration(registration);
-  return sql<
-    boolean | null
-  >`(${key} <> '' AND length(${key}) <= ${MAX_REGISTRATION_LENGTH} AND (
-    SELECT COUNT(*) FROM (
-      SELECT 1 FROM ${pictures} AS ${sql.identifier('airframe_pictures')}
-      WHERE ${normalizedRegistration(airframePictures.aircraftRegistration)} = ${key}
-        AND ${airframePictures.status} = 'accepted'
-      LIMIT ${MIN_AIRFRAME_PICTURES}
-    ) AS found
-  ) = ${MIN_AIRFRAME_PICTURES})`;
-};
 
 export const selectAirportPictureSummary = (airportId: number) =>
   selectPictureSummary(takenAtAirport(airportId));
@@ -1203,7 +1182,7 @@ export type AddonGroupDetails = NonNullable<
 >;
 
 // Code in the URL of an airport page.
-const airportCode = sql<string>`COALESCE(${airports.gpsCode}, ${airports.ident})`;
+export const airportCode = sql<string>`COALESCE(${airports.gpsCode}, ${airports.ident})`;
 
 // Great-circle distance between an airport row and a point, in nautical miles.
 const airportDistanceNm = (latitudeDeg: number, longitudeDeg: number) =>
@@ -1725,9 +1704,8 @@ export async function selectAddonAirportLinks() {
     .orderBy(asc(sql`code`), asc(airports.id));
 }
 
-// Registrations on enough published pictures to have a page, by their letters
-// and digits.
-const selectAirframes = (minPictures: number, condition?: SQL) => {
+// Registrations on published pictures, by their letters and digits.
+const selectAirframes = (condition?: SQL) => {
   const key = normalizedRegistration(pictures.aircraftRegistration);
   return db
     .select({
@@ -1740,8 +1718,7 @@ const selectAirframes = (minPictures: number, condition?: SQL) => {
     })
     .from(pictures)
     .where(and(eq(pictures.status, 'accepted'), sql`${key} <> ''`, condition))
-    .groupBy(key)
-    .having(sql`COUNT(*) >= ${minPictures}`);
+    .groupBy(key);
 };
 
 // Search results of the find page. Airports with the code typed come first,
@@ -1823,13 +1800,8 @@ export async function findFlightsims(q: string, limit: number) {
 
 // Search results of the find page by the letters and digits of a registration,
 // the ones starting with them first.
-export async function findAirframes(
-  key: string,
-  minPictures: number,
-  limit: number,
-) {
+export async function findAirframes(key: string, limit: number) {
   const airframes = selectAirframes(
-    minPictures,
     sql`${normalizedRegistration(pictures.aircraftRegistration)} LIKE ${`%${key}%`}`,
   ).as('airframes');
   // Names of the column's entries on the pictures of an airframe
@@ -1973,7 +1945,7 @@ export async function selectIndexableEntries() {
       .from(airlines)
       .innerJoin(pictures, and(eq(pictures.airlineId, airlines.id), published))
       .orderBy(asc(airlines.id)),
-    selectAirframes(MIN_AIRFRAME_PICTURES).orderBy(sql`key`),
+    selectAirframes().orderBy(sql`key`),
     db
       .selectDistinct({ designator: aircraftTypes.designator })
       .from(aircraftTypes)

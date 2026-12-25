@@ -43,7 +43,7 @@ import {
   getPictureTitle,
   getPictureTitleTemplate,
   hasTitleData,
-  getRejectionReasonDescription,
+  getRejectionReasonHelp,
   pictureCategories,
 } from '@simpictures/shared';
 import { pictureKey, type PictureEntryData } from './pictureQueries';
@@ -567,19 +567,18 @@ const PictureCard = ({
                       <ul className="list-disc pl-5">
                         {data.screeningMessage.split('\n').map((reason, i) => {
                           // A line is either a canned reason's label or a
-                          // screener's own words, which have no description.
-                          const description =
-                            getRejectionReasonDescription(reason);
+                          // screener's own words, which have no help text.
+                          const help = getRejectionReasonHelp(reason);
                           return (
                             <li key={`${i}-${reason}`}>
                               {reason}
-                              {description && (
-                                <Tooltip content={description}>
+                              {help && (
+                                <Tooltip content={help}>
                                   <FontAwesomeIcon
                                     icon={faCircleQuestion}
                                     className="ml-1.5 cursor-help"
                                     tabIndex={0}
-                                    aria-label={description}
+                                    aria-label={help}
                                   />
                                 </Tooltip>
                               )}

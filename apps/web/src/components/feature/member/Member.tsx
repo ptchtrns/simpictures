@@ -103,7 +103,7 @@ const Member = ({
         <div className="relative z-0">
           <div className="relative">
             <div
-              className={`w-full aspect-2.5/1 bg-cover bg-center relative rounded-[11px] overflow-hidden`}
+              className={`w-full aspect-2.5/1 bg-cover bg-center relative rounded-[5px] overflow-hidden`}
               style={
                 isHexColor(userObject.banner)
                   ? { backgroundColor: userObject.banner }

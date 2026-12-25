@@ -2,22 +2,19 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useContext, useEffect, useState } from 'react';
+import { MouseEvent, useContext, useEffect, useRef, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
-  faMagnifyingGlass,
   faRightFromBracket,
   faGear,
-  faPlus,
   faHammer,
   faRightToBracket,
   faBell,
   faMoon,
   faChevronLeft,
-  faCircleHalfStroke,
-  faLightbulb,
-  faChevronRight,
+  faEllipsis,
   faNewspaper,
   faCircleQuestion,
   faHandHoldingHeart,
@@ -30,10 +27,47 @@ import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
 import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
-import { GlobalLoadingContext } from './GlobalLoadingWrapper';
+import useSignOut from '@/lib/hooks/useSignOut';
 import SimPicturesLogo from './Logo';
-import BlockElement from '@/components/common/BlockElement';
+import {
+  DropdownMenu,
+  DropdownMenuButtonOption,
+  DropdownMenuContent,
+  DropdownMenuLinkItem,
+  DropdownMenuLinkOption,
+  DropdownMenuTrigger,
+} from '@/components/common/Dropdown';
+import SkeletonElement from '@/components/common/SkeletonElement';
+import { cn } from '@/lib/utils/cn';
 import { dataMenuLinks } from './dataMenuLinks';
+import { mobileTabs, type MobileTabId } from './mobileTabs';
+import { themeOptions } from './themeOptions';
+import UserMenuProfile from './UserMenuProfile';
+
+const itemClasses =
+  'flex-1 h-full flex flex-col items-center justify-center gap-1.5 text-xs leading-none focus-visible:ring-inset focus-visible:ring-offset-0';
+
+const itemTextClasses = (active: boolean) =>
+  active
+    ? 'font-bold text-sp-gray-900 dark:text-sp-gray-200'
+    : 'text-sp-gray-500 dark:text-sp-gray-400';
+
+type MenuLevel = 'main' | 'more' | 'theme' | 'data';
+
+const parentLevels: Record<Exclude<MenuLevel, 'main'>, MenuLevel> = {
+  data: 'main',
+  more: 'main',
+  theme: 'more',
+};
+
+type MenuOption = { icon: IconDefinition; text: string } & (
+  | { href: string }
+  | { opens: MenuLevel }
+  | { onClick: () => void; active?: boolean; closeOnClick?: boolean }
+);
+
+// Taller than on desktop, to be easy to tap
+const menuItemClasses = 'py-3';
 
 /*
 This component contains bottom navigation menu displayed on mobile
@@ -43,19 +77,15 @@ const MobileNavigation = () => {
   const router = useRouter();
   const [mobileMenu, setMobileMenu] = useState(false);
   const pathname = usePathname();
-  const [mobileTab, setMobileTab] = useState<
-    'home' | 'find' | 'upload' | 'menu' | null
-  >(null);
-  // Level of the open menu, More holds Theme and Data
-  const [menuLevel, setMenuLevel] = useState<
-    'main' | 'more' | 'theme' | 'data'
-  >('main');
+  const navRef = useRef<HTMLElement>(null);
+  const [mobileTab, setMobileTab] = useState<MobileTabId | 'menu' | null>(null);
+  const [menuLevel, setMenuLevel] = useState<MenuLevel>('main');
   const { notificationCount, notificationLabel } =
     useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } =
     useContext(ThemeContext);
   const { user } = useContext(AuthContext);
-  const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
+  const signOut = useSignOut();
 
   useEffect(() => {
     const handleResize = () => {
@@ -74,28 +104,94 @@ const MobileNavigation = () => {
   }, []);
 
   useEffect(() => {
-    if (mobileMenu || menuLevel === 'theme') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMobileTab('menu');
-    } else if (pathname.startsWith('/find')) {
-      setMobileTab('find');
-    } else if (pathname.startsWith('/upload')) {
-      setMobileTab('upload');
-    } else if (pathname === '/' || pathname === '') {
-      setMobileTab('home');
-    } else {
-      setMobileTab(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileTab(
+      mobileMenu
+        ? 'menu'
+        : (mobileTabs.find((tab) => tab.isActive(pathname))?.id ?? null),
+    );
   }, [pathname, mobileMenu, setMobileTab]);
 
-  async function signOutWrapper() {
-    setGlobalLoadingWrapper(true);
-    setThemeState(null);
+  function handleTabClick(e: MouseEvent<HTMLAnchorElement>, id: MobileTabId) {
+    if (id === 'upload') {
+      e.preventDefault();
+      if (pathname.startsWith('/upload')) location.reload();
+      else router.push('/upload');
+    }
+    setMobileTab(id);
     setMobileMenu(false);
-    await fetch('/api/v1/auth/sign-out', { method: 'POST' });
-    setGlobalLoadingWrapper(false);
-    location.reload();
+  }
+
+  const menuOptions: Record<MenuLevel, MenuOption[]> = {
+    main: [
+      ...(user
+        ? [{ href: '/settings/profile', icon: faGear, text: 'Settings' }]
+        : [{ href: '/auth', icon: faRightToBracket, text: 'Log in' }]),
+      ...(user && sessionUserCanOpenModeration(user)
+        ? [{ href: '/moderation', icon: faHammer, text: 'Moderation' }]
+        : []),
+      { opens: 'data', icon: faDatabase, text: 'Data' },
+      { opens: 'more', icon: faEllipsis, text: 'More' },
+    ],
+    more: [
+      ...(user
+        ? [{ opens: 'theme' as const, icon: faMoon, text: 'Theme' }]
+        : []),
+      { href: '/blog', icon: faNewspaper, text: 'Blog' },
+      { href: '/docs', icon: faCircleQuestion, text: 'About' },
+      { href: '/support', icon: faHandHoldingHeart, text: 'Support' },
+      ...(user
+        ? [
+            {
+              onClick: signOut,
+              icon: faRightFromBracket,
+              text: 'Log out',
+            },
+          ]
+        : []),
+    ],
+    data: dataMenuLinks,
+    theme: themeOptions.map(({ value, icon, text }) => ({
+      onClick: () => setThemeState(value),
+      closeOnClick: false,
+      active: themeState === value,
+      icon,
+      text,
+    })),
+  };
+
+  function renderMenuOption(option: MenuOption) {
+    if ('href' in option) {
+      return (
+        <DropdownMenuLinkOption
+          key={option.text}
+          {...option}
+          className={menuItemClasses}
+        />
+      );
+    }
+
+    if ('opens' in option) {
+      return (
+        <DropdownMenuButtonOption
+          key={option.text}
+          onClick={() => setMenuLevel(option.opens)}
+          closeOnClick={false}
+          icon={option.icon}
+          text={option.text}
+          submenu
+          className={menuItemClasses}
+        />
+      );
+    }
+
+    return (
+      <DropdownMenuButtonOption
+        key={option.text}
+        {...option}
+        className={menuItemClasses}
+      />
+    );
   }
 
   return (
@@ -103,439 +199,132 @@ const MobileNavigation = () => {
       {expandHeaderHeight && (
         <div className="fixed md:hidden left-0 top-0 w-full h-13 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 z-15"></div>
       )}
-      {mobileMenu && (
-        <BlockElement
-          bgVariant="glass"
-          className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 z-10 flex flex-col py-3 px-3 animate-fade-in-up"
-        >
-          {user && menuLevel === 'main' && (
-            <>
-              <Link
-                href={'/member/' + user.username}
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row gap-4 w-full items-center active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl px-4 py-4 mb-2"
-              >
-                <div className="w-12 h-12 relative block align-top rounded-full shrink-0">
-                  <Image
-                    {...generatePfpWithPreview(
-                      user.pfp,
-                      user.pfpPreviewHash,
-                      user.pfpStorageVersion,
-                      'small',
-                    )}
-                    fill
-                    alt={`${user.username}'s profile picture`}
-                    className="rounded-full"
-                  />
-                </div>
-                <div>
-                  <span className="text-lg font-bold block">
-                    {user.username}
-                  </span>
-                  <p className="block text-sm line-clamp-1 text-sp-gray-500 dark:text-sp-gray-400">
-                    {user.quickBio}
-                  </p>
-                </div>
-              </Link>
-              <Link
-                href="/notifications/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faBell}
-                  className="mx-3 w-6"
-                />
-                <span>
-                  Notifications
-                  {notificationCount > 0 && (
-                    <span className="text-sp-blue-400">
-                      &nbsp;{notificationLabel}
-                    </span>
-                  )}
-                </span>
-              </Link>
-              <Link
-                href="/settings/profile/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faGear}
-                  className="mx-3 w-6"
-                />
-                <span>Settings</span>
-              </Link>
-              <button
-                onClick={() => setMenuLevel('more')}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faChevronRight}
-                  className="mx-3 w-6"
-                />
-                <span>More</span>
-              </button>
-            </>
-          )}
-          {menuLevel === 'more' && (
-            <>
-              <button
-                onClick={() => setMenuLevel('main')}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faChevronLeft}
-                  className="mx-3 w-6"
-                />
-                <span>Back</span>
-              </button>
-              {user && (
-                <button
-                  onClick={() => setMenuLevel('theme')}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-                >
-                  <FontAwesomeIcon
-                    aria-hidden="true"
-                    icon={faMoon}
-                    className="mx-3 w-6"
-                  />
-                  <span>Theme</span>
-                </button>
-              )}
-              {sessionUserCanOpenModeration(user) && (
-                <Link
-                  href="/moderation/"
-                  onClick={() => setMobileMenu(false)}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-                >
-                  <FontAwesomeIcon
-                    aria-hidden="true"
-                    icon={faHammer}
-                    className="mx-3 w-6"
-                  />
-                  <span>Moderation</span>
-                </Link>
-              )}
-              <button
-                onClick={() => setMenuLevel('data')}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faDatabase}
-                  className="mx-3 w-6"
-                />
-                <span>Data</span>
-              </button>
-              <Link
-                href="/blog/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faNewspaper}
-                  className="mx-3 w-6"
-                />
-                <span>Blog</span>
-              </Link>
-              <Link
-                href="/docs/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faCircleQuestion}
-                  className="mx-3 w-6"
-                />
-                <span>About</span>
-              </Link>
-              <Link
-                href="/support"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faHandHoldingHeart}
-                  className="mx-3 w-6"
-                />
-                <span>Support</span>
-              </Link>
-              {user && (
-                <button
-                  onClick={() => signOutWrapper()}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-                >
-                  <FontAwesomeIcon
-                    aria-hidden="true"
-                    icon={faRightFromBracket}
-                    className="mx-3 w-6"
-                  />
-                  <span>Log out</span>
-                </button>
-              )}
-            </>
-          )}
-          {menuLevel === 'data' && (
-            <>
-              <button
-                onClick={() => setMenuLevel('more')}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faChevronLeft}
-                  className="mx-3 w-6"
-                />
-                <span>Back</span>
-              </button>
-              {dataMenuLinks.map(({ href, icon, text }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMobileMenu(false)}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-                >
+      <nav
+        ref={navRef}
+        aria-label="Mobile navigation"
+        className="fixed md:hidden inset-x-0 bottom-0 z-20 rounded-t-xl pb-[env(safe-area-inset-bottom)] backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border-t border-sp-gray-200 dark:border-sp-gray-600"
+      >
+        <div className="flex h-16 max-w-lg mx-auto px-2">
+          {mobileTabs.map(({ id, href, icon, text }) => (
+            <Link
+              key={id}
+              href={href}
+              aria-current={mobileTab === id ? 'page' : undefined}
+              onClick={(e) => handleTabClick(e, id)}
+              className={cn(itemClasses, itemTextClasses(mobileTab === id))}
+            >
+              <span className="h-7 flex items-center">
+                {icon ? (
                   <FontAwesomeIcon
                     aria-hidden="true"
                     icon={icon}
-                    className="mx-3 w-6"
+                    className="text-xl"
                   />
-                  <span>{text}</span>
-                </Link>
-              ))}
-            </>
-          )}
-          {menuLevel === 'theme' && (
-            <>
-              <button
-                onClick={() => setMenuLevel('more')}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faChevronLeft}
-                  className="mx-3 w-6"
-                />
-                <span>Back</span>
-              </button>
-              <button
-                onClick={() => setThemeState(null)}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === null ? 'text-sp-blue-600' : 'text-sp-gray-500 dark:text-sp-gray-400'}`}
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faCircleHalfStroke}
-                  className="mx-3 w-6"
-                />
-                <span>System preference</span>
-              </button>
-              <button
-                onClick={() => setThemeState('light')}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === 'light' ? 'text-sp-blue-600' : 'text-sp-gray-500 dark:text-sp-gray-400'}`}
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faLightbulb}
-                  className="mx-3 w-6"
-                />
-                <span>Light</span>
-              </button>
-              <button
-                onClick={() => setThemeState('dark')}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === 'dark' ? 'text-sp-blue-600' : 'text-sp-gray-500 dark:text-sp-gray-400'}`}
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faMoon}
-                  className="mx-3 w-6"
-                />
-                <span>Dark</span>
-              </button>
-            </>
-          )}
-          {!user && menuLevel === 'main' && (
-            <>
-              <Link
-                href="/auth/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faRightToBracket}
-                  className="mx-3 w-6"
-                />
-                <span>Log in</span>
-              </Link>
-              <button
-                onClick={() => setMenuLevel('more')}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon
-                  aria-hidden="true"
-                  icon={faChevronRight}
-                  className="mx-3 w-6"
-                />
-                <span>More</span>
-              </button>
-            </>
-          )}
-        </BlockElement>
-      )}
-      <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10 bg-linear-to-t from-black/10 to-transparent"></div>
-      <nav
-        aria-label="Mobile navigation"
-        className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 flex items-center border border-sp-gray-200 dark:border-sp-gray-600"
-      >
-        <Link
-          href="/"
-          aria-label="Home"
-          aria-current={mobileTab === 'home' ? 'page' : undefined}
-          onClick={() => {
-            setMobileTab('home');
-            setMobileMenu(false);
-          }}
-          className={`${mobileTab === 'home' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
-        >
-          <div className="relative inline-flex items-end">
-            <SimPicturesLogo height="24" width="24" className="ml-4" />
-            <span className="text-sp-gray-500 dark:text-sp-gray-400 text-[8px] ml-1 whitespace-nowrap leading-none mb-px">
-              {process.env.NEXT_PUBLIC_APP_VERSION ?? ''}
-            </span>
-          </div>
-        </Link>
-        <Link
-          href="/find/members"
-          aria-label="Find"
-          aria-current={mobileTab === 'find' ? 'page' : undefined}
-          onClick={() => {
-            setMobileTab('find');
-            setMobileMenu(false);
-          }}
-          className={`${mobileTab === 'find' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
-        >
-          <FontAwesomeIcon
-            aria-hidden="true"
-            icon={faMagnifyingGlass}
-            className={`block text-lg ${mobileTab === 'find' && 'mt-1'}`}
-          />
-          {mobileTab === 'find' && (
-            <span
-              aria-hidden="true"
-              className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"
-            ></span>
-          )}
-        </Link>
-        <Link
-          href="/upload/"
-          aria-label="Upload"
-          aria-current={mobileTab === 'upload' ? 'page' : undefined}
-          onClick={(e) => {
-            e.preventDefault();
-            if (pathname.startsWith('/upload')) location.reload();
-            else router.push('/upload');
-            setMobileTab('upload');
-            setMobileMenu(false);
-          }}
-          className={`${mobileTab === 'upload' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
-        >
-          <FontAwesomeIcon
-            aria-hidden="true"
-            icon={faPlus}
-            className={`block text-xl ${mobileTab === 'upload' && 'mt-1'}`}
-          />
-          {mobileTab === 'upload' && (
-            <span
-              aria-hidden="true"
-              className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"
-            ></span>
-          )}
-        </Link>
-        {user ? (
-          <button
-            aria-label={mobileMenu ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileMenu}
-            onClick={() => {
-              setMobileMenu((prev) => !prev);
-              setMenuLevel('main');
-            }}
-            className={`${mobileTab === 'menu' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
-          >
-            <div
-              className={`w-7 h-7 relative inline-block align-top rounded-full ${mobileTab === 'menu' && 'mt-1'}`}
-            >
-              <Image
-                {...generatePfpWithPreview(
-                  user.pfp,
-                  user.pfpPreviewHash,
-                  user.pfpStorageVersion,
-                  'small',
+                ) : (
+                  <SimPicturesLogo height="26" width="26" />
                 )}
-                fill
-                alt=""
-                className="rounded-full"
-              />
-              {notificationCount > 0 && (
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center cursor-pointer"
-                >
-                  <span>{notificationLabel}</span>
-                </div>
-              )}
+              </span>
+              <span>{text}</span>
+            </Link>
+          ))}
+          {user === undefined ? (
+            <div className={cn(itemClasses, itemTextClasses(false))}>
+              <SkeletonElement className="size-6.5 my-px rounded-full" />
+              <span>Menu</span>
             </div>
-            {mobileTab === 'menu' && (
-              <span
-                aria-hidden="true"
-                className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"
-              ></span>
-            )}
-          </button>
-        ) : user === null ? (
-          <button
-            aria-label={mobileMenu ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileMenu}
-            onClick={() => {
-              setMobileMenu((prev) => !prev);
-              setMenuLevel('main');
-            }}
-            className={`${mobileTab === 'menu' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
-          >
-            <FontAwesomeIcon
-              aria-hidden="true"
-              icon={faUser}
-              className={`block text-lg ${mobileTab === 'find' && 'mt-1'}`}
-            />
-            {notificationCount > 0 && (
-              <div
-                aria-hidden="true"
-                className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center cursor-pointer"
+          ) : (
+            <DropdownMenu
+              open={mobileMenu}
+              onOpenChange={(open) => {
+                setMobileMenu(open);
+                if (open) setMenuLevel('main');
+              }}
+            >
+              <DropdownMenuTrigger
+                className={cn(
+                  itemClasses,
+                  itemTextClasses(mobileTab === 'menu'),
+                )}
               >
-                <span>{notificationLabel}</span>
-              </div>
-            )}
-            {mobileTab === 'menu' && (
-              <span
-                aria-hidden="true"
-                className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"
-              ></span>
-            )}
-          </button>
-        ) : (
-          <div
-            className={`${mobileTab === 'menu' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
-          >
-            <div className="w-7 h-7 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 border border-sp-gray-200 dark:border-sp-gray-600"></div>
-          </div>
-        )}
+                <span className="relative h-7 flex items-center">
+                  {user ? (
+                    <span className="relative size-6.5">
+                      <Image
+                        {...generatePfpWithPreview(
+                          user.pfp,
+                          user.pfpPreviewHash,
+                          user.pfpStorageVersion,
+                          'small',
+                        )}
+                        fill
+                        alt=""
+                        className="rounded-full"
+                      />
+                    </span>
+                  ) : (
+                    <FontAwesomeIcon
+                      aria-hidden="true"
+                      icon={faUser}
+                      className="text-xl"
+                    />
+                  )}
+                  {notificationCount > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-2 -top-0.5 text-[10px] bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center"
+                    >
+                      {notificationLabel}
+                    </span>
+                  )}
+                </span>
+                <span>Menu</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                anchor={navRef}
+                side="top"
+                align="center"
+                sideOffset={12}
+                collisionPadding={12}
+                positionMethod="fixed"
+                className="md:hidden w-[calc(100vw-1.5rem)] max-w-lg animate-fade-in-up!"
+              >
+                {menuLevel === 'main' && user && (
+                  <>
+                    <UserMenuProfile user={user} />
+                    <DropdownMenuLinkItem
+                      render={<Link href="/notifications" />}
+                      className={menuItemClasses}
+                    >
+                      <FontAwesomeIcon
+                        aria-hidden="true"
+                        icon={faBell}
+                        className="text-sm"
+                      />{' '}
+                      <span className="absolute left-10">
+                        Notifications
+                        {notificationCount > 0 && (
+                          <span className="text-sp-blue-400">
+                            &nbsp;{notificationLabel}
+                          </span>
+                        )}
+                      </span>
+                    </DropdownMenuLinkItem>
+                  </>
+                )}
+                {menuLevel !== 'main' && (
+                  <DropdownMenuButtonOption
+                    onClick={() => setMenuLevel(parentLevels[menuLevel])}
+                    closeOnClick={false}
+                    icon={faChevronLeft}
+                    text="Back"
+                    className={menuItemClasses}
+                  />
+                )}
+                {menuOptions[menuLevel].map(renderMenuOption)}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </nav>
     </>
   );

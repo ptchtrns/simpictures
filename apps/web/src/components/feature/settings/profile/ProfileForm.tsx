@@ -548,7 +548,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
         label="Crop Banner"
       >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
-        <div className="relative w-full grow rounded-2xl overflow-hidden">
+        <div className="relative w-full grow rounded-xl overflow-hidden">
           <Cropper
             image={cropBannerSrc}
             crop={bannerCrop}
@@ -584,7 +584,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
         label="Crop Profile Picture"
       >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
-        <div className="relative w-full grow rounded-2xl overflow-hidden">
+        <div className="relative w-full grow rounded-xl overflow-hidden">
           <Cropper
             image={cropPfpSrc}
             crop={pfpCrop}

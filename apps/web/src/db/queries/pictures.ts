@@ -29,7 +29,6 @@ import {
   addonDisplayName,
   currentAirlineDesignators,
   currentAirlineIataCodes,
-  hasAirframePage,
   inUseToday,
   showsAddon,
   showsAircraftTypes,
@@ -540,8 +539,6 @@ function selectPictureRows({
           LIMIT 1
         )`,
         aircraftRegistration: pictures.aircraftRegistration,
-        // Null without a registration
-        hasAirframePage: hasAirframePage(pictures.aircraftRegistration),
         flightTime: pictures.flightTime,
         flightDistance: pictures.flightDistance,
         flightNumber: pictures.flightNumber,

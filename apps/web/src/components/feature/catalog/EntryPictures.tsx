@@ -24,7 +24,7 @@ export const FeaturedPicture = ({
 }: {
   picture: NonNullable<PictureSummary['featured']>;
 }) => (
-  <div className="relative w-full aspect-2.5/1 rounded-[11px] overflow-hidden">
+  <div className="relative w-full aspect-2.5/1 rounded-[5px] overflow-hidden">
     <Image
       fill
       unoptimized
