@@ -35,6 +35,10 @@ const gradientText = {
   fontWeight: 900,
 } as const;
 
+// Some icons are drawn past their frame, which would crop them here. This part
+// of the size is added around each, and taken back by the margin.
+const ICON_BLEED = 1 / 8;
+
 const Icon = ({
   icon: {
     icon: [width, height, , , path],
@@ -45,15 +49,21 @@ const Icon = ({
   icon: IconDefinition;
   size: number;
   color: string;
-}) => (
-  <svg
-    width={(size * width) / height}
-    height={size}
-    viewBox={`0 0 ${width} ${height}`}
-  >
-    <path fill={color} d={Array.isArray(path) ? path.join(' ') : path} />
-  </svg>
-);
+}) => {
+  const bleed = height * ICON_BLEED;
+  const box = [-bleed, -bleed, width + 2 * bleed, height + 2 * bleed];
+  const scale = size / height;
+  return (
+    <svg
+      width={box[2] * scale}
+      height={box[3] * scale}
+      viewBox={box.join(' ')}
+      style={{ margin: -size * ICON_BLEED }}
+    >
+      <path fill={color} d={Array.isArray(path) ? path.join(' ') : path} />
+    </svg>
+  );
+};
 
 const Stat = ({
   icon,
