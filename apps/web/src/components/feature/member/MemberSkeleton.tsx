@@ -6,7 +6,7 @@ export const MemberSkeleton = () => {
     <BlockElement>
       <div className="relative">
         <div
-          className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500`}
+          className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[5px] overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500`}
         >
           <div
             className={`absolute inset-0 bg-linear-to-t z-2 from-black/20 via-transparent`}

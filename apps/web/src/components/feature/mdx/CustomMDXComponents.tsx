@@ -61,7 +61,7 @@ export const CustomMDXComponents: MDXComponents = {
   ),
   // Code example as a JSX child, so MDX can fill in values like env URLs
   CodeBlock: ({ children }: ChildrenProps) => (
-    <pre className="mb-4 mt-2 overflow-x-auto rounded-lg bg-sp-gray-100 dark:bg-sp-gray-800 p-4 font-mono">
+    <pre className="mb-4 mt-2 overflow-x-auto rounded-xl bg-sp-gray-100 dark:bg-sp-gray-800 p-4 font-mono">
       <code>{children}</code>
     </pre>
   ),
