@@ -333,7 +333,7 @@ export const HighlightedSliderSkeleton = () => {
   return (
     <>
       <BlockElement className="w-full mb-8">
-        <SkeletonElement className="w-full aspect-video rounded-[11px]" />
+        <SkeletonElement className="w-full aspect-video rounded-[5px]" />
         <div className="p-4">
           <SkeletonElement className="h-4.5 my-0.5 max-w-full w-36" />
           <div className="inline-flex gap-2 mt-3 items-center">

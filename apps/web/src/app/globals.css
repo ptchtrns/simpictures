@@ -7,6 +7,12 @@
 
   --spacing-standard: calc(max((100vw - 1300px) / 2, 14rem));
 
+  /* Tighter than the Tailwind defaults. Elements inside a 1px bordered rounded-xl box use rounded-[5px]. */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+
   --color-sp-gray-100: #f9f9f9;
   --color-sp-gray-200: #ececec;
   --color-sp-gray-300: #b5b5b5;

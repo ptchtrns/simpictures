@@ -17,7 +17,7 @@ const MDXImage = ({ alt, ...rest }: MDXImageProps) => {
       <Image
         width={1000}
         height={1000}
-        className="w-full xl:max-w-[70%] max-h-[90vh] h-auto object-cover rounded-lg my-6 cursor-zoom-in"
+        className="w-full xl:max-w-[70%] max-h-[90vh] h-auto object-cover rounded-xl my-6 cursor-zoom-in"
         alt={alt || ''}
         {...rest}
         unoptimized

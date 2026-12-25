@@ -16,7 +16,7 @@ const CookieMessage = ({ bottomMenu }: { bottomMenu?: boolean }) => {
   if (!dismissed) {
     return (
       <div
-        className={`fixed z-10 ${bottomMenu ? 'bottom-16 md:bottom-0' : 'bottom-0'} left-0 right-0 w-full`}
+        className={`fixed z-10 ${bottomMenu ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0' : 'bottom-0'} left-0 right-0 w-full`}
       >
         <BlockElement
           bgVariant="glass"

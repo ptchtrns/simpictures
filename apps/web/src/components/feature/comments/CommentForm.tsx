@@ -8,7 +8,13 @@ type CommentPayload = {
   replyId?: number | null;
   editId?: number | null;
 };
-import { useState, useContext, useRef, useEffect } from 'react';
+import {
+  useState,
+  useContext,
+  useRef,
+  useEffect,
+  type CSSProperties,
+} from 'react';
 import { useForm } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -228,6 +234,12 @@ const CommentForm = ({ pictureId }: { pictureId: number }) => {
                 onEmojiClick={handleEmojiClick}
                 theme={themeState == 'dark' ? Theme.DARK : Theme.LIGHT}
                 width={300}
+                style={
+                  {
+                    '--epr-picker-border-radius': 'var(--radius-xl)',
+                    '--epr-search-input-border-radius': 'var(--radius-xl)',
+                  } as CSSProperties
+                }
               />
             </div>
           )}

@@ -112,7 +112,7 @@ const PictureDisplay = ({
       <div
         className={cn(
           'w-full bg-sp-gray-300 dark:bg-sp-gray-700',
-          !noRounded && 'rounded-[11px]',
+          !noRounded && 'rounded-[5px]',
           className,
         )}
         style={{ aspectRatio: cssAspectRatio }}
@@ -125,7 +125,7 @@ const PictureDisplay = ({
       <div
         className={cn(
           'w-full bg-sp-gray-300 dark:bg-sp-gray-600 flex items-center justify-center',
-          !noRounded && 'rounded-[11px]',
+          !noRounded && 'rounded-[5px]',
           className,
         )}
         style={{ aspectRatio: cssAspectRatio }}
@@ -188,7 +188,7 @@ const PictureDisplay = ({
         src={src}
         alt={alt}
         fill={true}
-        className={`object-cover ${!noRounded && 'rounded-[11px]'}`}
+        className={`object-cover ${!noRounded && 'rounded-[5px]'}`}
         placeholder={previewHash ? 'blur' : 'empty'}
         blurDataURL={previewHash || undefined}
         priority={priority}

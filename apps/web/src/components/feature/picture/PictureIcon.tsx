@@ -23,7 +23,7 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
           : 'border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500',
       )}
     >
-      <div className="overflow-hidden rounded-[11px]">
+      <div className="overflow-hidden rounded-[5px]">
         <PictureDisplay
           image={data.image}
           alt={getPictureTitle(

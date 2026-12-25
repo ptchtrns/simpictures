@@ -26,7 +26,7 @@ const BlogPostPage = async ({ article }: { article: PostRow }) => {
     <div className="items-center">
       <div className="mt-6">
         <div
-          className="relative rounded-lg overflow-hidden max-h-[55vh] mx-auto"
+          className="relative rounded-xl overflow-hidden max-h-[55vh] mx-auto"
           style={{ aspectRatio: '1.91/1' }}
         >
           <Image src={article.imageUrl} fill alt={article.title} unoptimized />
@@ -157,7 +157,7 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
             <div key={article.uuid}>
               <Link href={'/blog/' + article.slug} className="block">
                 <div
-                  className="w-full relative rounded-lg overflow-hidden shrink-0"
+                  className="w-full relative rounded-xl overflow-hidden shrink-0"
                   style={{ aspectRatio: '1.91/1' }}
                 >
                   <Image
