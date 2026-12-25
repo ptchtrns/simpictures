@@ -111,6 +111,81 @@
   @apply underline decoration-wavy decoration-sp-blue-400 underline-offset-4;
 }
 
+/* Night blue to sky blue with a brushed texture, behind the recap numbers. */
+@utility bg-recap-hero {
+  background-color: #1b2450;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E"),
+    radial-gradient(
+      90% 130% at 100% 25%,
+      #5b91d3 0%,
+      #4a7cc6 25%,
+      #2f4f93 50%,
+      transparent 85%
+    ),
+    linear-gradient(to top, #15143a, #22386f);
+}
+
+/*
+  Animations of the recap. They run on their own time instead of following the
+  scroll position, and RecapReveal holds them back until they are in view.
+*/
+
+/* Children start one after another, the later ones together to not lag behind. */
+@utility recap-stagger {
+  & > :nth-child(2) {
+    --recap-step: 1;
+  }
+  & > :nth-child(3) {
+    --recap-step: 2;
+  }
+  & > :nth-child(4) {
+    --recap-step: 3;
+  }
+  & > :nth-child(n + 5) {
+    --recap-step: 4;
+  }
+}
+
+/* Item fading in while it moves up into place. */
+@utility recap-rise {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    animation: recap-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--recap-step, 0) * 50ms);
+
+    [data-waiting] & {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+/* Bar growing to its length, pushing its label along. */
+@utility recap-bar {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    animation: recap-bar 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--recap-step, 0) * 50ms);
+
+    [data-waiting] & {
+      animation: none;
+      width: 0;
+    }
+  }
+}
+
+@keyframes recap-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes recap-bar {
+  from {
+    width: 0;
+  }
+}
+
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still

@@ -9,7 +9,7 @@ const downloadFile = async (fileUrl: string, fileName: string) => {
     a.href = url;
     a.download = fileName; // Specify the desired file name
     a.click();
-    window.URL.revokeObjectURL(fileUrl);
+    window.URL.revokeObjectURL(url);
   } catch (error) {
     console.error('Download failed:', error);
   }

@@ -16,7 +16,7 @@ export const featuredPictureTitle = (picture: FeaturedPicture) =>
 /* Social preview of an entry page, the default one without a picture. */
 export const featuredImage = ({
   featured,
-}: PictureSummary): PreviewImage | undefined =>
+}: Pick<PictureSummary, 'featured'>): PreviewImage | undefined =>
   featured
     ? {
         url: generatePictureUrl(

@@ -7,6 +7,7 @@ import {
   GITHUB_REPO_URL,
   TRELLO_ROADMAP_URL,
 } from '@/lib/constants/links';
+import { LATEST_RECAP_YEAR, recapPath } from '@/lib/constants/recap';
 
 async function getCurrentYear() {
   'use cache';
@@ -70,6 +71,12 @@ const Footer = () => {
             </Link>
             <Link href="/blog" className="py-0.75 hover:text-sp-blue-400">
               Blog
+            </Link>
+            <Link
+              href={recapPath(LATEST_RECAP_YEAR)}
+              className="py-0.75 hover:text-sp-blue-400"
+            >
+              {LATEST_RECAP_YEAR} Recap
             </Link>
             <Link href="/support" className="py-0.75 hover:text-sp-blue-400">
               Support the project
