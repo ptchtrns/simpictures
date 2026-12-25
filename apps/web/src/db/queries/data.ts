@@ -1203,7 +1203,7 @@ export type AddonGroupDetails = NonNullable<
 >;
 
 // Code in the URL of an airport page.
-const airportCode = sql<string>`COALESCE(${airports.gpsCode}, ${airports.ident})`;
+export const airportCode = sql<string>`COALESCE(${airports.gpsCode}, ${airports.ident})`;
 
 // Great-circle distance between an airport row and a point, in nautical miles.
 const airportDistanceNm = (latitudeDeg: number, longitudeDeg: number) =>

@@ -47,7 +47,7 @@ const rolesOf = sql<UserRoleObject[]>`
    ), '[]'::jsonb)
  `;
 
-const isBanned = sql`EXISTS (
+export const isBanned = sql`EXISTS (
   SELECT 1 FROM ${userRoles}
   WHERE ${userRoles.userId} = ${users.id}
     AND ${userRoles.role} = ${USER_ROLE.BANNED}
