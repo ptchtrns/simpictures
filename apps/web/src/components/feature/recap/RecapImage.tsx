@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
   faCamera,
+  faClock,
   faEarthEurope,
   faHeart,
   faPlaneArrival,
@@ -27,6 +27,33 @@ export const RECAP_IMAGE_SIZE = { width: 1080, height: 1350 };
 export const RECAP_PHOTO_SIZE = { width: 1080, height: 608 };
 
 const PADDING = 64;
+
+// Without a photo the numbers get the whole height, so they are larger. The
+// columns share the width between the paddings.
+const PHOTO_LAYOUT = {
+  title: 128,
+  username: 40,
+  label: 28,
+  value: 68,
+  hint: 22,
+  fact: 30,
+  columns: [286, 286, 380],
+};
+const PLAIN_LAYOUT = {
+  title: 168,
+  username: 48,
+  label: 36,
+  value: 100,
+  hint: 28,
+  fact: 34,
+  columns: [476, 476],
+};
+
+// Average width of a digit in the bold font, relative to its size
+const DIGIT_WIDTH = 0.62;
+
+// Kept free between a number and the next column
+const COLUMN_GAP = 32;
 
 const gradientText = {
   backgroundImage: 'linear-gradient(to bottom, #ffffff, #b5b5b5)',
@@ -65,40 +92,34 @@ const Icon = ({
   );
 };
 
-const Stat = ({
-  icon,
-  label,
-  value,
-  hint,
-  width = '30%',
-}: {
+type Stat = {
   icon: IconDefinition;
   label: string;
   value: string;
   hint?: string;
-  width?: string;
+};
+
+const StatCell = ({
+  stat: { icon, label, value, hint },
+  width,
+  valueSize,
+  layout,
+}: {
+  stat: Stat;
+  width: number;
+  valueSize: number;
+  layout: typeof PHOTO_LAYOUT;
 }) => (
   <div style={{ display: 'flex', flexDirection: 'column', width }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <Icon icon={icon} size={26} color="#8bd2f0" />
-      <span style={{ fontSize: 28 }}>{label}</span>
+      <Icon icon={icon} size={layout.label - 2} color="#8bd2f0" />
+      <span style={{ fontSize: layout.label }}>{label}</span>
     </div>
-    <span
-      style={{
-        ...gradientText,
-        // Distances in the millions would not fit otherwise
-        fontSize: value.length > 9 ? 56 : 68,
-        lineHeight: 1.25,
-      }}
-    >
+    <span style={{ ...gradientText, fontSize: valueSize, lineHeight: 1.25 }}>
       {value}
     </span>
-    {hint && <span style={{ fontSize: 22 }}>{hint}</span>}
+    {hint && <span style={{ fontSize: layout.hint }}>{hint}</span>}
   </div>
-);
-
-const Row = ({ children }: { children: ReactNode }) => (
-  <div style={{ display: 'flex' }}>{children}</div>
 );
 
 const RecapImage = ({
@@ -123,6 +144,67 @@ const RecapImage = ({
   photo: string | null;
   recap: MemberRecap;
 }) => {
+  const layout = photo ? PHOTO_LAYOUT : PLAIN_LAYOUT;
+  const { columns } = layout;
+
+  const hours = Math.floor(flights.totalMinutes / 60);
+  const stats: Stat[] = [
+    {
+      icon: faCamera,
+      label: 'pictures',
+      value: formatNumber(standing.pictureCount),
+      hint: placeOf(standing.picturePlace, standing.contributorCount),
+    },
+    {
+      icon: faTag,
+      label: 'registrations',
+      value: formatNumber(standing.registrationCount),
+      hint: placeOf(standing.registrationPlace, standing.contributorCount),
+    },
+    likes.likeCount > 0 && {
+      icon: faHeart,
+      label: 'likes',
+      value: formatNumber(likes.likeCount),
+    },
+    {
+      icon: faPlaneArrival,
+      label: 'airports',
+      value: formatNumber(visits.airportCount),
+    },
+    {
+      icon: faEarthEurope,
+      label: 'countries',
+      value: formatNumber(visits.countryCount),
+    },
+    flights.totalDistance > 0 && {
+      icon: faRulerHorizontal,
+      label: 'distance flown',
+      value: `${formatNumber(flights.totalDistance)}nm`,
+      hint: aroundEarth(flights.totalDistance),
+    },
+    hours > 0 && {
+      icon: faClock,
+      label: 'in the air',
+      value: `${formatNumber(hours)}h`,
+    },
+  ]
+    .filter((stat) => stat !== false)
+    .slice(0, 6);
+  const rows = Array.from(
+    { length: Math.ceil(stats.length / columns.length) },
+    (_, row) => stats.slice(row * columns.length, (row + 1) * columns.length),
+  );
+
+  // Long distances are scaled down to fit, with the rest of their row
+  const valueSizeOf = (row: Stat[]) =>
+    Math.min(
+      layout.value,
+      ...row.map(
+        ({ value }, column) =>
+          (columns[column] - COLUMN_GAP) / (value.length * DIGIT_WIDTH),
+      ),
+    );
+
   const [led] = dominated;
   const facts = [
     style && { label: 'my style', value: style.name },
@@ -204,9 +286,9 @@ const RecapImage = ({
         </div>
       ) : (
         <div
-          style={{ display: 'flex', position: 'absolute', top: 90, left: 64 }}
+          style={{ display: 'flex', position: 'absolute', top: 72, right: 56 }}
         >
-          <Icon icon={faPlaneUp} size={420} color="rgba(255, 255, 255, 0.07)" />
+          <Icon icon={faPlaneUp} size={250} color="rgba(255, 255, 255, 0.1)" />
         </div>
       )}
 
@@ -214,61 +296,41 @@ const RecapImage = ({
         style={{
           display: 'flex',
           flexDirection: 'column',
+          justifyContent: 'space-between',
           gap: 36,
+          height: photo ? 'auto' : '100%',
           padding: PADDING,
           paddingBottom: 48,
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ ...gradientText, fontSize: 128, lineHeight: 1.15 }}>
+          <span
+            style={{
+              ...gradientText,
+              fontSize: layout.title,
+              // The gradient ends with the line, which has to hold descenders
+              lineHeight: 1.4,
+              margin: `${-0.125 * layout.title}px 0`,
+            }}
+          >
             My {year}
           </span>
-          <span style={{ fontSize: 40 }}>{username}</span>
+          <span style={{ fontSize: layout.username }}>{username}</span>
         </div>
 
-        <Row>
-          <Stat
-            icon={faCamera}
-            label="pictures"
-            value={formatNumber(standing.pictureCount)}
-            hint={placeOf(standing.picturePlace, standing.contributorCount)}
-          />
-          <Stat
-            icon={faTag}
-            label="registrations"
-            value={formatNumber(standing.registrationCount)}
-            hint={placeOf(
-              standing.registrationPlace,
-              standing.contributorCount,
-            )}
-          />
-          <Stat
-            icon={faHeart}
-            label="likes"
-            value={formatNumber(likes.likeCount)}
-          />
-        </Row>
-        <Row>
-          <Stat
-            icon={faPlaneArrival}
-            label="airports"
-            value={formatNumber(visits.airportCount)}
-          />
-          <Stat
-            icon={faEarthEurope}
-            label="countries"
-            value={formatNumber(visits.countryCount)}
-          />
-          {flights.totalDistance > 0 && (
-            <Stat
-              icon={faRulerHorizontal}
-              label="distance flown"
-              value={`${formatNumber(flights.totalDistance)}nm`}
-              hint={aroundEarth(flights.totalDistance)}
-              width="40%"
-            />
-          )}
-        </Row>
+        {rows.map((row, index) => (
+          <div key={index} style={{ display: 'flex' }}>
+            {row.map((stat, column) => (
+              <StatCell
+                key={stat.label}
+                stat={stat}
+                width={columns[column]}
+                valueSize={valueSizeOf(row)}
+                layout={layout}
+              />
+            ))}
+          </div>
+        ))}
 
         {facts.length > 0 && (
           <div style={{ display: 'flex', gap: 20 }}>
@@ -285,12 +347,12 @@ const RecapImage = ({
                   backgroundColor: 'rgba(0, 0, 0, 0.28)',
                 }}
               >
-                <span style={{ fontSize: 22 }}>{label}</span>
+                <span style={{ fontSize: layout.hint }}>{label}</span>
                 <span
                   style={{
                     // Lines are only clamped in blocks
                     display: 'block',
-                    fontSize: 30,
+                    fontSize: layout.fact,
                     fontWeight: 900,
                     lineClamp: 3,
                   }}
