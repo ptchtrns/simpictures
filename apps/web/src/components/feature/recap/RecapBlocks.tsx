@@ -20,7 +20,8 @@ export const mutedText = 'text-sp-gray-500 dark:text-sp-gray-400';
 
 // Room for descenders, which the clipped background would cut off
 const gradientText = 'bg-linear-to-b bg-clip-text text-transparent pb-1';
-const heroGradient = 'from-white to-sp-gray-300';
+// Light gradient of the text on the blue blocks
+export const heroText = cn(gradientText, 'from-white to-sp-gray-300');
 const panelGradient =
   'from-sp-gray-700 to-sp-gray-500 dark:from-white dark:to-sp-gray-300';
 
@@ -58,8 +59,7 @@ export const RecapHero = ({
 
 export const heroTitle = cn(
   'text-5xl sm:text-6xl lg:text-7xl font-black break-words',
-  gradientText,
-  heroGradient,
+  heroText,
 );
 
 export const HeroStats = ({ children }: { children: ReactNode }) => (
@@ -91,8 +91,7 @@ export const HeroStat = ({
           compact
             ? 'max-w-60 text-3xl 2xl:text-4xl leading-tight 2xl:leading-tight'
             : 'text-4xl sm:text-5xl 2xl:text-6xl',
-          gradientText,
-          heroGradient,
+          heroText,
         )}
       >
         {children}
