@@ -12,3 +12,6 @@ done
 command -v pnpm > /dev/null || npm install -g pnpm
 pnpm install
 pnpm env:init
+
+# Optional tooling, a failed download should not block the container
+bash .devcontainer/install-ai-tools.sh || echo "AI tools were not fully installed, re-run .devcontainer/install-ai-tools.sh" >&2

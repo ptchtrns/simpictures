@@ -73,6 +73,11 @@ reinstalls it. The `local:*` and `db:logs` scripts need Docker and do not work
 inside the container. To start over, stop it and remove the
 `simpictures-devcontainer_*` volumes on the host.
 
+The container also installs caveman, rtk and graphify for Claude Code, with
+caveman on by default. Versions are pinned in `.devcontainer/install-ai-tools.sh`,
+re-run it after changing them. To turn caveman off, set `CAVEMAN_DEFAULT_MODE` to
+`off` under `env` in `~/.claude/settings.json`.
+
 The host ssh-agent is forwarded into the container on Docker Desktop and
 OrbStack, so `git` over SSH uses your host keys. With native Docker on Linux,
 set `HOST_SSH_AUTH_SOCK` to your `SSH_AUTH_SOCK` before opening the editor, your
