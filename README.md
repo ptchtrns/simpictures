@@ -73,8 +73,8 @@ reinstalls it. The `local:*` and `db:logs` scripts need Docker and do not work
 inside the container. To start over, stop it and remove the
 `simpictures-devcontainer_*` volumes on the host.
 
-The container also installs caveman, rtk and graphify for Claude Code, with
-caveman on by default. Versions are pinned in `.devcontainer/install-ai-tools.sh`,
+The container also installs caveman and rtk for Claude Code, with caveman
+on by default. Versions are pinned in `.devcontainer/install-ai-tools.sh`,
 re-run it after changing them. To turn caveman off, set `CAVEMAN_DEFAULT_MODE` to
 `off` under `env` in `~/.claude/settings.json`.
 
